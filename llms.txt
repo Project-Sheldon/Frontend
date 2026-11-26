@@ -35,4 +35,5 @@
 - [Custom Types](https://www.projectsheldon.me/luavm/#/custom-types)
 - [RBXScriptSignal (Events)](https://www.projectsheldon.me/luavm/#/signals)
 - [Library Gating](https://www.projectsheldon.me/luavm/#/library-gating)
+- [AI Assistant](https://www.projectsheldon.me/luavm/#/ai-assistant)
 - [Notes](https://www.projectsheldon.me/luavm/#/notes)

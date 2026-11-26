@@ -1016,7 +1016,7 @@ Immediate 2D primitives drawn on the overlay's background draw list.
 
 All functions draw immediately. Call them from `cheat.Register("onPaint", ...)`, an ESP `draw` callback, or a `gui.AddTab` callback. Coordinates are pixels in the overlay window. Colors are `Color3` with 0-1 components unless noted; `alpha` is 0-1.
 
-Drawing functions only work on the overlay's render thread. Calling them from the script body, a `task.spawn` loop or a signal handler raises an error. `draw.ComputeConvexHull` and `draw.GetPartCorners` are pure helpers and work anywhere.
+Drawing functions only work on the overlay's render thread. Calling them from the script body, a `task.spawn` loop or a signal handler raises an error. `draw.ComputeConvexHull`, `draw.GetPartCorners` and the `draw.LoadImage*` functions work anywhere.
 
 ### Keeping it smooth
 
@@ -1043,12 +1043,58 @@ If a frame lands while a script loop holds the VM, the last finished frame is sh
 | **draw.Triangle(x1, y1, x2, y2, x3, y3, color?, thickness?, alpha?)** | `number x6, Color3?, number?, number?` | Triangle outline. |
 | **draw.TriangleFilled(x1, y1, x2, y2, x3, y3, color?, alpha?)** | `number x6, Color3?, number?` | Filled triangle. |
 | **draw.Gradient(x, y, w, h, startColor?, endColor?, isHorizontal?, startAlpha?, endAlpha?)** | `number x4, Color3?, Color3?, bool?, number?, number?` | Two-color rectangle. Defaults: white to black, vertical. |
-| **draw.Image(textureId, x, y, w, h, r, g, b, a)** | `int, number x4, int x4` | Draws an ImGui texture. Color and alpha are 0-255 integers. |
+| **draw.Image(image, x, y, w?, h?, color?, alpha?, rounding?)** | `Image, number x2, number?, number?, Color3?, number?, number?` | Draws an image from `draw.LoadImage`. Width and height default to the image size; `color` tints it (default white). Passing a number raises an error: raw texture ids are not accepted. |
+| **draw.ImageUV(image, x, y, w, h, u0, v0, u1, v1, color?, alpha?)** | `Image, number x8, Color3?, number?` | Draws part of an image using 0-1 texture coordinates, for sprite sheets and atlases. |
 | **draw.Polyline(points, color?, closed?, thickness?, alpha?)** | `table, Color3?, bool?, number?, number?` | Connects `{ {x, y}, ... }` points. Needs at least two points. |
 | **draw.ConvexPolyFilled(points, color?, alpha?)** | `table, Color3?, number?` | Fills a convex point list. Needs at least three points. |
 | **draw.ComputeConvexHull(points)** | `table` | Returns the convex hull of a point list, as `{ {x, y}, ... }`. |
 | **draw.GetPartCorners(part)** | `Instance` | Returns the eight world-space corners of a part as `Vector3` values, or `nil` for an invalid instance. |
 | **draw.DeltaTime()** |  | Frame delta in seconds. |
+
+### Images
+
+Load an image once, outside `onPaint`, then draw the returned handle every frame. Every loader returns `image, err`: on failure `image` is `nil` and `err` explains why.
+
+| Function | Signature | Description |
+| --- | --- | --- |
+| **draw.LoadImage(source)** | `string` | Picks the loader for you: a `data:image/...;base64,` URI is decoded as base64, a string that starts with PNG/JPEG/BMP/GIF bytes is used as raw data, a short string is read as a file path, anything else is tried as plain base64. |
+| **draw.LoadImageFile(path)** | `string` | Reads an image from the `scripts/SandboxEnv` folder in the Sheldon workspace. Paths are relative; absolute paths, drive letters, `..` and symlinks that leave the folder are rejected. Does not need the File library. |
+| **draw.LoadImageBase64(text)** | `string` | Decodes plain or URL-safe base64, with or without a `data:` prefix. Whitespace is ignored. |
+| **draw.LoadImageData(bytes)** | `string` | Decodes raw file bytes, for example the body returned by `internet.Get`. |
+
+| Member | Type | Description |
+| --- | --- | --- |
+| **image.Width** / **image.Height** | `int` | Size in pixels. |
+| **image.Valid** | `bool` | `false` after the image was released. |
+| **image:Release()** |  | Frees the image now. Images are also freed when the handle is garbage collected and when the script stops. |
+
+Limits and safety:
+
+- PNG, JPEG, BMP and GIF (first frame) only. The format is checked from the file header, and the size is checked before any pixel is decoded.
+
+- At most 16 MB of encoded data and 4096 x 4096 pixels per image; 512 images and 256 MB of decoded pixels across all scripts.
+
+- Scripts never see texture pointers. Handles are opaque, so a stale or made-up value cannot reach the GPU.
+
+- Decoding happens on the script thread; only the GPU upload happens on the overlay thread, the first time the image is drawn.
+
+```lua
+local logo, err = draw.LoadImage("logo.png")
+if not logo then
+    warn("logo failed: " .. err)
+end
+
+local dot = draw.LoadImageBase64("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+
+cheat.Register("onPaint", function()
+    if logo then
+        draw.Image(logo, 20, 20, 64, 64, nil, 1, 8)
+    end
+    if dot then
+        draw.Image(dot, 100, 20, 16, 16)
+    end
+end)
+```
 
 ### Example
 
@@ -1081,6 +1127,8 @@ Creates scripted tabs in the Sheldon overlay. Draw their contents with imgui or 
 
 The tab callback runs on the render thread and must not yield. Do not call `task.wait` inside it. Start work in `task.spawn`, keep state in a Lua table, and render from the callback. The callback also shares the VM lock with every other script, so it is skipped for that frame if the lock is busy for more than 8 ms.
 
+Lua errors and [imgui errors](#/imgui) raised inside the callback are printed to the script's console (repeats are limited to one line every 5 seconds). The render-callback time limit from Lua VM > Settings applies here as well.
+
 ### Example
 
 ```lua
@@ -1106,6 +1154,14 @@ end)
 
 Dear ImGui-style immediate mode GUI system.
 
+### Errors
+
+Every `Begin`, `BeginChild`, `BeginGroup` and `PushID` needs its matching `End`, `EndChild`, `EndGroup` or `PopID` in the same callback, even when `Begin` returns `false`. If a callback leaves one open (or errors halfway through), Sheldon closes it after the callback so the rest of the overlay keeps working, and prints a line such as `[error] imgui: Missing End() (in window 'My Window') in onPaint callback` to the script's console. The same message is repeated at most every 5 seconds while the mistake persists.
+
+Closing something that this callback never opened (`imgui.End()` with no open window, `EndChild` on a normal window, an extra `PopID` or `EndGroup`) raises a Lua error instead of touching Sheldon's own windows.
+
+Errors from `gui.AddTab` callbacks are printed to the script's console too.
+
 ### Windowing
 
 | Function | Signature |
@@ -1114,6 +1170,7 @@ Dear ImGui-style immediate mode GUI system.
 | **imgui.End()** |  |
 | **imgui.BeginChild(id, w?, h?, border?, flags?)** |  |
 | **imgui.EndChild()** |  |
+| **imgui.Image(image, w?, h?, color?, alpha?)** | `Image, number?, number?, Color3?, number?` - draws an image from [draw.LoadImage](#/draw) as a layout item; size defaults to the image size. |
 | **imgui.SetNextWindowPos(x,y, cond?, pivot_x?, pivot_y?)** |  |
 | **imgui.SetNextWindowSize(w,h, cond?)** |  |
 | **imgui.SetNextWindowBgAlpha(alpha)** |  |
@@ -1608,6 +1665,32 @@ Five libraries are switched off by default and throw until enabled in the Lua VM
 Open the Lua VM's Settings popup and enable the toggle under **Libraries**. The change applies to the running VM immediately; scripts do not need to be restarted. Toggles are not persisted across a full Sheldon restart in this build.
 
 [Auto Complete](#/autocomplete) marks a disabled library's members as `[Disabled]` and inserts the name without making it callable.
+
+---
+
+## AI Assistant
+
+How Sheldon's AI assistant writes, tests and debugs LuaVM scripts.
+
+The AI assistant (top dock) can create hidden or visible editor tabs, write code into them, check it, run it and read each tab's console. With the LuaVM tools enabled it uses the same tools as the local MCP server: `list_tabs`, `create_tab`, `get_tab_code`, `set_tab_code`, `run_script`, `stop_script`, `read_console`, `clear_console`, `check_syntax`, `autocomplete`, `explore_instance` and the docs/catalog tools. When screenshots are allowed it can also call `take_screenshot` to look at what a script drew.
+
+### What it sees in the console
+
+- Everything a script prints: `[print]`, `[warn]` and `[error]` lines, including errors raised inside `onPaint` and `gui.AddTab` callbacks.
+
+- [imgui errors](#/imgui) such as `[error] imgui: Missing End() (in window 'Stats') in onPaint callback`. `run_script` reports these like any other error, so the assistant fixes unbalanced `Begin`/`End`, `BeginChild`/`EndChild` or `PushID`/`PopID` pairs before handing the script back.
+
+- Performance warnings (`[warn] one onPaint call took ... ms`) and removals (`callback removed`) when a per-frame callback is too slow.
+
+- Image loader failures returned by [draw.LoadImage](#/draw), when the script prints `err`.
+
+### Rules it follows
+
+- It never enables gated libraries ([Library Gating](#/library-gating)) or changes LuaVM / AI settings; if a script needs one, it asks you to enable it.
+
+- Images are loaded once outside `onPaint` with `draw.LoadImage` and drawn by handle; texture ids are never invented.
+
+- It does not overwrite your own tabs unless you ask.
 
 ---
 

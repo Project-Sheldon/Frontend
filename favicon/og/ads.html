@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sheldon ad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+html,body{margin:0;background:#08080a}
+.ad{position:relative;overflow:hidden;background:#08080a;color:#f5f1ea;font-family:Inter,system-ui,sans-serif}
+.wall{position:absolute;display:flex;flex-direction:column;transform:rotate(-9deg)}
+.row{display:flex;align-items:center}
+.tag{flex-shrink:0;border-radius:999px;font-family:'JetBrains Mono',monospace;letter-spacing:.08em;color:#767067;background:#141417}
+.tag.hot{font-weight:700;color:#e2b05a;background:rgba(226,176,90,.10)}
+.dim,.vig{position:absolute;inset:0}
+.content{position:absolute;left:50%;top:50%;display:flex;align-items:center;transform-origin:center center}
+.content.col{flex-direction:column;text-align:center}
+.content.row{flex-direction:row}
+.logo{display:block;flex-shrink:0;filter:drop-shadow(0 0 22px rgba(226,176,90,.4))}
+.word{font-weight:800;line-height:.9;letter-spacing:.02em;white-space:nowrap}
+.brand{display:flex;align-items:center}
+.chips{display:flex}
+.chips.col{flex-direction:column;align-items:stretch}
+.chip{display:flex;align-items:center;justify-content:center;gap:.45em;padding:.55em .85em;border-radius:.6em;background:#121214;border:1px solid #2a2824;font-weight:600;white-space:nowrap}
+.chip svg{width:1.1em;height:1.1em;flex-shrink:0}
+.tagline{color:#b3ada4;font-weight:500;white-space:nowrap}
+.url{font-weight:700;letter-spacing:.02em;color:#e2b05a;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="ad" id="ad">
+  <div class="wall" id="wall"></div>
+  <div class="dim" id="dim"></div>
+  <div class="vig" id="vig"></div>
+  <div class="content" id="content"></div>
+</div>
+<script>
+(async function () {
+    const q = new URLSearchParams(location.search);
+    const W = parseInt(q.get('w') || '300', 10);
+    const H = parseInt(q.get('h') || '250', 10);
+    const ad = document.getElementById('ad');
+    ad.style.width = W + 'px';
+    ad.style.height = H + 'px';
+
+    const LOGO = '../seasonal/variants/icon-default-512.png';
+    const ICONS = {
+        shield: '<svg viewBox="0 0 24 24" fill="none" stroke="#e2b05a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+        layers: '<svg viewBox="0 0 24 24" fill="none" stroke="#e2b05a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
+        pad: '<svg viewBox="0 0 24 24" fill="none" stroke="#e2b05a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/></svg>',
+        arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+    };
+
+    const m = Math.min(W, H);
+    const ts = Math.max(0.42, Math.min(1, m / 230));
+    const all = ['SHOOTER', 'TYCOON', 'SIMULATOR', 'RPG', 'OBBY', 'HORROR', 'FIGHTING', 'RACING', 'ROLEPLAY', 'SURVIVAL', 'ANIME', 'SPORTS', 'TOWER DEFENSE', 'BATTLEGROUNDS', 'FPS', 'SANDBOX', 'HEIST', 'ADVENTURE', 'PVP', 'STRATEGY', 'MMO', 'PLATFORMER', 'STEALTH', 'PUZZLE'];
+    let seed = 7 + W * 3 + H;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const wall = document.getElementById('wall');
+    const span = W + H;
+    wall.style.left = (-0.35 * span) + 'px';
+    wall.style.top = (-0.45 * span) + 'px';
+    wall.style.width = (1.9 * span + 200) + 'px';
+    wall.style.gap = Math.round(10 * ts) + 'px';
+    wall.style.filter = `blur(${(1.2 * ts).toFixed(2)}px)`;
+    wall.style.opacity = m < 100 ? '0.4' : '0.5';
+    const rowsNeeded = Math.ceil((1.9 * span) / (34 * ts)) + 2;
+    for (let r = 0; r < rowsNeeded; r++) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        let width = 0;
+        const target = 1.9 * span + 200;
+        while (width < target) {
+            const label = all[Math.floor(rnd() * all.length)];
+            const hot = rnd() < 0.07;
+            const size = (12 + Math.floor(rnd() * 4) * 2) * ts;
+            const big = size >= 16 * ts;
+            const op = (0.35 + rnd() * 0.55).toFixed(2);
+            const hotOp = (0.45 + rnd() * 0.35).toFixed(2);
+            const rot = ((rnd() - 0.5) * 4).toFixed(1);
+            const dy = Math.round((rnd() - 0.5) * 14 * ts);
+            const el = document.createElement('span');
+            el.className = hot ? 'tag hot' : 'tag';
+            el.textContent = label;
+            const px = big ? 16 * ts : 13 * ts, py = big ? 8 * ts : 6 * ts;
+            el.style.cssText = `padding:${py}px ${px}px;margin-top:${dy}px;font-size:${size}px;font-weight:${hot ? 700 : (big ? 600 : 500)};opacity:${hot ? hotOp : op};transform:rotate(${rot}deg)`;
+            row.appendChild(el);
+            width += label.length * size * 0.68 + px * 2 + 18 * ts;
+        }
+        row.style.gap = Math.round((10 + rnd() * 14) * ts) + 'px';
+        row.style.paddingLeft = Math.round(rnd() * 180 * ts) + 'px';
+        wall.appendChild(row);
+    }
+    document.getElementById('dim').style.background =
+        `radial-gradient(ellipse ${Math.round(W * 0.46)}px ${Math.round(H * 0.5)}px at 50% 50%, rgba(8,8,10,.84) 0%, rgba(8,8,10,.3) 70%, rgba(8,8,10,.18) 100%)`;
+    document.getElementById('vig').style.boxShadow = `inset 0 0 ${Math.round(m * 0.35)}px ${Math.round(m * 0.04)}px rgba(8,8,10,.8)`;
+
+    const B = {
+        logo: R => `<img class="logo" src="${LOGO}" style="width:${R.logo}px;height:${R.logo}px" alt="">`,
+        word: R => `<div class="word" style="font-size:${R.word}px">SHELDON</div>`,
+        brand: R => `<div class="brand" style="gap:${Math.round(R.word * 0.32)}px"><img class="logo" src="${LOGO}" style="width:${R.blogo || R.word * 1.25}px;height:${R.blogo || R.word * 1.25}px" alt=""><div class="word" style="font-size:${R.word}px">SHELDON</div></div>`,
+        chipsRow: R => chips(R, 'row'),
+        chipsCol: R => chips(R, 'col'),
+        tagline: R => `<div class="tagline" style="font-size:${R.tag}px">Undetected · Feature-rich · Every genre</div>`,
+        url: R => `<div class="url" style="font-size:${R.url}px">projectsheldon.me</div>`
+    };
+    function chips(R, dir) {
+        const items = [['shield', 'Undetected'], ['layers', 'Feature-rich'], ['pad', 'Every genre']];
+        return `<div class="chips ${dir === 'col' ? 'col' : ''}" style="gap:${Math.round(R.chip * 0.55)}px;font-size:${R.chip}px">` +
+            items.map(([i, t]) => `<div class="chip">${ICONS[i]}<span>${t}</span></div>`).join('') + '</div>';
+    }
+    const NEED = { word: 11, chipsRow: 10.5, chipsCol: 10, tagline: 10, url: 8.5, brand: 9, logo: 0 };
+    const FONT = { word: 'word', brand: 'word', chipsRow: 'chip', chipsCol: 'chip', tagline: 'tag', url: 'url' };
+
+    const a = W / H;
+    const mode = a >= 2.5 ? 'row' : a <= 0.55 ? 'tower' : 'stack';
+    const CANDS = {
+        row: [
+            { b: ['brand', 'chipsRow', 'url'], R: { word: 40, blogo: 52, chip: 15, url: 15 }, gap: 26, max: 1.25 },
+            { b: ['brand', 'chipsRow'], R: { word: 40, blogo: 52, chip: 15 }, gap: 26, max: 1.25 },
+            { b: ['brand', 'tagline'], R: { word: 40, blogo: 52, tag: 16 }, gap: 26, max: 1.25 },
+            { b: ['brand', 'url'], R: { word: 40, blogo: 52, url: 16 }, gap: 22, max: 1.25 },
+            { b: ['brand'], R: { word: 40, blogo: 46 }, gap: 0, max: 1.25 }
+        ],
+        stack: [
+            { b: ['logo', 'word', 'chipsRow', 'url'], R: { logo: 64, word: 50, chip: 14, url: 13 }, gap: 14, max: 1.9 },
+            { b: ['logo', 'word', 'chipsCol', 'url'], R: { logo: 52, word: 40, chip: 13, url: 12 }, gap: 11, max: 1.9 },
+            { b: ['logo', 'word', 'tagline', 'url'], R: { logo: 56, word: 44, tag: 13, url: 12 }, gap: 11, max: 1.9 },
+            { b: ['logo', 'word', 'chipsCol'], R: { logo: 52, word: 40, chip: 13 }, gap: 11, max: 1.9 },
+            { b: ['logo', 'word', 'tagline'], R: { logo: 56, word: 44, tag: 13 }, gap: 11, max: 1.9 },
+            { b: ['logo', 'word', 'url'], R: { logo: 60, word: 36, url: 12 }, gap: 10, max: 1.9 },
+            { b: ['logo', 'word'], R: { logo: 80, word: 26 }, gap: 8, max: 1.9 }
+        ],
+        tower: [
+            { b: ['logo', 'word', 'chipsCol', 'url'], R: { logo: 64, word: 28, chip: 12.5, url: 10 }, gap: 16, max: 2.1, spread: true },
+            { b: ['logo', 'word', 'chipsCol', 'url'], R: { logo: 56, word: 20, chip: 10.5, url: 9.5 }, gap: 14, max: 2.1, spread: true },
+            { b: ['logo', 'word', 'chipsCol'], R: { logo: 56, word: 20, chip: 10.5 }, gap: 12, max: 2.1, spread: true },
+            { b: ['logo', 'word', 'url'], R: { logo: 56, word: 20, url: 9 }, gap: 12, max: 2.1 },
+            { b: ['logo', 'word'], R: { logo: 70, word: 24 }, gap: 10, max: 2.1 }
+        ]
+    };
+
+    const content = document.getElementById('content');
+    const pad = Math.max(3, Math.min(30, Math.round(m * 0.09)));
+    const aw = W - pad * 2, ah = H - pad * 2;
+    await Promise.all(['500 16px Inter', '600 16px Inter', '700 16px Inter', '800 16px Inter', '700 16px "JetBrains Mono"'].map(f => document.fonts.load(f, 'SHELDON projectsheldon.me')));
+    await document.fonts.ready;
+
+    function build(c) {
+        content.className = 'content ' + (mode === 'row' ? 'row' : 'col');
+        content.style.cssText = `gap:${c.gap}px;transform:translate(-50%,-50%)`;
+        content.innerHTML = c.b.map(k => B[k](c.R)).join('');
+    }
+    async function fit(c) {
+        build(c);
+        await Promise.all([...content.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+        const cw = content.offsetWidth, ch = content.offsetHeight;
+        return Math.min(aw / cw, ah / ch, c.max);
+    }
+    let pick = null, scale = 0;
+    for (const c of CANDS[mode]) {
+        const s = await fit(c);
+        const ok = c.b.every(k => !FONT[k] || c.R[FONT[k]] * s >= NEED[k]);
+        if (ok) { pick = c; scale = s; break; }
+    }
+    if (!pick) { pick = CANDS[mode][CANDS[mode].length - 1]; scale = await fit(pick); }
+    build(pick);
+    if (mode === 'row' && pick.b.length > 1) {
+        content.style.width = (aw / scale) + 'px';
+        content.style.justifyContent = 'space-between';
+    }
+    if (pick.spread) {
+        content.style.height = (ah / scale) + 'px';
+        content.style.justifyContent = 'space-evenly';
+        content.style.gap = '0px';
+    }
+    content.style.transform = `translate(-50%,-50%) scale(${scale})`;
+    document.title = `ready ${mode} ${pick.b.join('+')} ${scale.toFixed(2)}`;
+})();
+</script>
+</body>
+</html>
