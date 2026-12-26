@@ -28,8 +28,8 @@
     <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='./tailwind-fallback.css';document.head.appendChild(f)"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="icon" href="./favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="./favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="./favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="./favicon/apple-touch-icon.png?v=christmas-2026r3">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -223,6 +223,27 @@
         }
         .logo-box:hover { transform: rotate(10deg) scale(1.05); }
 
+        /* Language selector – compact glass pill that matches the nav. */
+        .nf-lang {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            height: 36px; min-width: 40px; padding: 0 11px;
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+            background: rgba(255, 255, 255, 0.03); color: #c8c8c8;
+            font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.14em; line-height: 1;
+            cursor: pointer; transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+        .nf-lang:hover { background: rgba(199, 177, 143, 0.1); border-color: rgba(199, 177, 143, 0.38); color: #fff; }
+        .nf-lang:focus-visible { outline: 2px solid rgba(199, 177, 143, 0.65); outline-offset: 2px; }
+        .nf-lang [data-lang-flag] { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 16px; flex: none; line-height: 0; }
+        .nf-lang [data-lang-flag] svg { width: 20px; height: 14px; display: block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+        .nf-lang [data-lang-flag] svg.nf-lang-globe { width: 15px; height: 15px; border-radius: 0; box-shadow: none; }
+        .nf-lang-chev { flex: none; opacity: 0.6; }
+        @media (max-width: 639px) {
+            .nf-lang { padding: 0 10px; }
+            .nf-lang [data-lang-current], .nf-lang-chev { display: none; }
+        }
+
         @media (max-width: 640px) {
             .glitch-number { font-size: 6rem !important; }
             .glass-card { padding: 2rem 1.5rem !important; }
@@ -247,10 +268,17 @@
                 </a>
                 <a href="./" class="text-xl font-black tracking-tighter text-white hidden sm:block">SHELDON</a>
             </div>
-            <div class="flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.15em]">
-                <span class="text-neutral-600">404</span>
-                <span class="text-neutral-700">/</span>
-                <span class="text-[#c7b18f]">not_found</span>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.15em]">
+                    <span class="text-neutral-600">404</span>
+                    <span class="text-neutral-700">/</span>
+                    <span class="text-[#c7b18f]" data-i18n="notfound.code">not_found</span>
+                </div>
+                <button type="button" class="nf-lang" data-lang-btn aria-label="Language" data-i18n-aria="lang.language">
+                    <span data-lang-flag aria-hidden="true"><svg class="nf-lang-globe" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z"/></svg></span>
+                    <span data-lang-current>English</span>
+                    <svg class="nf-lang-chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
             </div>
         </div>
     </nav>
@@ -258,7 +286,7 @@
     <div class="relative z-10 h-screen flex flex-col items-center justify-center px-6" style="margin-top: -3rem;">
         <div class="glass-card rounded-[2.5rem] p-10 md:p-14 max-w-lg w-full text-center">
             <div class="hero-animate mb-2">
-                <span class="text-[0.55rem] font-black text-[#c7b18f] uppercase tracking-[0.3em]">Error 404</span>
+                <span class="text-[0.55rem] font-black text-[#c7b18f] uppercase tracking-[0.3em]" data-i18n="notfound.eyebrow">Error 404</span>
             </div>
 
             <div class="hero-animate hero-animate-delay-1 relative inline-block mb-4">
@@ -268,10 +296,10 @@
                 </h1>
             </div>
 
-            <p class="text-neutral-500 text-sm md:text-base font-medium mb-1 hero-animate hero-animate-delay-2">
+            <p class="text-neutral-500 text-sm md:text-base font-medium mb-1 hero-animate hero-animate-delay-2" data-i18n="notfound.title">
                 This page doesn't exist.
             </p>
-            <p class="text-neutral-700 text-xs font-semibold hero-animate hero-animate-delay-2 mb-10">
+            <p class="text-neutral-700 text-xs font-semibold hero-animate hero-animate-delay-2 mb-10" data-i18n="notfound.body">
                 It might have been moved, renamed, or never existed at all.
             </p>
 
@@ -281,19 +309,20 @@
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
-                    Home
+                    <span data-i18n="notfound.home">Home</span>
                 </a>
                 <a href="javascript:history.back()"
                    class="btn-back px-7 py-3.5 rounded-xl text-[0.6rem] font-black uppercase tracking-[0.2em] text-neutral-400 flex items-center justify-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    Go Back
+                    <span data-i18n="notfound.back">Go Back</span>
                 </a>
             </div>
         </div>
     </div>
 
+    <script src="./js/util/language.js"></script>
     <script>
         const canvas = document.getElementById('particle-canvas');
         let ctx = null;

@@ -1,6 +1,12 @@
 import { DiscordAuth } from '../../discord/auth.js';
 import Api from '../../util/backend.js';
 
+function T(key, fallback, vars)
+{
+    try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch(e) { return fallback; }
+}
+
 export function CreatePaypalButtons() 
 {
     if(!window.paypal)
@@ -16,7 +22,7 @@ export function CreatePaypalButtons()
             const user = await DiscordAuth.GetUser();
             if(!user)
             {
-                window.NotifyError('Please login first');
+                window.NotifyError(T('checkout.paypal.loginFirst', 'Please login first'));
                 return null;
             }
 
@@ -42,7 +48,7 @@ export function CreatePaypalButtons()
 
             if(!response.ok)
             {
-                window.Notify('Your order failed. Message: ' + response.message, 'error');
+                window.Notify(T('checkout.paypal.orderFailed', 'Your order failed. Message: {message}', { message: response.message }), 'error');
                 return;
             }
 
@@ -74,7 +80,7 @@ export function CreatePaypalButtons()
             }
             else
             {
-                window.NotifyError('Payment failed: ' + response.message);
+                window.NotifyError(T('checkout.paypal.failed', 'Payment failed: {message}', { message: response.message }));
             }
         }
     });

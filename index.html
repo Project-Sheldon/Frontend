@@ -27,8 +27,8 @@
     <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='./tailwind-fallback.css';document.head.appendChild(f)"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="icon" href="./favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="./favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="./favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="./favicon/apple-touch-icon.png?v=christmas-2026r3">
     <link
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
@@ -300,15 +300,42 @@
             box-shadow: 0 10px 30px rgba(199, 177, 143, 0.15);
         }
 
+        /* Gilded Aurora hero scene (shader in js/html/render/canvas.js). */
         #particle-canvas {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             z-index: 1;
-            opacity: 0.4;
+            display: block;
             pointer-events: none;
+            background: #07080c;
+            /* Melt the scene into the page: the canvas fades to transparent over
+               its bottom third so the page backdrop (.bg-mesh) shows through
+               above and below the hero's edge (no hard horizon line). */
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%);
+        }
+
+        /* No WebGL2: stand in with a static aurora gradient. */
+        #particle-canvas.is-static {
+            background:
+                radial-gradient(56% 50% at 16% 32%, rgba(199, 177, 143, 0.36), transparent 62%),
+                radial-gradient(48% 44% at 80% 36%, rgba(245, 226, 190, 0.2), transparent 66%),
+                radial-gradient(60% 54% at 62% 76%, rgba(59, 91, 140, 0.28), transparent 68%),
+                #07080c;
+        }
+
+        /* Keeps the hero copy legible. Stays transparent at the bottom so the
+           page backdrop shows through the faded canvas below it. */
+        .hero-scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                linear-gradient(to bottom, rgba(5, 5, 5, 0.5) 0%, transparent 16%),
+                radial-gradient(ellipse 58% 50% at 50% 46%, rgba(5, 5, 7, 0.84), rgba(5, 5, 7, 0.4) 56%, transparent 80%);
         }
 
         .discord-status-badge {
@@ -434,16 +461,11 @@
             font-weight: 700;
         }
 
+        /* Layout slot only: no frame, background or padding of its own, so the
+           community card is the single box. Kept as a size container for the
+           card's own @container queries. */
         .feature-media {
-            position: relative;
-            border-radius: 1.75rem;
-            padding: clamp(1.25rem, 3vw, 2.5rem);
-            background:
-                radial-gradient(120% 90% at 85% 0%, rgba(199, 177, 143, 0.14), transparent 60%),
-                linear-gradient(160deg, #121212, #080808);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 50px 100px -40px rgba(0, 0, 0, 0.9);
-            overflow: hidden;
+            container-type: inline-size;
         }
 
         /* Real product screenshots, one image per theme, crossfaded by the theme switch. */
@@ -572,12 +594,16 @@
 
         .theme-current::before {
             content: '';
-            width: 0.6rem;
-            height: 0.6rem;
-            border-radius: 999px;
-            background: var(--dot);
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 22%, transparent);
-            transition: background 0.3s ease;
+            width: 0.82rem;
+            height: 0.82rem;
+            border-radius: 0.28rem;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.55), transparent 45%),
+                var(--dot);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 20%, transparent), 0 3px 8px rgba(0, 0, 0, 0.45);
+            transform: rotate(45deg);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
         }
 
         .theme-count {
@@ -587,81 +613,100 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* Discord community card. */
+        /* Discord community card: server profile on the left, channel groups on the right. */
         .community-card {
-            border-radius: 1.1rem;
+            --cc-bg: #15161a;
+            --cc-pad: 24px;
+            display: grid;
+            grid-template-columns: 280px minmax(0, 1fr);
+            background: var(--cc-bg);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
             overflow: hidden;
-            background: #111214;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.85);
+            color: #c3c8d1;
         }
 
-        .community-banner {
-            height: 5.5rem;
-            background:
-                radial-gradient(80% 140% at 20% 0%, rgba(88, 101, 242, 0.55), transparent 70%),
-                radial-gradient(70% 120% at 100% 100%, rgba(199, 177, 143, 0.35), transparent 70%),
-                #18191c;
-        }
-
-        .community-head {
+        .community-side {
             display: flex;
-            align-items: flex-end;
-            gap: 0.9rem;
-            padding: 0 1.25rem;
-            margin-top: -1.25rem;
+            flex-direction: column;
+            min-width: 0;
+            padding: var(--cc-pad);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Full-bleed across the side column at the art's own ratio (1024 x 575),
+           so the whole banner is visible with nothing cropped. */
+        .community-banner {
+            flex: none;
+            width: calc(100% + 2 * var(--cc-pad));
+            aspect-ratio: 1024 / 575;
+            margin: calc(-1 * var(--cc-pad)) calc(-1 * var(--cc-pad)) 0;
+            border-radius: 0;
+            background: #0d0b09 url('./ui/community-banner.webp') center / cover no-repeat;
         }
 
         .community-avatar {
-            width: 4rem;
-            height: 4rem;
-            border-radius: 1.1rem;
-            background: #0a0a0a;
-            border: 4px solid #111214;
+            width: 64px;
+            height: 64px;
+            margin-top: -32px;
+            margin-bottom: 16px;
+            border-radius: 16px;
+            border: 4px solid var(--cc-bg);
+            background: #0d0e11;
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
         }
 
         .community-avatar img {
-            width: 2.4rem;
-            height: 2.4rem;
-        }
-
-        .community-meta {
-            padding-bottom: 0.25rem;
-            min-width: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            object-fit: cover;
+            display: block;
         }
 
         .community-name {
-            font-weight: 800;
-            font-size: 1.05rem;
+            margin: 0 0 8px;
+            font-size: 20px;
+            line-height: 24px;
+            font-weight: 700;
             letter-spacing: -0.01em;
+            color: #f2f3f5;
         }
 
         .community-count {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
-            gap: 0.35rem 1rem;
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.55);
-            font-weight: 600;
+            flex-wrap: nowrap;
+            gap: 16px;
+            margin: 0 0 16px;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #aab1bc;
+            white-space: nowrap;
         }
 
         .community-count > span {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 6px;
         }
 
         .community-count > span::before {
             content: '';
-            width: 0.5rem;
-            height: 0.5rem;
+            width: 8px;
+            height: 8px;
             border-radius: 999px;
             background: #80848e;
+            flex: none;
         }
 
         .community-count > .is-online::before {
@@ -672,114 +717,142 @@
             display: none;
         }
 
-        /* Filled in from the live server (icon, banner) once the API answers. */
-        .community-banner.has-image {
-            height: auto;
-            aspect-ratio: 16 / 7;
-            background-size: cover;
-            background-position: center;
+        .community-blurb {
+            margin: 0 0 24px;
+            font-size: 14px;
+            line-height: 20px;
+            color: #aab1bc;
         }
 
-        .community-avatar.has-image img {
+        .community-join {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             width: 100%;
-            height: 100%;
-            border-radius: 0.8rem;
-            object-fit: cover;
+            height: 40px;
+            margin: auto 0 0;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #5865F2;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
 
-        /* Channel list mirrors the real server sidebar (categories, emoji names, muted channels). */
-        .community-channels {
-            max-height: 20rem;
-            overflow-y: auto;
-            margin-top: 0.9rem;
-            padding: 0 0.6rem 2rem;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-            -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
-            mask-image: linear-gradient(180deg, #000 82%, transparent);
+        .community-join[hidden] {
+            display: none;
+        }
+
+        .community-join:hover {
+            background: #4752c4;
+        }
+
+        .community-join:active {
+            transform: translateY(1px);
+        }
+
+        .community-join:focus-visible {
+            outline: 2px solid #c7b18f;
+            outline-offset: 2px;
+        }
+
+        .community-index {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+            padding: var(--cc-pad);
         }
 
         .community-category {
+            margin: 0 0 8px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 11px;
+            line-height: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #9aa1ac;
+        }
+
+        .community-group {
             display: flex;
-            align-items: center;
-            gap: 0.35rem;
-            padding: 1rem 0.4rem 0.35rem;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.5);
-        }
-
-        .community-category:first-child {
-            padding-top: 0.4rem;
-        }
-
-        .community-category::after {
-            content: '';
-            width: 0.32rem;
-            height: 0.32rem;
-            margin-left: 0.2rem;
-            border-right: 1.5px solid currentColor;
-            border-bottom: 1.5px solid currentColor;
-            transform: rotate(45deg) translateY(-2px);
+            flex-direction: column;
         }
 
         .community-channel {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            padding: 0.36rem 0.55rem;
-            border-radius: 0.4rem;
-            font-size: 0.9rem;
+            gap: 8px;
+            height: 32px;
+            margin: 0 -8px;
+            padding: 0 8px;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 20px;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.65);
+            color: #c3c8d1;
             white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
-        .community-channel svg {
-            width: 1.15rem;
-            height: 1.15rem;
-            flex-shrink: 0;
-            color: rgba(255, 255, 255, 0.45);
-        }
-
-        .community-channel .emoji {
-            font-size: 0.95rem;
-            line-height: 1;
-        }
-
-        .community-channel .sep {
-            color: rgba(255, 255, 255, 0.3);
-        }
-
-        .community-channel.is-muted {
-            color: rgba(255, 255, 255, 0.3);
-        }
-
-        .community-channel.is-muted svg {
-            color: rgba(255, 255, 255, 0.22);
-        }
-
-        .community-channel.is-muted .emoji {
-            opacity: 0.45;
-        }
-
-        .community-channel.is-active {
-            background: rgba(255, 255, 255, 0.08);
+        .community-channel:hover {
+            background: rgba(255, 255, 255, 0.05);
             color: #fff;
         }
 
-        .community-join {
-            margin: 0.5rem 1.25rem 1.25rem;
-            width: calc(100% - 2.5rem);
+        .community-channel .ci {
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
-            padding: 0.75rem 1rem;
-            border-radius: 0.75rem;
-            font-size: 0.75rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            border: none;
-            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            flex: none;
+            color: #7f8794;
+        }
+
+        .community-channel .ci::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            background: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='4' y1='9' x2='20' y2='9'/%3E%3Cline x1='4' y1='15' x2='20' y2='15'/%3E%3Cline x1='10' y1='3' x2='8' y2='21'/%3E%3Cline x1='16' y1='3' x2='14' y2='21'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='4' y1='9' x2='20' y2='9'/%3E%3Cline x1='4' y1='15' x2='20' y2='15'/%3E%3Cline x1='10' y1='3' x2='8' y2='21'/%3E%3Cline x1='16' y1='3' x2='14' y2='21'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        .community-channel .nm {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .community-channel .dot {
+            width: 8px;
+            height: 8px;
+            flex: none;
+            border-radius: 999px;
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+        }
+
+        @container (max-width: 500px) {
+            .community-card {
+                grid-template-columns: 1fr;
+            }
+
+            .community-side {
+                border-right: 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            .community-join {
+                margin-top: 24px;
+            }
         }
 
         /* Showcase carousel. */
@@ -880,26 +953,38 @@
             position: relative;
             width: 100vw;
             margin-left: calc(50% - 50vw);
-            overflow: hidden;
+            overflow-x: auto;
+            overflow-y: hidden;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
             -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
         }
 
+        .showcase-marquee::-webkit-scrollbar { display: none; }
+
+        .showcase-track::-webkit-scrollbar { display: none; }
+
         .showcase-track {
             display: flex;
             width: max-content;
+            /* JS clones the cards into extra copies (--marquee-copies) and sets
+               --marquee-shift to exactly one set width; one cycle slides one set
+               so the loop is seamless and spare copies leave room to scrub. */
             animation: showcase-marquee var(--marquee-duration, 60s) linear infinite;
         }
 
         .showcase-marquee:hover .showcase-track,
         .showcase-marquee:focus-within .showcase-track,
+        .showcase-marquee.is-scrubbing .showcase-track,
         .showcase-track.is-playing {
             animation-play-state: paused;
         }
 
         @keyframes showcase-marquee {
             to {
-                transform: translateX(-50%);
+                transform: translateX(var(--marquee-shift, 0px));
             }
         }
 
@@ -960,17 +1045,28 @@
             color: rgba(255, 255, 255, 0.45);
         }
 
-        .showcase-author.is-official::after {
-            content: 'Official';
-            padding: 0.12rem 0.45rem;
+        .showcase-author .showcase-avatar {
+            width: 1.55rem;
+            height: 1.55rem;
+            flex: none;
             border-radius: 999px;
-            background: rgba(199, 177, 143, 0.12);
-            border: 1px solid rgba(199, 177, 143, 0.3);
-            font-size: 0.58rem;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #15151a;
+        }
+
+        .showcase-author .showcase-avatar.is-fallback {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
             color: #c7b18f;
+            text-transform: uppercase;
+        }
+
+        .showcase-author.is-official {
+            color: rgba(255, 255, 255, 0.62);
         }
 
         .yt-lazy img {
@@ -1003,8 +1099,7 @@
             height: 3.5rem;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(6px);
+            background: rgba(0, 0, 0, 0.62);
             color: #fff;
             display: flex;
             align-items: center;
@@ -1390,10 +1485,23 @@
             font-weight: 700;
         }
 
-        .faq-answer a {
-            color: #c7b18f;
-            text-decoration: underline;
-            text-underline-offset: 3px;
+        /* Windows logo sits inside the hero download button. */
+        #hero-cta { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; }
+        #hero-cta::before {
+            content: '';
+            width: 1.05rem;
+            height: 1.05rem;
+            flex: none;
+            background: url('/ui/windows-logo.png') center / contain no-repeat;
+        }
+
+        /* Dino-free dashboard pages and mobile: lighter paint work. */
+        @media (max-width: 720px) {
+            .showcase-card { width: min(78vw, 300px); margin-right: 0.9rem; }
+            .trailer-row { gap: 1.75rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .shot-nav, .hero-animate, .animate-on-scroll { transition: none !important; animation: none !important; }
         }
     </style>
     <script src="https://anything-advertising.com/ads/embed/7KGYPBqUQxon03Cj8RKttdgr6PuZCfh6.js" async></script>
@@ -1407,7 +1515,8 @@
     <script src="./js/html/topbar.js"></script>
 
     <section class="relative min-h-screen flex flex-col items-center justify-center pt-32 px-4 overflow-hidden">
-        <canvas id="particle-canvas"></canvas>
+        <canvas id="particle-canvas" aria-hidden="true"></canvas>
+        <div class="hero-scrim" aria-hidden="true"></div>
         <div class="relative z-10 flex flex-col items-center text-center">
             <h1 class="hacker-text text-5xl sm:text-6xl md:text-8xl lg:text-[10rem] font-black leading-none mb-2 hero-animate">SHELDON</h1>
             <p class="max-w-2xl text-neutral-600 text-base md:text-xl mb-12 font-medium leading-relaxed hero-animate hero-animate-delay-1" data-i18n="hero.subtitle">
@@ -1432,7 +1541,7 @@
                         d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
                 </svg>
                 <span class="text-[0.6rem] font-bold uppercase tracking-widest text-neutral-400">
-                    <span id="discord-count" class="text-white">–</span> Discord Members
+                    <span id="discord-count" class="text-white">–</span> <span data-i18n="home.hero.discordMembers">Discord Members</span>
                 </span>
             </a>
         </div>
@@ -1443,17 +1552,17 @@
 
             <div class="feature-row is-wide animate-on-scroll">
                 <div>
-                    <span class="feature-kicker">UI &amp; Features</span>
-                    <h2 class="feature-title">Everything in one menu.</h2>
-                    <p class="feature-copy">A straightforward menu that keeps every option a click away, so you find what you need without getting lost. The feature set covers every game genre, not just one.</p>
+                    <span class="feature-kicker" data-i18n="home.feature.ui.kicker">UI &amp; Features</span>
+                    <h2 class="feature-title" data-i18n="home.feature.ui.title">Everything in one menu.</h2>
+                    <p class="feature-copy" data-i18n="home.feature.ui.copy">A straightforward menu that keeps every option a click away, so you find what you need without getting lost. The feature set covers every game genre, not just one.</p>
                 </div>
                 <div class="shot-stage" data-theme-stage="sheldon" style="--accent: #8f7a4f; --dot: #8f7a4f;">
                     <div class="shot-stack is-cutout">
-                        <img class="is-active" data-theme="dark" data-theme-name="Dark" data-theme-color="#8f7a4f" src="./ui/sheldon-dark.webp" width="1430" height="630" alt="The Sheldon menu in the dark theme, showing ESP settings">
-                        <img data-theme="blue" data-theme-name="Blue" data-theme-color="#4a8af4" src="./ui/sheldon-blue.webp" width="1430" height="630" alt="The Sheldon menu in the blue theme" loading="lazy" aria-hidden="true">
-                        <img data-theme="red" data-theme-name="Red" data-theme-color="#e5484d" src="./ui/sheldon-red.webp" width="1430" height="630" alt="The Sheldon menu in the red theme" loading="lazy" aria-hidden="true">
-                        <button type="button" class="shot-nav is-prev" data-theme-step="-1" aria-label="Previous menu theme"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-                        <button type="button" class="shot-nav is-next" data-theme-step="1" aria-label="Next menu theme"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+                        <img class="is-active" data-theme="dark" data-theme-name="Dark" data-theme-color="#8f7a4f" src="./ui/sheldon-dark.webp" width="1430" height="630" alt="The Sheldon menu in the dark theme, showing ESP settings" data-i18n-alt="home.shot.menu.darkAlt">
+                        <img data-theme="blue" data-theme-name="Blue" data-theme-color="#4a8af4" src="./ui/sheldon-blue.webp" width="1430" height="630" alt="The Sheldon menu in the blue theme" data-i18n-alt="home.shot.menu.blueAlt" loading="lazy" aria-hidden="true">
+                        <img data-theme="red" data-theme-name="Red" data-theme-color="#e5484d" src="./ui/sheldon-red.webp" width="1430" height="630" alt="The Sheldon menu in the red theme" data-i18n-alt="home.shot.menu.redAlt" loading="lazy" aria-hidden="true">
+                        <button type="button" class="shot-nav is-prev" data-theme-step="-1" aria-label="Previous menu theme" data-i18n-aria="home.shot.menu.prevAria"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                        <button type="button" class="shot-nav is-next" data-theme-step="1" aria-label="Next menu theme" data-i18n-aria="home.shot.menu.nextAria"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
                     </div>
                     <div class="shot-label"><span class="theme-current"><span class="theme-name">Dark</span><span class="theme-count">1 / 3</span></span></div>
                 </div>
@@ -1461,17 +1570,17 @@
 
             <div class="feature-row is-flipped animate-on-scroll">
                 <div>
-                    <span class="feature-kicker">Loader</span>
-                    <h2 class="feature-title">Launch in one click.</h2>
-                    <p class="feature-copy">The loader finds your running Roblox, checks that your version is supported, and attaches Sheldon. It keeps itself up to date, so there is nothing to reinstall after an update.</p>
+                    <span class="feature-kicker" data-i18n="home.feature.loader.kicker">Loader</span>
+                    <h2 class="feature-title" data-i18n="home.feature.loader.title">Launch in one click.</h2>
+                    <p class="feature-copy" data-i18n="home.feature.loader.copy">The loader finds your running Roblox, checks that your version is supported, and attaches Sheldon. It keeps itself up to date, so there is nothing to reinstall after an update.</p>
                 </div>
                 <div class="shot-stage" data-theme-stage="loader" style="--accent: #c7b18f;">
                     <div class="shot-stack is-window">
-                        <img class="is-active" data-theme="midnight" data-theme-name="Midnight" data-theme-color="#c7b18f" src="./ui/loader-midnight.webp" width="1000" height="660" alt="The Sheldon loader in the midnight theme, showing a supported Roblox instance">
-                        <img data-theme="emerald" data-theme-name="Emerald" data-theme-color="#4fd1a0" src="./ui/loader-emerald.webp" width="1000" height="660" alt="The Sheldon loader in the emerald theme" loading="lazy" aria-hidden="true">
-                        <img data-theme="amethyst" data-theme-name="Amethyst" data-theme-color="#b58ae6" src="./ui/loader-amethyst.webp" width="1000" height="660" alt="The Sheldon loader in the amethyst theme" loading="lazy" aria-hidden="true">
-                        <button type="button" class="shot-nav is-prev" data-theme-step="-1" aria-label="Previous loader theme"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-                        <button type="button" class="shot-nav is-next" data-theme-step="1" aria-label="Next loader theme"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+                        <img class="is-active" data-theme="midnight" data-theme-name="Midnight" data-theme-color="#c7b18f" src="./ui/loader-midnight.webp" width="1000" height="660" alt="The Sheldon loader in the midnight theme, showing a supported Roblox instance" data-i18n-alt="home.shot.loader.midnightAlt">
+                        <img data-theme="emerald" data-theme-name="Emerald" data-theme-color="#4fd1a0" src="./ui/loader-emerald.webp" width="1000" height="660" alt="The Sheldon loader in the emerald theme" data-i18n-alt="home.shot.loader.emeraldAlt" loading="lazy" aria-hidden="true">
+                        <img data-theme="amethyst" data-theme-name="Amethyst" data-theme-color="#b58ae6" src="./ui/loader-amethyst.webp" width="1000" height="660" alt="The Sheldon loader in the amethyst theme" data-i18n-alt="home.shot.loader.amethystAlt" loading="lazy" aria-hidden="true">
+                        <button type="button" class="shot-nav is-prev" data-theme-step="-1" aria-label="Previous loader theme" data-i18n-aria="home.shot.loader.prevAria"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                        <button type="button" class="shot-nav is-next" data-theme-step="1" aria-label="Next loader theme" data-i18n-aria="home.shot.loader.nextAria"><svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
                     </div>
                     <div class="shot-label"><span class="theme-current"><span class="theme-name">Midnight</span><span class="theme-count">1 / 3</span></span></div>
                 </div>
@@ -1479,85 +1588,70 @@
 
             <div class="feature-row animate-on-scroll">
                 <div>
-                    <span class="feature-kicker">Community</span>
-                    <h2 class="feature-title">Built with the people using it.</h2>
-                    <p class="feature-copy">Sheldon is shaped by community feedback as well as my own ideas. I do my best to add the features people ask for and fix the bugs they report.</p>
+                    <span class="feature-kicker" data-i18n="home.feature.community.kicker">Community</span>
+                    <h2 class="feature-title" data-i18n="home.feature.community.title">Built with the people using it.</h2>
+                    <p class="feature-copy" data-i18n="home.feature.community.copy">Sheldon is shaped by community feedback as well as my own ideas. I do my best to add the features people ask for and fix the bugs they report.</p>
                     <ul class="feature-list">
-                        <li><span>Request features and report bugs in <code class="inline-code">💡┃suggestions-bugs</code></span></li>
-                        <li>Updates and status posted on Discord</li>
-                        <li>Get help through a ticket</li>
+                        <li><span><span data-i18n="home.feature.community.li1">Request features and report bugs in</span> <code class="inline-code">💡┃suggestions-bugs</code></span></li>
+                        <li data-i18n="home.feature.community.li2">Updates and status posted on Discord</li>
+                        <li data-i18n="home.feature.community.li3">Get help through a ticket</li>
                     </ul>
                 </div>
                 <div class="feature-media">
                     <div class="community-card">
-                        <div class="community-banner" data-discord-banner></div>
-                        <div class="community-head">
-                            <div class="community-avatar" data-discord-icon><img src="./favicon/icon.png" alt=""></div>
-                            <div class="community-meta">
-                                <div class="community-name" data-discord-name>Project Sheldon</div>
-                                <div class="community-count">
-                                    <span class="is-online" data-discord-online-wrap hidden><span data-discord-online>–</span> online</span>
-                                    <span><span data-discord-count>–</span> members</span>
-                                </div>
+                        <div class="community-side">
+                            <div class="community-banner" data-discord-banner></div>
+                            <div class="community-avatar" data-discord-icon><img src="./favicon/icon.png" alt="Project Sheldon server icon" data-i18n-alt="home.community.iconAlt"></div>
+                            <div class="community-name" data-discord-name data-i18n="home.community.name">Project Sheldon</div>
+                            <div class="community-count">
+                                <span class="is-online" data-discord-online-wrap hidden><span data-discord-online>–</span> <span data-i18n="home.community.online">online</span></span>
+                                <span><span data-discord-count>–</span> <span data-i18n="home.community.members">members</span></span>
+                            </div>
+                            <p class="community-blurb" data-i18n="home.community.blurb">Updates, support and early builds. Ask anything in the help channels.</p>
+                            <button type="button" class="btn-discord community-join" data-discord-join hidden onclick="RedirectToPlatform('discord_invite')" data-i18n="home.community.join">Join server</button>
+                        </div>
+                        <div class="community-index">
+                            <div class="community-group">
+                                <div class="community-category" data-i18n="home.community.group.status">Status</div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">projectsheldon.me</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">roblox-updates</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">partial-outage</span><span class="dot" aria-hidden="true"></span></div>
+                            </div>
+                            <div class="community-group">
+                                <div class="community-category" data-i18n="home.community.group.welcome">Welcome</div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">readme</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">welcome-n-boosts</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">roles</span></div>
+                            </div>
+                            <div class="community-group">
+                                <div class="community-category" data-i18n="home.community.group.server">Server</div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">rules</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">announcements</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">small-announcements</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">community-help</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">cool-stuff</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">giveaways</span></div>
+                                <div class="community-channel"><span class="ci" aria-hidden="true"></span><span class="nm">polls</span></div>
                             </div>
                         </div>
-                        <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
-                            <symbol id="dc-text" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 3 8 21M16 3l-2 18M4 8.5h17M3 15.5h17"/></symbol>
-                            <symbol id="dc-news" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M3 10v4h3l7 5V5l-7 5H3zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></symbol>
-                            <symbol id="dc-forum" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5h12v9H8l-5 4V5zM18 9h3v12l-4-3h-6v-2"/></symbol>
-                            <symbol id="dc-stage" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.5 18.5a9 9 0 0 1 0-13M18.5 5.5a9 9 0 0 1 0 13"/></g></symbol>
-                            <symbol id="dc-onboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
-                        </svg>
-                        <div class="community-channels" aria-hidden="true">
-                            <div class="community-category">· Status ·</div>
-                            <div class="community-channel is-muted"><svg><use href="#dc-text"/></svg><span class="emoji">🩹</span><span class="sep">|</span>roblox-updates</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">🟢</span><span class="sep">|</span>working</div>
-                            <div class="community-channel"><svg><use href="#dc-stage"/></svg><span class="emoji">🌐</span><span class="sep">|</span>projectsheldon.me</div>
-
-                            <div class="community-category">· Welcome ·</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">📜</span><span class="sep">|</span>readme</div>
-                            <div class="community-channel is-muted"><svg><use href="#dc-text"/></svg><span class="emoji">👋</span><span class="sep">|</span>welcome-n-boosts</div>
-                            <div class="community-channel"><svg><use href="#dc-onboard"/></svg><span class="emoji">🎭</span><span class="sep">|</span>roles</div>
-
-                            <div class="community-category">· Server ·</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">📕</span><span class="sep">|</span>rules</div>
-                            <div class="community-channel"><svg><use href="#dc-news"/></svg><span class="emoji">📢</span><span class="sep">|</span>announcements</div>
-                            <div class="community-channel"><svg><use href="#dc-news"/></svg><span class="emoji">📢</span><span class="sep">|</span>small-announcements</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">😳</span><span class="sep">|</span>community-help</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">😳</span><span class="sep">|</span>cool-stuff</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">🎉</span><span class="sep">|</span>giveaways</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">📊</span><span class="sep">|</span>polls</div>
-
-                            <div class="community-category">· Sheldon ·</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">🔔</span><span class="sep">|</span>updates</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">📥</span><span class="sep">|</span>download</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">📰</span><span class="sep">|</span>development</div>
-                            <div class="community-channel is-active"><svg><use href="#dc-text"/></svg><span class="emoji">📄</span><span class="sep">|</span>features</div>
-
-                            <div class="community-category">· Support ·</div>
-                            <div class="community-channel"><svg><use href="#dc-forum"/></svg><span class="emoji">💻</span><span class="sep">|</span>quick-help</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">📩</span><span class="sep">|</span>create-a-ticket</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">📖</span><span class="sep">|</span>history</div>
-                            <div class="community-channel"><svg><use href="#dc-text"/></svg><span class="emoji">🌐</span><span class="sep">|</span>community-help</div>
-                        </div>
-                        <button type="button" class="btn-discord community-join" onclick="RedirectToPlatform('discord_invite')">Join the Discord</button>
                     </div>
                 </div>
+
             </div>
 
             <div class="animate-on-scroll">
                 <div class="trailer-row">
                     <div>
-                        <span class="feature-kicker">Official trailer</span>
-                        <h2 class="feature-title">See it running.</h2>
-                        <p class="feature-copy">A quick look at Sheldon in action, recorded by me. Want to see how other people use it? Check out the videos below.</p>
-                        <div class="trailer-meta">Official Trailer for Project Sheldon · Penguu</div>
+                        <span class="feature-kicker" data-i18n="home.trailer.kicker">Official trailer</span>
+                        <h2 class="feature-title" data-i18n="home.trailer.title">See it running.</h2>
+                        <p class="feature-copy" data-i18n="home.trailer.copy">A quick look at Sheldon in action, recorded by me. Want to see how other people use it? Check out the videos below.</p>
+                        <div class="trailer-meta" data-i18n="home.trailer.meta">Official Trailer for Project Sheldon · Penguu</div>
                     </div>
                     <div class="showcase-trailer yt-lazy" data-yt="K0QXjRLqbls" data-title="Official Trailer for Project Sheldon"></div>
                 </div>
 
                 <div class="showcase-head">
-                    <h3 class="showcase-subtitle">More videos</h3>
+                    <h3 class="showcase-subtitle" data-i18n="home.showcase.title">From the community</h3>
                 </div>
                 <!-- One <figure> per video: data-yt is the YouTube video ID, the caption is its title and channel.
                      Add class="is-official" to the channel for videos from the Sheldon channel. -->
@@ -1565,35 +1659,35 @@
                 <div class="showcase-track" id="showcase-track">
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="f_Dqv0e3db0"></div>
-                        <figcaption><span class="showcase-title">Sheldon's LuaVM Glowup #1</span><span class="showcase-author is-official">Penguu</span></figcaption>
+                        <figcaption><span class="showcase-title">Sheldon's LuaVM Glowup #1</span><span class="showcase-author is-official"><img class="showcase-avatar" src="./ui/avatars/chealepix.jpg" alt="" width="25" height="25" loading="lazy">Penguu</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="9I19HYIgYPk"></div>
-                        <figcaption><span class="showcase-title">(FREE) SHELDON EXTERNAL | BEST FREE EXTERNAL FOR ROBLOX</span><span class="showcase-author">ZeroDetections</span></figcaption>
+                        <figcaption><span class="showcase-title">(FREE) SHELDON EXTERNAL | BEST FREE EXTERNAL FOR ROBLOX</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/zerodetections.jpg" alt="" width="25" height="25" loading="lazy">ZeroDetections</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="fiu4KqgOwJA"></div>
-                        <figcaption><span class="showcase-title">Project Sheldon (FREE) - The Best FREE External (Esp, Aimbot, Teleport) For Roblox in 2026</span><span class="showcase-author">relblx</span></figcaption>
+                        <figcaption><span class="showcase-title">Project Sheldon (FREE) - The Best FREE External (Esp, Aimbot, Teleport) For Roblox in 2026</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/relblx.jpg" alt="" width="25" height="25" loading="lazy">relblx</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="CeUnxyt0z8Y"></div>
-                        <figcaption><span class="showcase-title">Is PROJECT SHELDON The BEST Free External in 2026?</span><span class="showcase-author">ForgeSC</span></figcaption>
+                        <figcaption><span class="showcase-title">Is PROJECT SHELDON The BEST Free External in 2026?</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/forgesc.jpg" alt="" width="25" height="25" loading="lazy">ForgeSC</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="RjjELtbyHVQ"></div>
-                        <figcaption><span class="showcase-title">Best FREE Roblox External Setup &amp; Showcase · SHELDON EXTERNAL</span><span class="showcase-author">MAINLINE Exploits</span></figcaption>
+                        <figcaption><span class="showcase-title">Best FREE Roblox External Setup &amp; Showcase · SHELDON EXTERNAL</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/mainlineexploits.jpg" alt="" width="25" height="25" loading="lazy">MAINLINE Exploits</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="pzuglbLuw84"></div>
-                        <figcaption><span class="showcase-title">BEST FREEMIUM EXTERNAL | SHELDON EXTERNAL | DESYNC</span><span class="showcase-author">goomybear</span></figcaption>
+                        <figcaption><span class="showcase-title">BEST FREEMIUM EXTERNAL | SHELDON EXTERNAL | DESYNC</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/goomybearhere.jpg" alt="" width="25" height="25" loading="lazy">goomybear</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="B0awFbYrX9k"></div>
-                        <figcaption><span class="showcase-title">Using The BEST Free Roblox External | Sheldon</span><span class="showcase-author">FL Exploits</span></figcaption>
+                        <figcaption><span class="showcase-title">Using The BEST Free Roblox External | Sheldon</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/flexploits.jpg" alt="" width="25" height="25" loading="lazy">FL Exploits</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="t4T-H4nwTC8"></div>
-                        <figcaption><span class="showcase-title">BEST ROBLOX FREEMIUM EXTERNAL | SHELDON</span><span class="showcase-author is-official">Penguu</span></figcaption>
+                        <figcaption><span class="showcase-title">BEST ROBLOX FREEMIUM EXTERNAL | SHELDON</span><span class="showcase-author is-official"><img class="showcase-avatar" src="./ui/avatars/chealepix.jpg" alt="" width="25" height="25" loading="lazy">Penguu</span></figcaption>
                     </figure>
                 </div>
                 </div>
@@ -1605,8 +1699,8 @@
     <section id="pricing" class="py-20 px-6">
         <div class="max-w-6xl mx-auto">
             <div class="text-center mb-12 animate-on-scroll">
-                <h2 class="text-3xl sm:text-5xl md:text-6xl font-black mb-6 tracking-tighter uppercase">Access Sheldon</h2>
-                <p class="text-neutral-500 text-lg">Same features on every plan. Paid licenses remove the watermark and include a Discord buyer role.</p>
+                <h2 class="text-3xl sm:text-5xl md:text-6xl font-black mb-6 tracking-tighter uppercase" data-i18n="home.pricing.title">Access Sheldon</h2>
+                <p class="text-neutral-500 text-lg" data-i18n="home.pricing.subtitle">Same features on every plan. Paid licenses remove the watermark and include a Discord buyer role.</p>
             </div>
             <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
@@ -1615,123 +1709,123 @@
     <section id="faq" class="py-24 px-6">
         <div class="max-w-6xl mx-auto faq-layout">
             <div class="faq-intro animate-on-scroll">
-                <span class="feature-kicker">FAQ</span>
-                <h2 class="feature-title">Questions, answered.</h2>
-                <p class="feature-copy">The short version of what people ask before and after getting Sheldon. Still stuck? The guides walk through setup step by step, and the Discord is there for everything else.</p>
+                <span class="feature-kicker" data-i18n="home.faq.kicker">FAQ</span>
+                <h2 class="feature-title" data-i18n="home.faq.title">Questions, answered.</h2>
+                <p class="feature-copy" data-i18n="home.faq.subtitle">The short version of what people ask before and after getting Sheldon. Still stuck? The guides walk through setup step by step, and the Discord is there for everything else.</p>
                 <div class="faq-links">
-                    <a class="faq-link" href="/guides/"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5a2.5 2.5 0 0 0 0 5H20"/></svg>Read the guides</a>
-                    <button type="button" class="faq-link" onclick="RedirectToPlatform('discord_invite')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>Ask on Discord</button>
+                    <a class="faq-link" href="/guides/"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5a2.5 2.5 0 0 0 0 5H20"/></svg><span data-i18n="home.faq.guides">Read the guides</span></a>
+                    <button type="button" class="faq-link" onclick="RedirectToPlatform('discord_invite')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span data-i18n="home.faq.discord">Ask on Discord</span></button>
                 </div>
             </div>
 
             <div class="faq-list animate-on-scroll">
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Is Sheldon really free?</span>
+                        <span class="faq-question" data-i18n="home.faq.q1">Is Sheldon really free?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">Yes. The free key has every feature. It shows a watermark in-app and doesn't come with the Discord buyer role. A paid license removes the watermark and adds the role. Everything else is the same, see <a href="#pricing">pricing</a>.</p>
+                            <p class="faq-answer" data-i18n-html="home.faq.a1">Yes. The free key has every feature. It shows a watermark in-app and doesn't come with the Discord buyer role. A paid license removes the watermark and adds the role. Everything else is the same, see <a href="#pricing">pricing</a>.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Will I get banned?</span>
+                        <span class="faq-question" data-i18n="home.faq.q2">Will I get banned?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">There is always a risk. Sheldon breaks Roblox's rules by nature, and undetected today doesn't mean undetected tomorrow, so nobody can promise you're safe. Blatant aim, obvious settings and player reports are what usually get people flagged, so <strong>keep your settings legit-looking</strong>.</p>
+                            <p class="faq-answer" data-i18n-html="home.faq.a2">There is always a risk. Sheldon breaks Roblox's rules by nature, and undetected today doesn't mean undetected tomorrow, so nobody can promise you're safe. Blatant aim, obvious settings and player reports are what usually get people flagged, so <strong>keep your settings legit-looking</strong>.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Can I run scripts?</span>
+                        <span class="faq-question" data-i18n="home.faq.q3">Can I run scripts?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">Yes, inside Sheldon. It has its own Lua environment, the LuaVM, built around Sheldon's features like ESP and aim. It doesn't run universal Roblox scripts, only scripts written for Sheldon. The <a href="/luavm/">LuaVM docs</a> cover everything it can do.</p>
+                            <p class="faq-answer" data-i18n-html="home.faq.a3">Yes, inside Sheldon. It has its own Lua environment, the LuaVM, built around Sheldon's features like ESP and aim. It doesn't run universal Roblox scripts, only scripts written for Sheldon. The <a href="/luavm/">LuaVM docs</a> cover everything it can do.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Can I hide Sheldon from recordings?</span>
+                        <span class="faq-question" data-i18n="home.faq.q4">Can I hide Sheldon from recordings?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">Yes. Sheldon has built-in stream proof for both window and game capture. Your menu and visuals stay hidden in videos, streams and screenshots, while everything stays fully visible to you in game.</p>
+                            <p class="faq-answer" data-i18n="home.faq.a4">Yes. Sheldon has built-in stream proof for both window and game capture. Your menu and visuals stay hidden in videos, streams and screenshots, while everything stays fully visible to you in game.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Roblox updated and Sheldon stopped working. What now?</span>
+                        <span class="faq-question" data-i18n="home.faq.q5">Roblox updated and Sheldon stopped working. What now?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">That's expected. Sheldon breaks whenever Roblox updates and needs a fix before it works again. The loader shows whether your Roblox version is supported, and update status is posted on the Discord. Once the fix is out, the loader updates itself.</p>
+                            <p class="faq-answer" data-i18n="home.faq.a5">That's expected. Sheldon breaks whenever Roblox updates and needs a fix before it works again. The loader shows whether your Roblox version is supported, and update status is posted on the Discord. Once the fix is out, the loader updates itself.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Can I use my key on more than one PC?</span>
+                        <span class="faq-question" data-i18n="home.faq.q6">Can I use my key on more than one PC?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">One device at a time. Your license locks to the device you first use it on, and you get a limited number of resets if you change PCs. Keys are personal, so sharing or lending them isn't allowed.</p>
+                            <p class="faq-answer" data-i18n="home.faq.a6">One device at a time. Your license locks to the device you first use it on, and you can reset your HWID once every 15 days per Discord account if you change PCs. Keys are personal, so sharing or lending them isn't allowed.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">When does my license time start?</span>
+                        <span class="faq-question" data-i18n="home.faq.q7">When does my license time start?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">When you first claim or activate the key, not when you buy it. Unclaimed keys stay paused. Lifetime lasts as long as Sheldon is kept alive and updated.</p>
+                            <p class="faq-answer" data-i18n="home.faq.a7">When you first claim or activate the key, not when you buy it. Unclaimed keys stay paused. Lifetime lasts as long as Sheldon is kept alive and updated.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Can I get a refund?</span>
+                        <span class="faq-question" data-i18n="home.faq.q8">Can I get a refund?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">Licenses are digital and delivered instantly, so refunds aren't guaranteed. Each request is reviewed case by case, and crypto payments can't be reversed. Downtime after a Roblox update, an account ban or changing your mind aren't refund reasons. The <a href="/terms/">Terms of Service</a> have the full rules.</p>
+                            <p class="faq-answer" data-i18n-html="home.faq.a8">Licenses are digital and delivered instantly, so refunds aren't guaranteed. Each request is reviewed case by case, and crypto payments can't be reversed. Downtime after a Roblox update, an account ban or changing your mind aren't refund reasons. The <a href="/terms/">Terms of Service</a> have the full rules.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">Where can I buy keys safely?</span>
+                        <span class="faq-question" data-i18n="home.faq.q9">Where can I buy keys safely?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">Here on the site, or from an authorized reseller listed in the <a href="/resellers/directory/">reseller directory</a>. Keys from DMs, random servers or other shops are at your own risk, and bad keys from them can't be replaced.</p>
+                            <p class="faq-answer" data-i18n-html="home.faq.a9">Here on the site, or from an authorized reseller listed in the <a href="/resellers/directory/">reseller directory</a>. Keys from DMs, random servers or other shops are at your own risk, and bad keys from them can't be replaced.</p>
                         </div>
                     </div>
                 </div>
                 <div class="faq-item">
                     <button class="faq-button" aria-expanded="false">
-                        <span class="faq-question">How do I get help?</span>
+                        <span class="faq-question" data-i18n="home.faq.q10">How do I get help?</span>
                         <span class="faq-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span>
                     </button>
                     <div class="faq-answer-wrap">
                         <div class="faq-answer-inner">
-                            <p class="faq-answer">Start with the <a href="/guides/">guides</a>, they cover installing, keys and the most common problems. If that doesn't fix it, open a ticket in #create-a-ticket on the Discord.</p>
+                            <p class="faq-answer" data-i18n-html="home.faq.a10">Start with the <a href="/guides/">guides</a>, they cover installing, keys and the most common problems. If that doesn't fix it, open a ticket in #create-a-ticket on the Discord.</p>
                         </div>
                     </div>
                 </div>
@@ -1741,7 +1835,6 @@
 
     <div id="shared-footer"></div>
 
-    <script src="./js/util/recovery.js"></script>
     <script src="./js/util/language.js"></script>
     <script src="./js/html/render/canvas.js"></script>
     <script src="./js/html/frontpage/showcase.js"></script>

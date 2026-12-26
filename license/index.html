@@ -6,8 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Sheldon - Licenses</title>
-    <link rel="icon" href="../favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
     <meta name="description" content="Manage and claim your Sheldon licenses.">
     <meta name="theme-color" content="#c7b18f">
     <link rel="canonical" href="https://www.projectsheldon.me/license/">
@@ -119,6 +119,12 @@
             max-width: 550px;
             margin-left: auto;
             margin-right: auto;
+        }
+
+        .sub-note a {
+            color: #c7b18f;
+            font-weight: 700;
+            text-decoration: underline;
         }
 
         .glass-box {
@@ -436,10 +442,8 @@
     <canvas id="particle-canvas"></canvas>
 
     <div class="container" style="padding-top: 100px;">
-        <h1 class="hacker-text">Thanks for using Sheldon</h1>
-        <p class="sub-note">
-            Thanks for choosing Project Sheldon! You can manage your licenses on your <a href="/dashboard/" style="color:#c7b18f;font-weight:700;text-decoration:underline;">dashboard</a>.
-        </p>
+        <h1 class="hacker-text" data-i18n="lic.title">Thanks for using Sheldon</h1>
+        <p class="sub-note" data-i18n-html="lic.subtitle">Thanks for choosing Project Sheldon! You can manage your licenses on your <a href="/dashboard/">dashboard</a>.</p>
 
         <div class="glass-box">
             <div class="license-scroll-container" id="license-list">

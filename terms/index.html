@@ -3,417 +3,270 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Terms of Service - Project Sheldon</title>
     <meta name="description" content="Terms of service for Project Sheldon.">
     <meta name="theme-color" content="#c7b18f">
     <link rel="canonical" href="https://www.projectsheldon.me/terms/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Project Sheldon">
-    <meta property="og:title" content="Sheldon – undetected, feature-rich and built for every game genre">
-    <meta property="og:description" content="A feature-rich, actively maintained developer tool for Roblox.">
+    <meta property="og:title" content="Sheldon - Terms of Service">
+    <meta property="og:description" content="Plain-language terms for using Project Sheldon.">
     <meta property="og:url" content="https://www.projectsheldon.me/terms/">
     <meta property="og:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Sheldon – undetected, feature-rich and built for every game genre">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Sheldon – undetected, feature-rich and built for every game genre">
-    <meta name="twitter:description" content="A feature-rich, actively maintained developer tool for Roblox.">
+    <meta name="twitter:title" content="Sheldon - Terms of Service">
+    <meta name="twitter:description" content="Plain-language terms for using Project Sheldon.">
     <meta name="twitter:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
-    <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='../tailwind-fallback.css';document.head.appendChild(f)"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="icon" href="../favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=halloween-2026r3">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- The shared footer is written in Tailwind utilities, so this page needs the same runtime as the rest of the site. -->
+    <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='../tailwind-fallback.css';document.head.appendChild(f)"></script>
     <style>
+        :root {
+            --tos-bg: #0b0a09;
+            --tos-ink: #f1ede6;
+            --tos-mut: #b3a999;
+            --tos-gold: #c7b18f;
+            --tos-gold-hi: #f0d7a8;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            background-color: #050505;
-            color: white;
-            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(70% 55% at 92% 0%, rgba(230, 200, 146, .13), transparent 60%),
+                radial-gradient(60% 55% at 0% 100%, rgba(88, 101, 242, .09), transparent 60%),
+                var(--tos-bg);
+            background-attachment: fixed;
+            color: var(--tos-ink);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
+        .sg { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+        a { color: inherit; }
 
-        .bg-mesh {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 50% 50%, rgba(20, 20, 20, 1) 0%, rgba(5, 5, 5, 1) 100%);
-            z-index: -2;
+        .tos-main { max-width: 1260px; margin: 0 auto; padding: 104px 28px 96px; }
+
+        .tos-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 56px; align-items: start; }
+
+        /* Contents rail: plain links, no card. */
+        .tos-aside { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 24px; }
+        .tos-toc { display: flex; flex-direction: column; gap: 2px; padding: 0; }
+        .tos-toc-label { font-size: 10px; letter-spacing: .18em; color: #8b8378; padding: 0 12px 10px; font-weight: 700; }
+        .tos-toc a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 9px 12px; border-radius: 8px;
+            color: #a99e8e; font-size: 14px; font-weight: 500; text-decoration: none;
+            transition: background .2s, color .2s;
         }
-
-        .orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.15;
-            z-index: -1;
-            animation: float 20s infinite alternate;
+        .tos-toc a .n { width: 14px; font-size: 11px; font-weight: 500; color: #7d766b; transition: color .2s; }
+        .tos-toc a:hover { color: #fff; background: rgba(255, 255, 255, .045); }
+        .tos-toc a.is-active {
+            background: linear-gradient(120deg, rgba(240, 215, 168, .16), rgba(230, 200, 146, .04));
+            color: #fff; font-weight: 600;
         }
+        .tos-toc a.is-active .n { color: var(--tos-gold-hi); }
+        .tos-help { font-size: 10px; letter-spacing: .12em; color: #8b8378; padding: 0 12px; line-height: 1.8; }
+        .tos-help a { color: #c7b18f; text-decoration: none; font-weight: 700; }
+        .tos-help a:hover { text-decoration: underline; }
 
-        @keyframes float {
-            0% {
-                transform: translate(0, 0);
-            }
+        /* Document column: borderless editorial stack. */
+        .tos-head h1 { margin: 0; font-size: clamp(44px, 5.6vw, 76px); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+        .tos-lead { margin: 24px 0 56px; font-size: 19px; line-height: 1.65; color: var(--tos-mut); max-width: 66ch; }
+        .tos-lead strong { color: #f6f1e8; font-weight: 600; }
 
-            100% {
-                transform: translate(50px, 50px);
-            }
+        .tos-sections { display: flex; flex-direction: column; gap: 44px; }
+        .tos-section { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; scroll-margin-top: 88px; }
+        .tos-section > div { min-width: 0; }
+        .tos-section .num { font-size: 13px; font-weight: 500; color: var(--tos-gold-hi); padding-top: 9px; }
+        .tos-section h2 { margin: 0 0 12px; font-size: 26px; font-weight: 600; color: #fbf6ee; letter-spacing: -.015em; font-family: 'Space Grotesk', 'Inter', sans-serif; }
+        .tos-section p { margin: 0 0 14px; font-size: 16.5px; line-height: 1.75; color: #c8beaf; }
+        .tos-section p:last-child { margin-bottom: 0; }
+        .tos-section strong { color: #f6f1e8; font-weight: 600; }
+        .tos-section ul { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .tos-section ul:last-child { margin-bottom: 0; }
+        .tos-section li { position: relative; padding-left: 20px; font-size: 16.5px; line-height: 1.7; color: #c8beaf; }
+        .tos-section li::before { content: ''; position: absolute; left: 3px; top: .68em; width: 6px; height: 6px; border-radius: 999px; background: var(--tos-gold); opacity: .7; }
+
+        .tos-foot { margin-top: 56px; font-size: 14px; color: #9a9081; }
+
+        @media (max-width: 900px) {
+            .tos-main { padding: 88px 18px 64px; }
+            .tos-grid { grid-template-columns: 1fr; gap: 28px; }
+            .tos-aside { position: static; order: 0; }
+            .tos-toc { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+            .tos-toc-label { width: 100%; padding: 0 8px 6px; }
+            .tos-toc a { padding: 7px 10px; gap: 8px; font-size: 13px; }
+            .tos-toc a .n { width: auto; }
+            .tos-help { display: none; }
+            .tos-doc { order: 1; }
+            .tos-head h1 { font-size: clamp(38px, 10vw, 52px); }
+            .tos-lead { font-size: 16px; margin: 16px 0 36px; }
+            .tos-sections { gap: 32px; }
+            .tos-section { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+            .tos-section .num { font-size: 12px; padding-top: 5px; }
+            .tos-section h2 { font-size: 21px; }
+            .tos-section p, .tos-section li { font-size: 15.5px; }
+            .tos-foot { margin-top: 40px; }
         }
-
-        .glass-nav {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: all 0.3s ease;
-        }
-
-        .glass-nav.scrolled {
-            background: rgba(5, 5, 5, 0.8);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .logo-box {
-            transition: transform 0.3s ease;
-        }
-
-        .nav-tab {
-            padding: 0.5rem 1rem;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: #666;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            transition: all 0.3s;
-            position: relative;
-        }
-
-        .nav-tab::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            width: 0;
-            height: 2px;
-            background: #c7b18f;
-            transition: all 0.3s ease;
-            transform: translateX(-50%);
-        }
-
-        .nav-tab:hover, .nav-tab.active {
-            color: white;
-        }
-
-        .nav-tab.active::after,
-        .nav-tab:hover::after {
-            width: 60%;
-        }
-
-        .btn-discord {
-            background: #5865F2;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .btn-discord:hover {
-            background: #4752c4;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(88, 101, 242, 0.3);
-        }
-
-        /* Icon slots: only the icon relevant to the current state is shown. */
-        .discord-logout-icon,
-        .discord-login-spinner {
-            display: none;
-        }
-
-        /* Logged-in ("Logout") state: swap to the light/gold treatment + logout glyph. */
-        .btn-discord.is-authed {
-            background: white;
-            color: black;
-        }
-
-        .btn-discord.is-authed:hover {
-            background: #c7b18f;
-            box-shadow: 0 10px 30px rgba(199, 177, 143, 0.3);
-        }
-
-        .btn-discord.is-authed .discord-login-icon {
-            display: none;
-        }
-
-        .btn-discord.is-authed .discord-logout-icon {
-            display: inline-block;
-        }
-
-        /* Busy state while the OAuth popup is being prepared / logout is in flight. */
-        .btn-discord.is-loading {
-            pointer-events: none;
-            opacity: 0.85;
-        }
-
-        .btn-discord.is-loading .discord-login-icon,
-        .btn-discord.is-loading .discord-logout-icon {
-            display: none;
-        }
-
-        .btn-discord.is-loading .discord-login-spinner {
-            display: inline-block;
-            animation: discordSpin 0.7s linear infinite;
-        }
-
-        @keyframes discordSpin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-
-        .tos-card {
-            background: rgba(255, 255, 255, 0.02);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 24px;
-            padding: 40px;
-        }
-
-        .section-number {
-            color: #c7b18f;
-            font-weight: 800;
-        }
-
-        .section-title {
-            color: white;
-            font-weight: 700;
-        }
-
-        .section-content {
-            color: rgba(255, 255, 255, 0.6);
-            line-height: 1.8;
-        }
-
-        .section-divider {
-            border-color: rgba(255, 255, 255, 0.05);
-        }
-
-        .mobile-menu-btn { display: none; background: none; border: none; color: white; cursor: pointer; padding: 8px; }
-        .mobile-menu { display: none; position: fixed; top: 64px; left: 0; right: 0; background: rgba(5, 5, 5, 0.98); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding: 1rem; z-index: 999; flex-direction: column; gap: 0.5rem; }
-        .mobile-menu.show { display: flex; }
-        .mobile-menu .nav-tab { text-align: center; padding: 1rem; border-radius: 8px; }
-        .mobile-menu .nav-tab.active { background: rgba(199, 177, 143, 0.1); color: #c7b18f; }
-        @media (max-width: 768px) { 
-            .nav-tabs-desktop { display: none !important; } 
-            .mobile-menu-btn { display: block; }
-
-            nav {
-                padding: 0.5rem !important;
-            }
-
-            nav > div {
-                height: 3rem !important;
-                padding: 0 0.75rem !important;
-                border-radius: 0.75rem !important;
-            }
-
-            .logo-box {
-                width: 2rem !important;
-                height: 2rem !important;
-            }
-
-            .logo-box img {
-                width: 1.5rem !important;
-                height: 1.5rem !important;
-            }
-
-            #discord-login-btn {
-                padding: 0.5rem 0.75rem !important;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .tos-toc a { transition: none; }
         }
     </style>
-    <script src="https://anything-advertising.com/ads/embed/7KGYPBqUQxon03Cj8RKttdgr6PuZCfh6.js" async></script>
 </head>
 
-<body class="antialiased">
+<body>
     <script src="../js/discord/auth_loading.js"></script>
-    <div class="bg-mesh"></div>
-    <div class="orb w-[30rem] h-[30rem] bg-[#c7b18f]" style="top: -10%; left: -15%;"></div>
-    <div class="orb w-[35rem] h-[35rem] bg-[#1a1a1a]" style="bottom: -20%; right: -10%; animation-delay: -7s;"></div>
-
     <div id="shared-topbar"></div>
+    <main class="tos-main">
+        <div class="tos-grid">
+            <aside class="tos-aside" aria-label="Contents" data-i18n-aria="terms.toc.aria">
+                <nav class="tos-toc">
+                    <div class="mono tos-toc-label" data-i18n="terms.toc.label">CONTENTS</div>
+                    <a href="#agreement" class="is-active"><span class="mono n">1</span><span data-i18n="terms.toc.agreement">Agreement</span></a>
+                    <a href="#licenses"><span class="mono n">2</span><span data-i18n="terms.toc.licenses">Licenses &amp; devices</span></a>
+                    <a href="#fair-use"><span class="mono n">3</span><span data-i18n="terms.toc.fairuse">Fair use</span></a>
+                    <a href="#risk"><span class="mono n">4</span><span data-i18n="terms.toc.risk">Your risk</span></a>
+                    <a href="#privacy"><span class="mono n">5</span><span data-i18n="terms.toc.privacy">Data &amp; privacy</span></a>
+                    <a href="#payments"><span class="mono n">6</span><span data-i18n="terms.toc.payments">Payments &amp; refunds</span></a>
+                    <a href="#resellers"><span class="mono n">7</span><span data-i18n="terms.toc.resellers">Resellers</span></a>
+                    <a href="#changes"><span class="mono n">8</span><span data-i18n="terms.toc.changes">Changes &amp; termination</span></a>
+                </nav>
+                <div class="mono tos-help"><span data-i18n="terms.help.lead">QUESTIONS?</span> <a href="javascript:void(0)" onclick="RedirectToPlatform('discord_invite')"><span data-i18n="terms.help.cta">OPEN A DISCORD TICKET</span></a></div>
+            </aside>
 
-    <main class="pt-32 pb-20 px-6 min-h-screen">
-        <div class="max-w-3xl mx-auto">
-            <div class="text-center mb-12">
-                <h1 class="text-4xl md:text-5xl font-black tracking-tighter text-white mb-4">Terms of Service</h1>
-                <p class="text-neutral-500 text-sm">Please read these terms carefully before using Sheldon.</p>
+            <div class="tos-doc">
+                <div class="tos-head">
+                    <h1 class="sg" data-i18n="terms.title">Terms of Service</h1>
+                </div>
+                <p class="tos-lead" data-i18n-html="terms.lead">These terms cover the <strong>website, dashboard, Loader, External menu and Discord login</strong>. Using any of them means you accept the current terms on this page. If you don't agree, don't use Sheldon.</p>
+
+                <div class="tos-sections">
+                    <section class="tos-section" id="agreement">
+                        <span class="mono num">1</span>
+                        <div>
+                            <h2 data-i18n="terms.s1.title">Agreement</h2>
+                            <p data-i18n="terms.s1.p1">Using Sheldon – the website, dashboard, Loader, External menu or Discord login – means you accept these terms. If you don't agree, don't use it.</p>
+                            <p data-i18n="terms.s1.p2">Sheldon is a third-party tool for Roblox; using it can get your Roblox account actioned, and that risk is yours (more in section 4).</p>
+                        </div>
+                    </section>
+
+                    <section class="tos-section" id="licenses">
+                        <span class="mono num">2</span>
+                        <div>
+                            <h2 data-i18n="terms.s2.title">Licenses &amp; devices</h2>
+                            <ul>
+                                <li data-i18n-html="terms.s2.li1"><strong>One key, one person, one device at a time.</strong> A key locks to the first device that runs it – don't share it, post it, or let someone else use it.</li>
+                                <li data-i18n-html="terms.s2.li2"><strong>HWID resets:</strong> you can reset your HWID once every 15 days per Discord account from the dashboard if you change PCs. Lending or passing a key to someone else is not supported.</li>
+                                <li data-i18n-html="terms.s2.li3"><strong>Countdowns start at activation, not purchase.</strong> Unclaimed keys stay paused.</li>
+                                <li data-i18n-html="terms.s2.li4"><strong>Lifetime means the lifetime of the project.</strong> If Sheldon ever shuts down, lifetime ends with it.</li>
+                                <li data-i18n-html="terms.s2.li5"><strong>Bought, earned and free weekly keys follow the same rules.</strong></li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="tos-section" id="fair-use">
+                        <span class="mono num">3</span>
+                        <div>
+                            <h2 data-i18n="terms.s3.title">Fair use</h2>
+                            <p data-i18n="terms.s3.p1">Play fair. Don't mess with Sheldon itself, and don't try to cheat the free rewards – one person ruining it ruins it for everyone.</p>
+                            <ul>
+                                <li data-i18n-html="terms.s3.li1"><strong>Don't tamper with the app:</strong> no patching, cracking, reverse-engineering or bypassing Sheldon, the Loader or the licensing system.</li>
+                                <li data-i18n-html="terms.s3.li2"><strong>No farming rewards:</strong> one person, one reward. No alt accounts, VPNs or scripted claims to get around daily or weekly limits.</li>
+                                <li data-i18n-html="terms.s3.li3"><strong>Don't abuse the service:</strong> no spamming or abusing the website, dashboard, claim pages or API.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="tos-section" id="risk">
+                        <span class="mono num">4</span>
+                        <div>
+                            <h2 data-i18n="terms.s4.title">Your risk</h2>
+                            <p data-i18n="terms.s4.p1">Sheldon is provided "as is", with no warranty of any kind. You use it entirely at your own risk.</p>
+                            <p data-i18n="terms.s4.p2">Warnings, bans, suspensions, lost items or other action taken against your Roblox account are your responsibility. Undetected today doesn't mean undetected tomorrow – nobody can promise you're safe.</p>
+                            <p data-i18n="terms.s4.p3">Roblox updates break things. Downtime and maintenance are normal and are not refund reasons.</p>
+                        </div>
+                    </section>
+
+                    <section class="tos-section" id="privacy">
+                        <span class="mono num">5</span>
+                        <div>
+                            <h2 data-i18n="terms.s5.title">Data &amp; privacy</h2>
+                            <p data-i18n="terms.s5.p1">We keep only what the license system needs: your HWID, basic Discord profile, license use and playtime, and purchase or claim history. Nothing is ever sold or shared.</p>
+                            <ul>
+                                <li data-i18n-html="terms.s5.li1"><strong>Consent-based fingerprint:</strong> to stop reward abuse we may store an irreversible hash of your IP address plus a browser fingerprint (canvas, WebGL, audio, screen and timezone data). Only hashes are stored – never raw IPs or signal values. Declining disables it and is recorded.</li>
+                                <li data-i18n-html="terms.s5.li2"><strong>What we never collect:</strong> no telemetry, no screenshots, no file contents, no Roblox passwords or tokens.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="tos-section" id="payments">
+                        <span class="mono num">6</span>
+                        <div>
+                            <h2 data-i18n="terms.s6.title">Payments &amp; refunds</h2>
+                            <p data-i18n="terms.s6.p1">Prices are shown on the website. You need to be logged in with Discord to buy, and keys land in your dashboard right after.</p>
+                            <p data-i18n="terms.s6.p2">Crypto orders may be reviewed manually before delivery. Refunds are reviewed case by case; downtime, a Roblox update, a ban or a change of mind aren't refund reasons. Purchasing with the intent to reverse the payment (chargeback) means a permanent ban with no refund.</p>
+                        </div>
+                    </section>
+
+                    <section class="tos-section" id="resellers">
+                        <span class="mono num">7</span>
+                        <div>
+                            <h2 data-i18n="terms.s7.title">Resellers &amp; prohibited use</h2>
+                            <p data-i18n="terms.s7.p1">Buy only from resellers listed in the official directory – keys from DMs, random servers or other shops are at your own risk and can't be replaced.</p>
+                            <p data-i18n="terms.s7.p2">Reselling, leaking, lending or bypassing licensing is prohibited. Authorized resellers must keep their store information accurate and must not scam buyers. Breaking these terms can end your access without a refund.</p>
+                        </div>
+                    </section>
+
+                    <section class="tos-section" id="changes">
+                        <span class="mono num">8</span>
+                        <div>
+                            <h2 data-i18n="terms.s8.title">Changes &amp; termination</h2>
+                            <p data-i18n="terms.s8.p1">We may update these terms as Sheldon changes; the newest terms on this page apply. When the terms change, the Loader shows an update notice and asks you to accept – declining closes the Loader.</p>
+                            <p data-i18n="terms.s8.p2">If something is unclear, open a ticket in the Discord server and ask before doing it.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="tos-foot">
+                    <span data-i18n="terms.updated">Last updated</span> December 24, 2026
+                </div>
             </div>
-
-            <div class="tos-card space-y-10">
-                <!-- 01. Agreement -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">01.</span>
-                        <span class="section-title"> Agreement</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>By downloading, purchasing, claiming a free key, or using Project Sheldon – the loader, the external, the LuaVM, the website and Discord login – you confirm that you have read and agree to these Terms of Service.</p>
-                        <p>If you do not agree with any part of these terms, do not download or use the software.</p>
-                        <p>Sheldon breaks Roblox's rules by nature. Using it can get your Roblox account punished, and that part is on you (more in section 04).</p>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 02. Licenses & Devices -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">02.</span>
-                        <span class="section-title"> Licenses & Devices</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>Every license is personal and for one person only. Don't share your key, don't post it anywhere, and don't let a friend "just try it real quick".</p>
-                        <ul class="space-y-3 pl-4">
-                            <li><strong class="text-white">One device at a time:</strong> Your license locks to your device the first time you use it. You can't use the same key on two devices at once.</li>
-                            <li><strong class="text-white">Resets are limited:</strong> You only get a couple resets for PC changes or a new device. Sharing, lending, or passing your key to someone else is not supported.</li>
-                            <li><strong class="text-white">Timer starts at claim:</strong> The countdown starts when you first claim / activate the key, not when you buy it. Unclaimed keys just sit paused.</li>
-                            <li><strong class="text-white">Lifetime means Sheldon's lifetime:</strong> Lifetime lasts as long as I keep Sheldon alive and updated. If the product ever shuts down, lifetime ends with it.</li>
-                            <li><strong class="text-white">Free keys count too:</strong> Keys earned with balance or playtime are real licenses – same rules apply.</li>
-                        </ul>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 03. Fair Play -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">03.</span>
-                        <span class="section-title"> Fair Play</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>Play fair. Don't mess with Sheldon itself, and don't try to cheat the free rewards – one person ruining it ruins it for everyone.</p>
-                        <ul class="space-y-3 pl-4">
-                            <li><strong class="text-white">Don't mess with the app:</strong> No patching, cracking, or messing with Sheldon or its loader in any way. If I catch it, you lose access.</li>
-                            <li><strong class="text-white">No farming free stuff:</strong> One person, one reward. No alts, no VPNs, no tricks to get around daily / weekly limits. Trying to farm it costs you your balance and your access.</li>
-                            <li><strong class="text-white">Don't abuse anything:</strong> No spamming or abusing the site, the claim pages, or the app.</li>
-                        </ul>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 04. Liability, Bans & Downtime -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">04.</span>
-                        <span class="section-title"> Liability, Bans & Downtime</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>Sheldon is provided "as is", without any warranty of any kind. You use it entirely at your own risk.</p>
-                        <p>I am not responsible for any action taken against your game account – including suspensions, bans, or deletions – or for any lost items, data, or other damage resulting from your use of the software. Undetected today does not mean undetected tomorrow, I never guarantee that.</p>
-                        <p>If you break these terms I can remove your access completely, without a refund.</p>
-                        <p>Sheldon breaks whenever Roblox updates. Expect maintenance, downtime, and broken builds sometimes – that's normal, not a refund reason.</p>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 05. Privacy & Data -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">05.</span>
-                        <span class="section-title"> Privacy & Data</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>I respect your privacy. I only keep the bare minimum needed to run licenses, stop abuse, and hand out free keys. Nothing is ever sold or shared with anyone.</p>
-                        <ul class="space-y-3 pl-4">
-                            <li><strong class="text-white">Hardware ID:</strong> The only device identifier I use is your HWID, and only to lock your license to your device for verification.</li>
-                            <li><strong class="text-white">Discord login:</strong> If you log in with Discord I keep your basic Discord info so your licenses and dashboard work.</li>
-                            <li><strong class="text-white">App usage:</strong> I keep basic info like when your license was used and how much playtime you have, just so licenses work and free rewards can be counted.</li>
-                            <li><strong class="text-white">Abuse prevention:</strong> If something looks like abuse or cheating the system, I may keep a note about it so I can review it later.</li>
-                            <li><strong class="text-white">Purchases & claims:</strong> I keep a history of purchases and free claims to enforce limits and stop multi-account abuse.</li>
-                            <li><strong class="text-white">Device fingerprint:</strong> To prevent the same person from claiming the first-key bonus with multiple Discord accounts, I store a hashed combination of your IP address and a browser fingerprint (canvas, WebGL, audio, screen and timezone data). Only irreversible hashes are stored – never raw IPs or signal values. No fingerprint is used unless you consent, and consent choices are final once saved.</li>
-                            <li><strong class="text-white">Cookies:</strong> A consent prompt appears when you first visit. "Sure" enables the fingerprint above; "No" disables it and is recorded permanently server-side so it can't be flipped by clearing cookies.</li>
-                            <li><strong class="text-white">What I never collect:</strong> No telemetry, no screenshots, no file contents outside the LuaVM SandboxEnv, no Roblox passwords or tokens.</li>
-                        </ul>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 06. Payments, Refunds & Chargebacks -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">06.</span>
-                        <span class="section-title"> Payments, Refunds & Chargebacks</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>Every purchase grants you a personal license to use Sheldon. You need to be logged in with Discord to buy, and your keys show up on your dashboard.</p>
-                        <p>Because licenses are digital and delivered instantly, refunds are not guaranteed and are reviewed manually by me on a case-by-case basis. Crypto payments can't be reversed, and some crypto orders need manual review so delivery can take a bit.</p>
-                        <p>Downtime, a Roblox update breaking Sheldon for a few days, getting yourself banned, or regretting your choice are not refund reasons.</p>
-                        <p>Purchasing a license with the intent to refund or reverse the payment (chargeback) is prohibited and will result in a permanent ban with no refund.</p>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 07. Prohibited Use -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">07.</span>
-                        <span class="section-title"> Prohibited Use</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>You may not crack, decompile, reverse-engineer, leak, or bypass Sheldon, its loader, or its licensing system.</p>
-                        <p>You may not share, lend, or resell your personal keys. Only authorized resellers listed in the reseller directory may sell Sheldon.</p>
-                        <p>Violating these terms will result in immediate termination of your access, without a refund.</p>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 08. Resellers -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">08.</span>
-                        <span class="section-title"> Resellers</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>If you buy from a reseller, only trust authorized resellers listed in the reseller directory. Keys from random DMs, servers, or shops are buy-at-your-own-risk – I can't replace bad keys.</p>
-                        <p>If you are a reseller, you follow the reseller rules too: accurate store info, no scamming buyers. Breaking them gets your reseller account removed.</p>
-                    </div>
-                </section>
-
-                <hr class="section-divider">
-
-                <!-- 09. Changes to These Terms -->
-                <section>
-                    <h2 class="text-xl font-bold mb-4">
-                        <span class="section-number">09.</span>
-                        <span class="section-title"> Changes to These Terms</span>
-                    </h2>
-                    <div class="section-content space-y-3 pl-8">
-                        <p>I may update these terms when Sheldon changes. The newest version on this page is the one that counts, and continuing to use Sheldon after an update means you accept it.</p>
-                        <p>If something is unclear, open a ticket in the Discord server and ask me before doing it – way better than getting banned after.</p>
-                    </div>
-                </section>
-            </div>
-
-            <p class="text-center text-neutral-600 text-xs mt-12">Last updated: September 23, 2026</p>
         </div>
     </main>
 
     <div id="shared-footer"></div>
 
-    <script type="module" src="../js/discord/topbar_buttons.js?v=20261027a"></script>
     <script type="module" src="../js/util/redirect.js"></script>
-    <script src="/js/html/topbar.js"></script>
+    <script src="../js/util/language.js"></script>
+    <script src="../js/html/topbar.js"></script>
+    <script type="module" src="../js/discord/topbar_buttons.js?v=20261027a"></script>
     <script src="/js/html/footer.js"></script>
+    <script>
+        (function () {
+            // Scroll-spy for the contents rail.
+            var links = Array.prototype.slice.call(document.querySelectorAll('.tos-toc a'));
+            var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+            function setActive(id) {
+                links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + id); });
+            }
+            if ('IntersectionObserver' in window && sections.length) {
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
+                }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+                sections.forEach(function (s) { io.observe(s); });
+            }
+        })();
+    </script>
 </body>
 
 </html>

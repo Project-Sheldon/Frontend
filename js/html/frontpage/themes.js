@@ -13,6 +13,14 @@
         const countEl = stage.querySelector('.theme-count');
         let index = Math.max(0, images.findIndex(img => img.classList.contains('is-active')));
         let timer = null;
+        let manual = false;
+
+        function stop() {
+            if (timer) { clearInterval(timer); timer = null; }
+        }
+        function start() {
+            if (!reduceMotion && !manual && images.length > 1 && !timer) timer = setInterval(() => show(index + 1), 4500);
+        }
 
         function show(i) {
             index = (i + images.length) % images.length;
@@ -31,11 +39,21 @@
         }
 
         stage.querySelectorAll('[data-theme-step]').forEach(btn => btn.addEventListener('click', () => {
-            if (timer) { clearInterval(timer); timer = null; }
+            manual = true;
+            stop();
             show(index + Number(btn.dataset.themeStep));
         }));
 
         show(index);
-        if (!reduceMotion && images.length > 1) timer = setInterval(() => show(index + 1), 4500);
+        // Only cycle while the stage is actually on screen, so the crossfade
+        // (and its filters) is not repainting in the background.
+        if (reduceMotion || images.length < 2) return;
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                entries.forEach(entry => { if (entry.isIntersecting) start(); else stop(); });
+            }, { rootMargin: '120px' }).observe(stage);
+        } else {
+            start();
+        }
     });
 })();

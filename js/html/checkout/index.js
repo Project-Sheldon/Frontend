@@ -3,6 +3,12 @@ import { initStripe } from "../../payment/stripe/stripe.js";
 import Api from "../../util/backend.js";
 import { ensureChecksOrNotify } from "../../util/guard.js";
 
+function T(key, fallback, vars)
+{
+    try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch(e) { return fallback; }
+}
+
 // Lazily loaded (see frontpage/index.js): a blocked static fingerprint import
 // used to kill this whole module, leaving checkout dead for adblock users.
 async function loadIdentityPayloadSafe()
@@ -32,7 +38,11 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     const isLoggedIn = await CheckAuthStatus();
 
-    if (isLoggedIn) {
+    // A dropped connection must not flip a signed-in visitor to the login form:
+    // CheckAuthStatus keeps the cached user around on network errors, so treat
+    // that as still signed in here. A definitive server "not logged in" clears
+    // currentUser and still lands on the login form.
+    if (isLoggedIn || DiscordAuth.currentUser) {
         await ShowCheckout();
         return;
     }
@@ -129,7 +139,7 @@ function SetupPlanB() {
                     <span style="font-weight:800;color:#c7b18f;font-size:12px;">${esc(c.coin)}</span>
                     <span style="font-size:11px;color:rgba(255,255,255,0.9);font-weight:600;white-space:nowrap;">${c.coinAmount != null ? esc(String(c.coinAmount)) + ' ' + esc(c.coin) : '–'}</span>
                     <span style="font-family:monospace;font-size:11px;color:rgba(255,255,255,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.address)}</span>
-                    <span style="font-size:10px;color:rgba(255,255,255,0.4);white-space:nowrap;">COPY</span>
+                    <span style="font-size:10px;color:rgba(255,255,255,0.4);white-space:nowrap;">${T('checkout.planb.copy', 'COPY')}</span>
                 </div>
             `).join('');
         } catch (e) {}
@@ -146,7 +156,7 @@ function SetupPlanB() {
         const statusEl = document.getElementById('planb-status');
         if (statusEl) {
             statusEl.style.cssText = 'display:block;margin-top:10px;padding:10px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.2);';
-            statusEl.textContent = `${coin} wallet copied to clipboard.`;
+            statusEl.textContent = T('checkout.planb.walletCopied', '{coin} wallet copied to clipboard.', { coin });
             setTimeout(() => { statusEl.style.display = 'none'; }, 2500);
         }
     };
@@ -179,20 +189,20 @@ async function SubmitPlanB() {
     const saleProvider = document.getElementById('planb-sale-provider')?.value || 'manual';
     const saleTx = document.getElementById('planb-sale-tx')?.value?.trim() || '';
 
-    if (!coin) { showPlanBError('Select the coin you paid with.'); return; }
-    if (!txHash) { showPlanBError('Enter the transaction hash or explorer URL.'); return; }
-    if (!proofFile) { showPlanBError('Upload a screenshot as payment proof.'); return; }
+    if (!coin) { showPlanBError(T('checkout.planb.errSelectCoin', 'Select the coin you paid with.')); return; }
+    if (!txHash) { showPlanBError(T('checkout.planb.errTx', 'Enter the transaction hash or explorer URL.')); return; }
+    if (!proofFile) { showPlanBError(T('checkout.planb.errProof', 'Upload a screenshot as payment proof.')); return; }
     // Buyer info is optional: shops using the sale webhook auto-link the sale.
     // DM sellers: fill it in so your key traces back to the buyer.
 
     const originalText = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<div class="install-spinner" style="border-top-color: #000;"></div> Verifying...';
+    submitBtn.innerHTML = '<div class="install-spinner" style="border-top-color: #000;"></div> ' + T('checkout.planb.verifying', 'Verifying...');
     if (statusEl) statusEl.style.display = 'none';
 
     try {
         const token = DiscordAuth.GetSessionToken();
-        if (!token) { showPlanBError('You must be logged in.'); submitBtn.disabled = false; submitBtn.innerHTML = originalText; return; }
+        if (!token) { showPlanBError(T('checkout.planb.errLogin', 'You must be logged in.')); submitBtn.disabled = false; submitBtn.innerHTML = originalText; return; }
 
         const apiUrl = await Api.GetApiUrl();
         const qty = parseInt(document.getElementById('qty-value')?.value || '1', 10);
@@ -205,7 +215,7 @@ async function SubmitPlanB() {
         });
         const createData = await createRes.json();
         if (!createData.ok) {
-            showPlanBError(createData.message || 'Failed to start order.');
+            showPlanBError(createData.message || T('checkout.planb.errStart', 'Failed to start order.'));
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
             return;
@@ -231,24 +241,24 @@ async function SubmitPlanB() {
             const ver = submitData.verification || {};
             if (resultEl) {
                 resultEl.style.cssText = 'display:block;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.5;background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.2);';
-                resultEl.innerHTML = `<strong>${submitData.message || 'Order submitted!'}</strong><br>${ver.status === 'valid' ? 'Your licenses will be delivered in the ticket created on Discord.' : 'An admin will review the payment manually.'}`;
+                resultEl.innerHTML = `<strong>${submitData.message || T('checkout.planb.orderSubmitted', 'Order submitted!')}</strong><br>${ver.status === 'valid' ? T('checkout.planb.deliveredTicket', 'Your licenses will be delivered in the ticket created on Discord.') : T('checkout.planb.manualReview', 'An admin will review the payment manually.')}`;
             }
-            submitBtn.innerHTML = 'Submitted';
+            submitBtn.innerHTML = T('checkout.planb.submitted', 'Submitted');
             submitBtn.style.background = 'rgba(34,197,94,0.2)';
             submitBtn.style.color = '#22c55e';
             submitBtn.style.cursor = 'default';
         } else {
-            showPlanBError(submitData.message || 'Failed to submit proof. Please make a ticket on Discord.');
+            showPlanBError(submitData.message || T('checkout.planb.errSubmit', 'Failed to submit proof. Please make a ticket on Discord.'));
             if (resultEl) {
                 resultEl.style.cssText = 'display:block;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.5;background:rgba(239,68,68,0.08);color:#ef4444;border:1px solid rgba(239,68,68,0.2);';
-                resultEl.textContent = submitData.message || 'Could not verify payment. Open a ticket on Discord if you believe this is a mistake.';
+                resultEl.textContent = submitData.message || T('checkout.planb.errVerify', 'Could not verify payment. Open a ticket on Discord if you believe this is a mistake.');
             }
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
         }
     } catch (err) {
         console.error('Plan B submit failed:', err);
-        showPlanBError('Something went wrong submitting your proof. Please try again.');
+        showPlanBError(T('checkout.planb.errGeneric', 'Something went wrong submitting your proof. Please try again.'));
         const statusEl2 = document.getElementById('planb-status');
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
@@ -313,7 +323,7 @@ async function LoadProductInfo() {
     UpdateLicensePerksNote();
     if (productKey === "free") {
         const nameEl = document.getElementById('product-name');
-        if (nameEl) nameEl.textContent = 'Free Key';
+        if (nameEl) nameEl.textContent = T('checkout.freeKey', 'Free Key');
 
         const sidebar = document.querySelector('.sidebar');
         if (sidebar) {
@@ -333,7 +343,7 @@ async function LoadProductInfo() {
             if (product && product.price) {
                 window.basePrice = parseFloat(product.price) || 0.9;
                 const totalEl = document.getElementById('final-total-price');
-                if (totalEl) totalEl.textContent = `${(window.basePrice * window.quantity).toFixed(1)} Balance`;
+                if (totalEl) totalEl.textContent = `${(window.basePrice * window.quantity).toFixed(1)} ${T('checkout.balance', 'Balance')}`;
             }
         } catch (e) {
             ShowProductUnavailable();
@@ -369,8 +379,8 @@ async function LoadProductInfo() {
 }
 
 // Covers stale product links and backend outages, no buttons left hanging.
-function ShowProductUnavailable() {
-    if (window.productUnavailable) return;
+function ShowProductUnavailable(force) {
+    if (window.productUnavailable && !force) return;
     window.productUnavailable = true;
 
     const loginEl = document.getElementById('login-required');
@@ -389,16 +399,16 @@ function ShowProductUnavailable() {
         'min-height:400px;text-align:center;padding:40px;';
 
     const title = document.createElement('h2');
-    title.textContent = 'Product unavailable';
+    title.textContent = T('checkout.unavailable.title', 'Product unavailable');
     title.style.cssText = 'font-size:20px;font-weight:800;color:#fff;margin-bottom:10px;';
 
     const body = document.createElement('p');
-    body.textContent = "This product can't be found right now. The listed products are always up to date on the homepage.";
+    body.textContent = T('checkout.unavailable.desc', "This product can't be found right now. The listed products are always up to date on the homepage.");
     body.style.cssText = 'color:rgba(255,255,255,0.55);font-size:13px;line-height:1.6;margin-bottom:24px;max-width:420px;';
 
     const backBtn = document.createElement('a');
     backBtn.href = '/#pricing';
-    backBtn.textContent = 'View available products';
+    backBtn.textContent = T('checkout.unavailable.btn', 'View available products');
     backBtn.style.cssText = 'background:#c7b18f;color:#050505;border:none;border-radius:10px;padding:12px 26px;' +
         'font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;text-decoration:none;';
     backBtn.addEventListener('mouseenter', () => backBtn.style.background = '#d9c29e');
@@ -514,7 +524,7 @@ async function CreatePurchaseTicket() {
     const originalText = createBtn.innerHTML;
 
     createBtn.disabled = true;
-    createBtn.innerHTML = '<div class="install-spinner" style="border-top-color: #000;"></div> Creating...';
+    createBtn.innerHTML = '<div class="install-spinner" style="border-top-color: #000;"></div> ' + T('checkout.ticket.creating', 'Creating...');
     if (statusEl) { statusEl.style.display = 'none'; }
 
     try
@@ -523,7 +533,7 @@ async function CreatePurchaseTicket() {
         if (!token) {
             if (statusEl) {
                 statusEl.style.cssText = 'display: block; margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 11px; font-weight: 700; background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);';
-                statusEl.textContent = 'You must be logged in to create a ticket.';
+                statusEl.textContent = T('checkout.ticket.errLogin', 'You must be logged in to create a ticket.');
             }
             return;
         }
@@ -548,7 +558,7 @@ async function CreatePurchaseTicket() {
         const data = await res.json();
 
         if (data.ok) {
-            createBtn.innerHTML = 'Ticket Created';
+            createBtn.innerHTML = T('checkout.ticket.created', 'Ticket Created');
             createBtn.style.background = 'rgba(34,197,94,0.2)';
             createBtn.style.color = '#22c55e';
             createBtn.style.cursor = 'default';
@@ -557,7 +567,7 @@ async function CreatePurchaseTicket() {
         {
             if (statusEl) {
                 statusEl.style.cssText = 'display: block; margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 11px; font-weight: 700; background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);';
-                statusEl.textContent = data.message || 'Failed to create ticket.';
+                statusEl.textContent = data.message || T('checkout.ticket.errFailed', 'Failed to create ticket.');
             }
             createBtn.innerHTML = originalText;
             createBtn.disabled = false;
@@ -566,7 +576,7 @@ async function CreatePurchaseTicket() {
         const statusEl = document.getElementById('ticket-status');
         if (statusEl) {
             statusEl.style.cssText = 'display: block; margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 11px; font-weight: 700; background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);';
-            statusEl.textContent = 'Failed to create ticket. Please try again.';
+            statusEl.textContent = T('checkout.ticket.errGeneric', 'Failed to create ticket. Please try again.');
         }
         createBtn.innerHTML = originalText;
         createBtn.disabled = false;
@@ -578,8 +588,8 @@ function renderBalanceState(message, action) {
     if (!paymentForm) return;
 
     let btn = '';
-    if (action === 'login') btn = '<button id="balance-login-btn" class="btn-action" style="max-width:300px;padding-top:15px;padding-bottom:15px;">Log in with Discord</button>';
-    else if (action === 'retry') btn = '<button id="balance-retry-btn" class="btn-action" style="max-width:300px;padding-top:15px;padding-bottom:15px;">Try Again</button>';
+    if (action === 'login') btn = '<button id="balance-login-btn" class="btn-action" style="max-width:300px;padding-top:15px;padding-bottom:15px;">' + T('checkout.balance.loginBtn', 'Log in with Discord') + '</button>';
+    else if (action === 'retry') btn = '<button id="balance-retry-btn" class="btn-action" style="max-width:300px;padding-top:15px;padding-bottom:15px;">' + T('checkout.balance.retryBtn', 'Try Again') + '</button>';
 
     paymentForm.innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;width:100%;text-align:center;gap:22px;">
@@ -617,13 +627,15 @@ function notifyAd(message, type, ms)
 // the noCooldown / firstAdBoosted logic never drifts between button and modal.
 function getAdButtonLabel(noCooldown, firstAdBoosted, adRewardBalance)
 {
-    if(noCooldown) return 'Watch Ads for 1 Free Key';
-    if(firstAdBoosted) return 'Watch 1 Ad for your First Key';
-    return `Watch Ads for +${adRewardBalance} balance`;
+    if(noCooldown) return T('checkout.balance.watchAdsOne', 'Watch Ads for 1 Free Key');
+    if(firstAdBoosted) return T('checkout.balance.watchAdsFirst', 'Watch 1 Ad for your First Key');
+    return T('checkout.balance.watchAdsAmount', 'Watch Ads for +{amount} balance', { amount: adRewardBalance });
 }
 
 let adModalEscapeHandler = null;
 let adModalCtx = null;
+let lastAdOpts = null;
+let renderBalanceView = null;
 
 function closeAdProviderModal()
 {
@@ -694,6 +706,7 @@ function makeProviderLogoButton(name, logoSrc, fallbackLetter, fallbackStyle, va
 function openAdProviderModal(opts)
 {
     opts = opts || {};
+    lastAdOpts = opts;
     const workinkLink = opts.workinkLink || '';
     const apiUrl = opts.apiUrl || '';
     const authToken = opts.authToken || '';
@@ -714,12 +727,12 @@ function openAdProviderModal(opts)
     header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;';
 
     const title = document.createElement('div');
-    title.textContent = 'Watch Ads';
+    title.textContent = T('checkout.ads.title', 'Watch Ads');
     title.style.cssText = 'font-size:15px;font-weight:800;color:#fff;';
 
     const closeBtn = document.createElement('button');
     closeBtn.textContent = '×';
-    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.setAttribute('aria-label', T('checkout.close', 'Close'));
     closeBtn.style.cssText = 'background:none;border:none;color:rgba(255,255,255,0.4);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px;';
 
     // No subtitle – title only per design feedback.
@@ -751,7 +764,7 @@ function openAdProviderModal(opts)
     {
         if(!isHttpUrl(workinkLink))
         {
-            notifyAd('Ad link is unavailable right now – please try again later.', 'error');
+            notifyAd(T('checkout.ads.unavailable', 'Ad link is unavailable right now – please try again later.'), 'error');
             return;
         }
         try { window.location.href = workinkLink; } catch(e) {}
@@ -761,8 +774,9 @@ function openAdProviderModal(opts)
 }
 
 async function ShowBalanceCheckout() {
+    renderBalanceView = null;
     const authToken = DiscordAuth.GetSessionToken();
-    if (!authToken) { renderBalanceState('Please log in to redeem your balance for a key.', 'login'); return; }
+    if (!authToken) { renderBalanceState(T('checkout.balance.errLogin', 'Please log in to redeem your balance for a key.'), 'login'); return; }
 
     const apiUrl = await Api.GetApiUrl();
 
@@ -781,7 +795,7 @@ async function ShowBalanceCheckout() {
         });
         const data = await response.json();
 
-        if (!data || !data.ok) { renderBalanceState('Your session may have expired. Please log in again.', 'login'); return; }
+        if (!data || !data.ok) { renderBalanceState(T('checkout.balance.errSession', 'Your session may have expired. Please log in again.'), 'login'); return; }
 
         const balance = data.balance || 0;
         const adRewardBalance = data.ad_reward_balance || 0.1;
@@ -831,9 +845,9 @@ async function ShowBalanceCheckout() {
             const hours = Math.floor(totalSeconds / 3600);
             const minutes = Math.floor((totalSeconds % 3600) / 60);
             const seconds = totalSeconds % 60;
-            if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
-            if (minutes > 0) return `${minutes}m ${seconds}s`;
-            return `${seconds}s`;
+            if (hours > 0) return T('checkout.time.hms', '{h}h {m}m {s}s', { h: hours, m: minutes, s: seconds });
+            if (minutes > 0) return T('checkout.time.ms', '{m}m {s}s', { m: minutes, s: seconds });
+            return T('checkout.time.s', '{s}s', { s: seconds });
         }
 
         function renderCheckout() {
@@ -858,41 +872,41 @@ async function ShowBalanceCheckout() {
 
             const goalBanner = goalReached
                 ? `<div style="font-size: 12px; color: #34d399; background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.25); border-radius: 10px; padding: 10px 14px; max-width: 85%; line-height: 1.5; margin-top: -12px; font-weight: 700;">
-                        Goal reached (${usageDoneHours}/${usageThresholdHours} hours) – claim your free key now. No ad, no balance needed.
+                        ${T('checkout.balance.goalReached', 'Goal reached ({done}/{total} hours) – claim your free key now. No ad, no balance needed.', { done: usageDoneHours, total: usageThresholdHours })}
                        </div>`
                 : (usageThresholdSeconds > 0
                     ? `<div style="font-size: 11px; color: rgba(255,255,255,0.5); max-width: 85%; line-height: 1.5; margin-top: -12px;">
-                        Progress: ${usageDoneHours}/${usageThresholdHours} hours – reach ${usageThresholdHours} hours and claim directly here, no ad needed, or earn balance below.
+                        ${T('checkout.balance.progress', 'Progress: {done}/{total} hours – reach {total} hours and claim directly here, no ad needed, or earn balance below.', { done: usageDoneHours, total: usageThresholdHours })}
                        </div>`
                     : '');
 
             paymentForm.innerHTML = `
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; width: 100%; text-align: center; gap: 24px;">
-                    <div style="font-size: 22px; font-weight: 700; color: #e8d5b8;">Pay with your Balance</div>
+                    <div style="font-size: 22px; font-weight: 700; color: #e8d5b8;">${T('checkout.balance.title', 'Pay with your Balance')}</div>
 
                     <div style="font-size: 14px; color: rgba(255,255,255,0.6); max-width: 80%; line-height: 1.2; margin-top: -20px;">
-                        Redeem your balance for ${qty} x ${durationHours} hours key${qty > 1 ? 's' : ''}
+                        ${qty > 1 ? T('checkout.balance.redeemPlural', 'Redeem your balance for {n} x {hours} hours keys', { n: qty, hours: durationHours }) : T('checkout.balance.redeem', 'Redeem your balance for {n} x {hours} hours key', { n: qty, hours: durationHours })}
                     </div>
 
                     ${goalBanner}
 
                     ${goalReached
                         ? `<button id="claim-usage-btn" class="btn-action" style="max-width: 300px; padding-top: 17px; padding-bottom: 17px;">
-                             CLAIM FREE KEY
+                             ${T('checkout.balance.claim', 'CLAIM FREE KEY')}
                             </button>`
                         : (isOnCooldown
                         ? `<button id="purchase-balance-btn" class="btn-action" style="max-width: 300px; padding-top: 17px; padding-bottom: 17px; opacity: 0.4; cursor: not-allowed;" disabled>
-                             COOLDOWN – ${formatCooldown(cooldownRemaining)}
+                             ${T('checkout.balance.cooldown', 'COOLDOWN – {time}', { time: formatCooldown(cooldownRemaining) })}
                             </button>`
                         : `<button id="purchase-balance-btn" class="btn-action" style="max-width: 300px; padding-top: 17px; padding-bottom: 17px; ${canAfford ? '' : 'opacity: 0.5; cursor: not-allowed;'}" ${canAfford ? '' : 'disabled'}>
-                             ${canAfford ? `PURCHASE KEY${qty > 1 ? 'S' : ''}` : 'Insufficient Balance'}
+                             ${canAfford ? (qty > 1 ? T('checkout.balance.purchasePlural', 'PURCHASE KEYS') : T('checkout.balance.purchase', 'PURCHASE KEY')) : T('checkout.balance.insufficient', 'Insufficient Balance')}
                             </button>`)
                     }
 
                     ${goalReached
-                        ? `<span id="claim-usage-msg" style="font-size: 12px; color: rgba(255,255,255,0.5);">No ad needed – the key is yours for reaching the goal.${isOnCooldown ? ' Balance purchases are on cooldown, but the goal claim still works.' : ''}</span>`
+                        ? `<span id="claim-usage-msg" style="font-size: 12px; color: rgba(255,255,255,0.5);">${T('checkout.balance.goalNote', 'No ad needed – the key is yours for reaching the goal.')}${isOnCooldown ? T('checkout.balance.goalNoteCooldown', ' Balance purchases are on cooldown, but the goal claim still works.') : ''}</span>`
                         : (isRateLimited
-                        ? `<span id="rate-limit-msg" style="font-size: 12px; color: #ef4444; font-weight: 700;">Rate limited – max balance reached.${rateLimitRemaining > 0 ? ` Try again in ${formatCooldown(rateLimitRemaining)}.` : ' Come back later.'}</span>`
+                        ? `<span id="rate-limit-msg" style="font-size: 12px; color: #ef4444; font-weight: 700;">${T('checkout.balance.rateLimited', 'Rate limited – max balance reached.')}${rateLimitRemaining > 0 ? T('checkout.balance.rateLimitedTry', ' Try again in {time}.', { time: formatCooldown(rateLimitRemaining) }) : T('checkout.balance.rateLimitedLater', ' Come back later.')}</span>`
                         : (isOnCooldown ? '' : `<button id="watch-ads-btn" style="font-size: 13px; color: #c7b18f; text-decoration: underline; background: none; border: none; cursor: pointer; font-family: inherit;">
                              ${getAdButtonLabel(noCooldown, firstAdBoosted, adRewardBalance)}
                             </button>`))
@@ -900,14 +914,14 @@ async function ShowBalanceCheckout() {
 
                     ${!goalReached && firstAdBoosted && !noCooldown && !isOnCooldown
                         ? `<div style="font-size: 12px; color: #22c55e; font-weight: 700; max-width: 80%; line-height: 1.45;">
-                             Your first ad grants +${firstAdBoostBalance.toFixed(1)} – only 1 stage of work for your first free key. After that it's 3 stages per key.
+                             ${T('checkout.balance.firstAd', 'Your first ad grants +{amount} – only 1 stage of work for your first free key. After that it\'s 3 stages per key.', { amount: firstAdBoostBalance.toFixed(1) })}
                             </div>`
                         : ''}
                 </div>
             `;
 
             const totalEl = document.getElementById('final-total-price');
-            if (totalEl) totalEl.textContent = `${totalCost.toFixed(1)} Balance`;
+            if (totalEl) totalEl.textContent = `${totalCost.toFixed(1)} ${T('checkout.balance', 'Balance')}`;
 
             if (isRateLimited && rateLimitRemaining > 0) {
                 rateLimitTimer = setInterval(() => {
@@ -919,7 +933,7 @@ async function ShowBalanceCheckout() {
                         return;
                     }
                     const msgEl = document.getElementById('rate-limit-msg');
-                    if (msgEl) msgEl.textContent = `Rate limited – max balance reached. Try again in ${formatCooldown(remaining)}.`;
+                    if (msgEl) msgEl.textContent = T('checkout.balance.rateLimitedFull', 'Rate limited – max balance reached. Try again in {time}.', { time: formatCooldown(remaining) });
                 }, 1000);
             }
 
@@ -934,7 +948,7 @@ async function ShowBalanceCheckout() {
                         return;
                     }
                     const btn = document.getElementById('purchase-balance-btn');
-                    if (btn) btn.textContent = `COOLDOWN – ${formatCooldown(remaining)}`;
+                    if (btn) btn.textContent = T('checkout.balance.cooldown', 'COOLDOWN – {time}', { time: formatCooldown(remaining) });
                 }, 1000);
             }
             else
@@ -949,7 +963,7 @@ async function ShowBalanceCheckout() {
                 if (claimBtn) {
                     claimBtn.addEventListener('click', async () => {
                         claimBtn.disabled = true;
-                        claimBtn.textContent = 'Claiming...';
+                        claimBtn.textContent = T('checkout.balance.claiming', 'Claiming...');
                         const msgEl = document.getElementById('claim-usage-msg');
 
                         try
@@ -985,7 +999,7 @@ async function ShowBalanceCheckout() {
                                 return;
                             }
 
-                            const reason = (claimData && claimData.message) || 'Could not claim your free key. Please try again.';
+                            const reason = (claimData && claimData.message) || T('checkout.balance.claimFailed', 'Could not claim your free key. Please try again.');
                             if (msgEl) {
                                 msgEl.textContent = reason;
                                 msgEl.style.color = '#ef4444';
@@ -993,25 +1007,25 @@ async function ShowBalanceCheckout() {
                                 alert(reason);
                             }
                             claimBtn.disabled = false;
-                            claimBtn.textContent = 'CLAIM FREE KEY';
+                            claimBtn.textContent = T('checkout.balance.claim', 'CLAIM FREE KEY');
                         }
                         catch (err)
                         {
                             if (msgEl) {
-                                msgEl.textContent = 'Could not claim your free key. Please try again.';
+                                msgEl.textContent = T('checkout.balance.claimFailed', 'Could not claim your free key. Please try again.');
                                 msgEl.style.color = '#ef4444';
                             } else {
-                                alert('Claim failed');
+                                alert(T('checkout.balance.claimFailedShort', 'Claim failed'));
                             }
                             claimBtn.disabled = false;
-                            claimBtn.textContent = 'CLAIM FREE KEY';
+                            claimBtn.textContent = T('checkout.balance.claim', 'CLAIM FREE KEY');
                         }
                     });
                 }
                 if (purchaseBtn && canAfford) {
                     purchaseBtn.addEventListener('click', async () => {
                         purchaseBtn.disabled = true;
-                        purchaseBtn.textContent = 'Processing...';
+                        purchaseBtn.textContent = T('checkout.balance.processing', 'Processing...');
 
                         try
                         {
@@ -1020,7 +1034,7 @@ async function ShowBalanceCheckout() {
                             const restoreBtn = () =>
                             {
                                 purchaseBtn.disabled = false;
-                                purchaseBtn.textContent = `PURCHASE ${qty} KEY${qty > 1 ? 'S' : ''} (${totalCost.toFixed(1)} Balance)`;
+                                purchaseBtn.textContent = qty > 1 ? T('checkout.balance.purchaseWithTotalPlural', 'PURCHASE {n} KEYS ({total} Balance)', { n: qty, total: totalCost.toFixed(1) }) : T('checkout.balance.purchaseWithTotal', 'PURCHASE {n} KEY ({total} Balance)', { n: qty, total: totalCost.toFixed(1) });
                             };
                             let gate = null;
                             try { gate = await ensureChecksOrNotify('the free-key purchase'); } catch(e) { gate = null; }
@@ -1057,16 +1071,16 @@ async function ShowBalanceCheckout() {
                             }
                             else
                             {
-                                alert(purchaseData.message || 'Purchase failed');
+                                alert(purchaseData.message || T('checkout.balance.purchaseFailed', 'Purchase failed'));
                                 purchaseBtn.disabled = false;
-                                purchaseBtn.textContent = `PURCHASE ${qty} KEY${qty > 1 ? 'S' : ''} (${totalCost.toFixed(1)} Balance)`;
+                                purchaseBtn.textContent = qty > 1 ? T('checkout.balance.purchaseWithTotalPlural', 'PURCHASE {n} KEYS ({total} Balance)', { n: qty, total: totalCost.toFixed(1) }) : T('checkout.balance.purchaseWithTotal', 'PURCHASE {n} KEY ({total} Balance)', { n: qty, total: totalCost.toFixed(1) });
                             }
                         }
                         catch (err)
                         {
-                            alert('Purchase failed');
+                            alert(T('checkout.balance.purchaseFailed', 'Purchase failed'));
                             purchaseBtn.disabled = false;
-                            purchaseBtn.textContent = `PURCHASE ${qty} KEY${qty > 1 ? 'S' : ''} (${totalCost.toFixed(1)} Balance)`;
+                            purchaseBtn.textContent = qty > 1 ? T('checkout.balance.purchaseWithTotalPlural', 'PURCHASE {n} KEYS ({total} Balance)', { n: qty, total: totalCost.toFixed(1) }) : T('checkout.balance.purchaseWithTotal', 'PURCHASE {n} KEY ({total} Balance)', { n: qty, total: totalCost.toFixed(1) });
                         }
                     });
                 }
@@ -1084,6 +1098,7 @@ async function ShowBalanceCheckout() {
             }
         }
 
+        renderBalanceView = renderCheckout;
         renderCheckout();
 
         // Re-render on quantity change
@@ -1096,18 +1111,22 @@ async function ShowBalanceCheckout() {
         if (qtyValue) qtyValue.addEventListener('change', rerender);
     } catch (error) {
         console.error('Failed to load balance:', error);
-        renderBalanceState('Couldn\'t load your balance. Check your connection and try again.', 'retry');
+        renderBalanceState(T('checkout.balance.errLoad', 'Couldn\'t load your balance. Check your connection and try again.'), 'retry');
     }
 }
 
-// Backend came back (visitor solved the connection check) – reload what failed.
-if (window.SheldonBackend) {
-    window.SheldonBackend.OnRecovered(async () =>
-    {
-        HideProductUnavailable();
-        await LoadProductInfo();
-        if (window.productUnavailable) return;
-        const loggedIn = await CheckAuthStatus();
-        if (loggedIn) await ShowCheckout();
-    });
-}
+// JS-built checkout text (unavailable card, balance view, ads modal, Plan B wallets)
+// follows the site language.
+window.addEventListener('sheldon:lang', function() {
+    if (window.productUnavailable) { ShowProductUnavailable(true); return; }
+    if (document.getElementById('ad-provider-modal') && lastAdOpts) openAdProviderModal(lastAdOpts);
+    if (productKey === 'free') {
+        const form = document.getElementById('payment-form');
+        if (form && form.style.display !== 'none') {
+            if (renderBalanceView) renderBalanceView();
+            else ShowBalanceCheckout();
+        }
+    }
+    const planb = document.getElementById('planb-section');
+    if (planb && planb.style.display !== 'none' && typeof window.refreshPlanBQuote === 'function') window.refreshPlanBQuote();
+});

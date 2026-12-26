@@ -6,8 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Sheldon - Dashboard</title>
-    <link rel="icon" href="../favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
     <meta name="description" content="Manage your Sheldon account, licenses and usage.">
     <meta name="theme-color" content="#c7b18f">
     <link rel="canonical" href="https://www.projectsheldon.me/dashboard/">
@@ -26,7 +26,7 @@
     <meta name="twitter:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
     <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='../tailwind-fallback.css';document.head.appendChild(f)"></script>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
     <style>
         /* Dashboard shell mirrors /admin: same surfaces, same hairline dividers,
@@ -67,7 +67,7 @@
         .bg-mesh {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at 50% 30%, rgba(30, 30, 34, 1) 0%, rgba(11, 11, 12, 1) 70%);
+            background: #0c0c0c;
             z-index: -2;
         }
 
@@ -121,9 +121,7 @@
             display: flex;
             flex-direction: column;
             padding: 20px 12px 20px;
-            background: rgba(15, 15, 17, .82);
-            backdrop-filter: blur(16px) saturate(1.2);
-            -webkit-backdrop-filter: blur(16px) saturate(1.2);
+            background: #0e0e0e;
             border-right: 1px solid var(--dash-line);
             transition: transform .28s var(--dash-ease), width .25s var(--dash-ease), padding .25s var(--dash-ease);
         }
@@ -198,16 +196,6 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-        }
-
-        .sidebar-group-label {
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: .14em;
-            text-transform: uppercase;
-            color: #525252;
-            padding: 0 .8rem;
-            margin: .3rem 0 .35rem;
         }
 
         .sidebar-divider {
@@ -378,13 +366,6 @@
             gap: 1rem;
             flex-wrap: wrap;
             padding: 4px 0 6px;
-        }
-
-        .page-head-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
         }
 
         .ta-page-title {
@@ -757,10 +738,8 @@
         .goal {
             position: relative;
             overflow: hidden;
-            border-color: rgba(199, 177, 143, .2);
-            background:
-                radial-gradient(120% 160% at 0% 0%, rgba(199, 177, 143, .09), transparent 55%),
-                var(--dash-panel);
+            border-color: var(--dash-line);
+            background: var(--dash-panel);
             padding: 18px;
         }
 
@@ -851,24 +830,15 @@
             transition: border-color .15s;
         }
 
-        .usage-track:hover {
-            border-color: rgba(255, 255, 255, .12);
-        }
-
         .usage-track:focus,
         .usage-track:focus-visible {
             outline: none;
         }
 
-        .usage-track:focus-visible,
-        .usage-track.is-armed {
-            border-color: rgba(199, 177, 143, .4);
-        }
-
         .usage-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, rgba(171, 150, 115, .85) 0%, rgba(199, 177, 143, .95) 70%, #d9c8a6 100%);
+            background: var(--dash-gold);
             transition: width .55s var(--dash-ease);
         }
 
@@ -1026,20 +996,11 @@
 
         .skel {
             border-radius: 6px;
-            background: linear-gradient(90deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
-            background-size: 200% 100%;
-            animation: shimmer 1.2s infinite;
+            background: rgba(255, 255, 255, .06);
         }
 
         .skel-bar {
-            background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)) !important;
-            background-size: 200% 100% !important;
-            animation: shimmer 1.2s infinite;
-        }
-
-        @keyframes shimmer {
-            0% { background-position: 200% center; }
-            100% { background-position: -200% center; }
+            background: rgba(255, 255, 255, .06) !important;
         }
 
         /* ---------- activity ---------- */
@@ -1165,8 +1126,8 @@
             width: 100%;
             max-width: 34px;
             min-height: 3px;
-            background: linear-gradient(180deg, #e2d1ad 0%, var(--dash-gold) 55%, rgba(199, 177, 143, .55) 100%);
-            border-radius: 5px 5px 1px 1px;
+            background: var(--dash-gold);
+            border-radius: 4px 4px 1px 1px;
             transition: height .45s var(--dash-ease), filter .13s;
         }
 
@@ -1175,7 +1136,7 @@
         }
 
         .bar-col .bar.bar-today {
-            background: linear-gradient(180deg, #fff6e0 0%, #d8c39d 55%, rgba(199, 177, 143, .7) 100%);
+            background: var(--dash-gold-3);
         }
 
         .bar-col .bar.bar-empty {
@@ -1546,8 +1507,8 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
-            max-width: 820px;
             width: 100%;
+            min-width: 0;
         }
 
         .profile {
@@ -1563,8 +1524,8 @@
             border-radius: 50%;
             object-fit: cover;
             flex: none;
-            background: linear-gradient(135deg, #4a4136, #2a2620);
-            border: 1px solid rgba(199, 177, 143, .35);
+            background: #1f1f1f;
+            border: 1px solid rgba(255, 255, 255, .1);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1722,8 +1683,7 @@
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: rgba(0, 0, 0, .6);
-            backdrop-filter: blur(4px);
+            background: rgba(0, 0, 0, .65);
             display: none;
             align-items: flex-start;
             justify-content: center;
@@ -1910,7 +1870,6 @@
             }
 
             .dash-sidebar.collapsed .sidebar-search,
-            .dash-sidebar.collapsed .sidebar-group-label,
             .dash-sidebar.collapsed .nav-label {
                 display: none !important;
             }
@@ -2013,6 +1972,905 @@
             .stat:first-child { border-top: 0; }
             .goal-num { text-align: left; }
         }
+
+        /* =====================================================================
+           Dashboard theme – flat dark surfaces.
+           Near-black page, #101010 tiles, hairline borders, restrained gold
+           accents. No gradient washes, no glows, no frosted blur. Kept as one
+           block at the end so the panel rules above stay untouched wherever a
+           page or command-palette script still depends on them.
+           ===================================================================== */
+        :root {
+            --dash-bg: #0c0c0c;
+            --dash-panel: #101010;
+            --dash-panel-2: #151515;
+            --dash-line: rgba(255, 255, 255, .08);
+            --dash-line-2: rgba(255, 255, 255, .14);
+            --dash-gold: #c7b18f;
+            --dash-gold-2: #c7b18f;
+            --dash-gold-3: #e2d1ad;
+            --dash-text: #ededed;
+            --dash-mut: #a3a3a3;
+            --dash-dim: #808080;
+            --dash-ok: #34d399;
+            --dash-bad: #f87171;
+            --dash-warn: #fbbf24;
+            --dash-sidebar-w: 254px;
+            --dash-rail-w: 64px;
+            --dash-topbar-h: 64px;
+            --dash-r-sm: 8px;
+            --dash-r: 12px;
+            --dash-r-lg: 14px;
+            --dash-focus: rgba(199, 177, 143, .6);
+            --dash-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --dash-display: 'Space Grotesk', 'Inter', sans-serif;
+        }
+
+        html { background: var(--dash-bg); }
+
+        body {
+            background: var(--dash-bg);
+            color: var(--dash-text);
+            font-family: var(--dash-sans);
+        }
+
+        .bg-mesh, .orb, #particle-canvas { display: none !important; }
+
+        /* ---------- sidebar – docked flat panel ---------- */
+        .dash-sidebar {
+            top: var(--dash-topbar-h);
+            left: 0;
+            bottom: 0;
+            width: var(--dash-sidebar-w);
+            padding: 16px 12px;
+            border-radius: 0;
+            border: 0;
+            border-right: 1px solid var(--dash-line);
+            background: #0e0e0e;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            gap: 12px;
+            overflow: hidden;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 4px;
+            border-radius: 0;
+            background: none;
+            border: 0;
+            min-width: 0;
+        }
+
+        .sidebar-profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            flex: none;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #262626;
+            color: var(--dash-gold-3);
+            font-family: var(--dash-display);
+            font-weight: 700;
+            font-size: 14px;
+            overflow: hidden;
+        }
+
+        .sidebar-profile-copy { min-width: 0; flex: 1; }
+
+        .sidebar-profile-name {
+            font-family: var(--dash-display);
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-profile-tier {
+            margin-top: 1px;
+            font-size: 11px;
+            color: var(--dash-gold);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-search {
+            margin: 0;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: #131313;
+            border: 1px solid var(--dash-line);
+            color: var(--dash-mut);
+            font-size: 12px;
+        }
+
+        .sidebar-search:hover {
+            border-color: var(--dash-line-2);
+            background: #181818;
+            color: #fff;
+        }
+
+        .sidebar-search kbd {
+            font-size: 9.5px;
+            padding: 1px 6px;
+            border-radius: 5px;
+            border: 0;
+            background: rgba(255, 255, 255, .06);
+            color: var(--dash-mut);
+        }
+
+        .sidebar-nav {
+            margin-inline: 0;
+            padding-inline: 0;
+            gap: 2px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, .14) transparent;
+        }
+
+        .sidebar-divider { display: none; }
+
+        .sidebar-group { gap: 3px; }
+
+        .nav-tab {
+            gap: 10px;
+            padding: 9px 11px;
+            min-height: 38px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0;
+            color: #b3b3b3;
+        }
+
+        .nav-tab svg {
+            width: 15px;
+            height: 15px;
+            opacity: .8;
+            color: currentColor;
+            stroke-width: 1.8;
+        }
+
+        .nav-tab:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .nav-tab.active {
+            color: #fff;
+            font-weight: 600;
+            background: rgba(199, 177, 143, .12);
+            box-shadow: none;
+        }
+
+        .nav-tab.active svg { color: var(--dash-gold); opacity: 1; }
+
+        .nav-tab.active::before { display: none; }
+
+        .side-count {
+            margin-left: auto;
+            font-size: 10.5px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .07);
+            color: #cfcfcf;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .nav-tab.active .side-count {
+            background: var(--dash-gold);
+            color: #141414;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 12px 2px 0;
+            border-top: 1px solid var(--dash-line);
+        }
+
+        .sidebar-collapse-btn {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            border-radius: 8px;
+            border: 1px solid var(--dash-line);
+            background: #141414;
+            color: var(--dash-mut);
+        }
+
+        .sidebar-collapse-btn:hover {
+            color: #fff;
+            border-color: var(--dash-line-2);
+            background: #1a1a1a;
+        }
+
+        .sidebar-collapse-btn svg { width: 16px; height: 16px; }
+
+        @media (min-width: 901px) {
+            .dash-sidebar.collapsed {
+                width: var(--dash-rail-w);
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .dash-sidebar.collapsed .sidebar-profile,
+            .dash-sidebar.collapsed .nav-label,
+            .dash-sidebar.collapsed .side-count,
+            .dash-sidebar.collapsed .sidebar-search {
+                display: none !important;
+            }
+
+            .dash-sidebar.collapsed .sidebar-nav {
+                margin-inline: 0;
+                padding-inline: 0;
+            }
+
+            .dash-sidebar.collapsed .nav-tab {
+                justify-content: center;
+                padding: 9px;
+            }
+
+            .dash-sidebar.collapsed .sidebar-footer {
+                justify-content: center;
+                margin-right: 0;
+            }
+        }
+
+        /* ---------- main column ---------- */
+        .dash-main {
+            margin-left: var(--dash-sidebar-w);
+            padding: calc(var(--dash-topbar-h) + 24px) 32px 56px;
+        }
+
+        .dash-reader { gap: 16px; }
+
+        .site-footer { margin-left: var(--dash-sidebar-w); }
+
+        .dash-tab { gap: 16px; }
+
+        /* ---------- page head – plain heading row, no box ---------- */
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px 16px;
+            flex-wrap: wrap;
+            padding: 2px 2px 0;
+            background: none;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .page-head-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .page-head-copy { min-width: 0; }
+
+        .ta-page-title {
+            margin: 0;
+            font-family: var(--dash-display);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -.02em;
+            line-height: 1.15;
+            color: #fff;
+        }
+
+        .page-sub {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--dash-mut);
+        }
+
+        /* ---------- tiles ---------- */
+        .card, .stat, .goal {
+            border-radius: 12px;
+            border: 1px solid var(--dash-line);
+            background: var(--dash-panel);
+            box-shadow: none;
+        }
+
+        .card-head { padding: 16px 18px; border-bottom-color: var(--dash-line); }
+        .card-head--plain { padding: 18px 18px 4px; }
+        .card-body { padding: 18px; }
+        .card-title {
+            font-family: var(--dash-display);
+            font-size: 15.5px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            color: #fff;
+        }
+        .card-title svg { color: var(--dash-gold); }
+        .card-desc { color: var(--dash-mut); }
+        .card-foot {
+            border-top-color: var(--dash-line);
+            background: transparent;
+            border-radius: 0 0 12px 12px;
+            color: var(--dash-dim);
+            padding: 12px 18px;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: var(--dash-gold);
+            color: #141414;
+            border: 1px solid var(--dash-gold);
+            box-shadow: none;
+        }
+
+        .btn-primary:hover {
+            background: #d4c1a0;
+            border-color: #d4c1a0;
+            color: #141414;
+            filter: none;
+        }
+
+        .btn-sm { border-radius: 7px; }
+
+        .seg {
+            padding: 3px;
+            gap: 2px;
+            border-radius: 9px;
+            background: #0d0d0d;
+            border: 1px solid var(--dash-line);
+        }
+
+        .seg-btn {
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--dash-mut);
+        }
+
+        .seg-btn.active {
+            background: rgba(255, 255, 255, .1);
+            color: #fff;
+        }
+
+        .seg-btn.active .seg-count { color: var(--dash-gold); }
+
+        .field {
+            border-radius: 8px;
+            background: #0d0d0d;
+            border-color: var(--dash-line-2);
+            color: #fff;
+        }
+
+        .field:focus {
+            border-color: var(--dash-gold);
+            background: #0d0d0d;
+        }
+
+        .search-field .field { padding-left: 31px; }
+
+        input[type="date"].stats-select {
+            border-radius: 8px;
+            background: #0d0d0d;
+        }
+
+        .empty-state svg { color: #5c5c5c; }
+        .empty-state b { color: #ededed; }
+        .empty-state span { color: var(--dash-dim); }
+
+        /* ---------- stat strip – separate flat tiles ---------- */
+        .stat-strip {
+            gap: 14px;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            overflow: visible;
+        }
+
+        .stat {
+            padding: 18px;
+            border-left: 1px solid var(--dash-line) !important;
+            border-top: 1px solid var(--dash-line) !important;
+        }
+
+        .stat-label { color: var(--dash-mut); font-size: 12px; }
+
+        .stat-value {
+            font-family: var(--dash-display);
+            font-size: 30px;
+            font-weight: 600;
+            letter-spacing: -.02em;
+            color: #fff;
+        }
+
+        .stat-value small { font-size: 13px; color: var(--dash-mut); font-weight: 500; }
+        .stat-sub { color: var(--dash-dim); }
+
+        /* ---------- licenses ---------- */
+        .status.active::before { box-shadow: none; }
+        .status.banned::before { box-shadow: none; }
+        .status { color: #d4d4d4; }
+
+        .lic-table-wrap {
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+        }
+
+        @media (min-width: 701px) {
+            .lic-table-wrap .dash-table th,
+            .lic-table-wrap .dash-table td {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+        }
+
+        .dash-table th {
+            background: #121212;
+            color: var(--dash-dim);
+            border-bottom-color: var(--dash-line);
+            font-size: 11px;
+            letter-spacing: .02em;
+        }
+
+        .dash-table td {
+            border-bottom-color: var(--dash-line);
+            color: #d4d4d4;
+        }
+
+        .dash-table tbody tr:hover { background: rgba(255, 255, 255, .025); }
+
+        .key-cell code { font-size: 12px; color: #ededed; }
+
+        .lic-where {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--dash-mut);
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lic-where .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--dash-ok);
+            flex: none;
+        }
+
+        .lic-where.is-live { color: #a7e3c0; }
+        .lic-where.is-bound { color: #c4c4c4; }
+
+        .lic-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+
+        .lic-act-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #8f8f8f;
+            cursor: pointer;
+            transition: color .15s;
+        }
+
+        .lic-act-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+        }
+
+        .lic-act-btn:hover:not(:disabled) {
+            color: #fff;
+        }
+
+        .lic-act-btn.is-gold {
+            color: var(--dash-gold);
+        }
+
+        .lic-act-btn.is-gold:hover:not(:disabled) {
+            color: #fff;
+        }
+
+        .lic-act-btn:focus-visible {
+            outline: 2px solid var(--dash-focus);
+            outline-offset: 1px;
+        }
+
+        .lic-act-btn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        /* ---------- license action modal ---------- */
+        .dash-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, .7);
+            animation: dashFadeIn .16s ease-out;
+        }
+
+        .dash-modal-overlay[hidden] { display: none !important; }
+
+        @keyframes dashFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .dash-modal {
+            width: min(440px, 100%);
+            border-radius: 14px;
+            padding: 20px 22px;
+            background: #121212;
+            border: 1px solid var(--dash-line-2);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+            color: var(--dash-text);
+        }
+
+        .dash-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .dash-modal-title {
+            margin: 0;
+            font-family: var(--dash-display);
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            color: #fff;
+        }
+
+        .dash-modal-sub {
+            margin: 4px 0 0;
+            font-size: 12.5px;
+            color: var(--dash-mut);
+            line-height: 1.5;
+        }
+
+        .dash-modal-x {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--dash-line);
+            background: #181818;
+            color: var(--dash-mut);
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dash-modal-x:hover { color: #fff; border-color: var(--dash-line-2); }
+
+        .dash-modal-key {
+            display: block;
+            margin: 14px 0 0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #0d0d0d;
+            border: 1px solid var(--dash-line);
+            font: 500 12px 'JetBrains Mono', monospace;
+            color: var(--dash-gold-3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dash-modal-body { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+        #lic-modal-lend[hidden],
+        .dash-modal-sub[hidden],
+        .lend-preview[hidden],
+        .dash-modal-msg[hidden] { display: none !important; }
+
+        body.modal-open { overflow: hidden; }
+
+        #lic-modal-lend-copy.is-ok { color: #6ee7b7; }
+
+        .dash-modal-key { margin-bottom: 0; }
+
+        .dash-modal-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--dash-mut);
+        }
+
+        .dash-modal .field { width: 100%; height: 40px; border-radius: 8px; }
+
+        .dash-modal-msg {
+            margin: 0;
+            min-height: 17px;
+            font-size: 12px;
+            color: #f87171;
+        }
+
+        .dash-modal-msg.is-ok { color: #6ee7b7; }
+
+        .lend-preview {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #171717;
+            border: 1px solid var(--dash-line);
+        }
+
+        .lend-preview[hidden] { display: none !important; }
+
+        .lend-preview img,
+        .lend-preview .lend-preview-ph {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            flex: none;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #262626;
+            color: var(--dash-gold-3);
+            font-weight: 700;
+        }
+
+        .lend-preview-name { font-size: 13px; font-weight: 600; color: #fff; }
+        .lend-preview-handle { font-size: 11px; color: var(--dash-mut); }
+
+        .dash-modal-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        /* ---------- settings ---------- */
+        .settings-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 0;
+            width: 100%;
+            max-width: none;
+            min-width: 0;
+        }
+
+        .profile-avatar { border: 0; background: #1f1f1f; color: var(--dash-gold-3); }
+
+        .profile-name { font-family: var(--dash-display); font-weight: 600; }
+
+        .facts { border-color: var(--dash-line); border-radius: 10px; background: #0c0c0c; }
+        .fact { border-color: var(--dash-line) !important; }
+        .fact dt { color: var(--dash-dim); }
+
+        .set-row { border-top-color: var(--dash-line); padding: 16px 18px; gap: 14px; }
+        .set-row-copy h3 { color: #ededed; }
+        .set-row-copy p { color: var(--dash-mut); }
+        .set-row-extra { padding: 0 18px; }
+
+        .pin-form .pin-field { border-radius: 8px; }
+
+        .set-row-extra .form-msg,
+        .set-row-msg {
+            margin: 0 0 6px;
+            font-size: 12px;
+            color: #f87171;
+            min-height: 17px;
+        }
+
+        .set-row-msg { margin: 0 18px 16px; padding-left: 0; }
+        .form-msg.is-ok, .set-row-msg.is-ok { color: #6ee7b7; }
+
+        /* ---------- dino frame ---------- */
+        .dino-frame {
+            position: relative;
+            overflow: hidden;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--dash-line);
+            background: var(--dash-panel);
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .dino-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dino-head-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        .dino-title {
+            margin: 0;
+            font-family: var(--dash-display);
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -.02em;
+            color: #fff;
+        }
+
+        .dino-badge {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--dash-mut);
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--dash-line);
+            background: #161616;
+            white-space: nowrap;
+        }
+
+        .dino-stage {
+            position: relative;
+            height: 136px;
+            border-radius: 10px;
+            border: 1px solid var(--dash-line);
+            background: #0a0a0a;
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        .dino-stage .usage-track {
+            position: absolute;
+            inset: 0 0 26px 0;
+            height: auto;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            z-index: 1;
+        }
+
+        .dino-goal-box {
+            flex: none;
+            padding: 4px 9px;
+            border-radius: 6px;
+            background: #161616;
+            border: 1px solid var(--dash-line);
+        }
+
+        .dino-goal-box > span {
+            display: block;
+            font: 500 8px 'JetBrains Mono', monospace;
+            letter-spacing: .14em;
+            color: var(--dash-dim);
+        }
+
+        .dino-goal-box b {
+            display: block;
+            margin-top: 1px;
+            font: 500 12px 'JetBrains Mono', monospace;
+            color: #ededed;
+            white-space: nowrap;
+        }
+
+        .dino-goal-box b span { display: inline; font: inherit; color: inherit; letter-spacing: 0; }
+        .dino-goal-box i { font-style: normal; color: #808080; }
+
+        .dino-readout {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            z-index: 2;
+            font: 600 11px 'JetBrains Mono', monospace;
+            letter-spacing: .1em;
+            color: #5c5c5c;
+            pointer-events: none;
+        }
+
+        .dino-foot {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .dino-key {
+            font-size: 10.5px;
+            color: var(--dash-mut);
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #161616;
+            border: 1px solid var(--dash-line);
+            white-space: nowrap;
+        }
+
+        .dino-keys-touch { display: none; }
+
+        @media (hover: none) and (pointer: coarse) {
+            .dino-keys-desktop { display: none; }
+            .dino-keys-touch { display: inline-flex; }
+        }
+
+        .dino-caption {
+            margin: 0;
+            font-size: 12px;
+            color: var(--dash-mut);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 900px) {
+            .dash-sidebar {
+                top: var(--dash-topbar-h);
+                left: 0;
+                bottom: 0;
+                width: min(292px, 86vw);
+                border-radius: 0;
+                border-right: 1px solid var(--dash-line);
+                box-shadow: none;
+                transform: translateX(-100%);
+            }
+
+            .dash-sidebar.open { transform: none; box-shadow: none; }
+
+            .dash-main {
+                margin-left: 0;
+                padding: calc(var(--dash-topbar-h) + 16px) 16px 40px;
+            }
+
+            .site-footer { margin-left: 0; }
+        }
+
+        @media (max-width: 700px) {
+            .page-head { padding: 2px 2px 0; }
+            .ta-page-title { font-size: 22px; }
+            .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat { border-left: 1px solid var(--dash-line) !important; border-top: 1px solid var(--dash-line) !important; }
+            .lic-table-wrap { margin: 0; }
+            .dash-table tr { padding: 12px 18px !important; }
+            .dino-stage { height: 126px; }
+            .dino-head-left { gap: 8px; }
+            .dino-title { font-size: 17px; }
+        }
+
+        @media (max-width: 420px) {
+            .stat-strip { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 
@@ -2023,50 +2881,40 @@
     <script src="../js/html/dashboard/resizable-columns.js?v=20261027a"></script>
     <div id="shared-topbar"></div>
 
-    <div class="bg-mesh" aria-hidden="true"></div>
-    <div class="orb w-[30rem] h-[30rem] bg-[#c7b18f]" style="top: -10%; left: -15%;"></div>
-    <div class="orb w-[35rem] h-[35rem] bg-[#1a1a1a]" style="bottom: -20%; right: -10%; animation-delay: -7s;"></div>
-    <canvas id="particle-canvas"></canvas>
+    <aside id="dash-sidebar" class="dash-sidebar" aria-label="Dashboard sections" data-i18n-aria="dash.sidebar.aria">
+        <div class="sidebar-profile" id="dash-side-profile">
+            <span class="sidebar-profile-avatar" id="dash-side-avatar">?</span>
+            <div class="sidebar-profile-copy">
+                <div class="sidebar-profile-name" id="dash-side-name" data-i18n="dash.account">Account</div>
+                <div class="sidebar-profile-tier" id="dash-side-tier" data-i18n="dash.tier.dashboard">Dashboard</div>
+            </div>
+        </div>
 
-    <aside id="dash-sidebar" class="dash-sidebar" aria-label="Dashboard sections">
-        <button type="button" id="dash-cmdp-btn" class="sidebar-search" title="Search actions and license keys (Ctrl+K)" aria-label="Search actions and license keys">
+        <button type="button" id="dash-cmdp-btn" class="sidebar-search" title="Search actions and license keys (Ctrl+K)" aria-label="Search actions and license keys" data-i18n-title="dash.search.title" data-i18n-aria="dash.search.aria">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <span class="sidebar-search-label">Search</span>
+            <span class="sidebar-search-label" data-i18n="dash.search">Search</span>
             <kbd>Ctrl K</kbd>
         </button>
         <nav id="dashSidebarNav" class="sidebar-nav">
-            <div class="sidebar-group-label">General</div>
             <div class="sidebar-group" data-sidebar-group>
-                <button type="button" class="nav-tab active" data-tab="overview" title="Overview" aria-current="page">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                    <span class="nav-label">Overview</span>
+                <button type="button" class="nav-tab active" data-tab="overview" title="Overview" aria-current="page" data-i18n-title="dash.nav.overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+                    <span class="nav-label" data-i18n="dash.nav.overview">Overview</span>
                 </button>
-                <button type="button" class="nav-tab" data-tab="licenses" title="Licenses">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15L19 4M18 5l2 2M15 8l2 2"/></svg>
-                    <span class="nav-label">Licenses</span>
+                <button type="button" class="nav-tab" data-tab="licenses" title="Licenses" data-i18n-title="dash.nav.licenses">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M18 5l2 2M15 8l2 2"/></svg>
+                    <span class="nav-label" data-i18n="dash.nav.licenses">Licenses</span>
+                    <span class="side-count" id="dash-side-lic-count" hidden>0</span>
                 </button>
-                <button type="button" class="nav-tab" data-tab="settings" title="Settings">
+                <button type="button" class="nav-tab" data-tab="settings" title="Settings" data-i18n-title="dash.nav.settings">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-                    <span class="nav-label">Settings</span>
+                    <span class="nav-label" data-i18n="dash.nav.settings">Settings</span>
                 </button>
             </div>
 
-            <div class="sidebar-divider"></div>
-
-            <div class="sidebar-group-label">Links</div>
-            <div class="sidebar-group" data-sidebar-group>
-                <a class="nav-tab" href="/checkout/" title="Buy a license">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
-                    <span class="nav-label">Buy a license</span>
-                </a>
-                <a class="nav-tab" href="javascript:void(0)" onclick="RedirectToPlatform('discord_invite')" title="Discord">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 00-4.89-1.52.07.07 0 00-.08.04c-.21.37-.44.85-.6 1.23a18.27 18.27 0 00-5.5 0 12.6 12.6 0 00-.6-1.23.08.08 0 00-.08-.04 19.74 19.74 0 00-4.88 1.52.07.07 0 00-.04.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 00.03.05 19.9 19.9 0 006 3.03.08.08 0 00.08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 00-.04-.11 13.1 13.1 0 01-1.87-.9.08.08 0 010-.13c.13-.09.25-.19.37-.29a.07.07 0 01.08-.01 14.2 14.2 0 0012.1 0 .07.07 0 01.08.01c.12.1.25.2.37.29a.08.08 0 010 .13 13.2 13.2 0 01-1.87.9.08.08 0 00-.04.11c.36.7.77 1.37 1.23 2a.08.08 0 00.08.03 19.83 19.83 0 006-3.03.08.08 0 00.03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 00-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.95-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.22 0 2.18 1.1 2.16 2.42 0 1.34-.94 2.42-2.16 2.42z"/></svg>
-                    <span class="nav-label">Discord</span>
-                </a>
-                            </div>
         </nav>
         <div class="sidebar-footer">
-            <button type="button" id="dash-sidebar-toggle" class="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar" aria-controls="dash-sidebar" aria-expanded="true">
+            <button type="button" id="dash-sidebar-toggle" class="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar" aria-controls="dash-sidebar" aria-expanded="true" data-i18n-title="dash.sidebar.collapse" data-i18n-aria="dash.sidebar.collapse">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
             </button>
         </div>
@@ -2077,51 +2925,48 @@
         <div class="dash-reader" id="dash-reader">
 
             <header class="page-head">
-                <div style="display:flex;align-items:center;gap:.75rem;min-width:0;">
-                    <button id="dash-drawer-btn" class="dash-drawer-btn" title="Open navigation" aria-label="Open navigation">
+                <div class="page-head-main">
+                    <button id="dash-drawer-btn" class="dash-drawer-btn" title="Open navigation" aria-label="Open navigation" data-i18n-title="dash.nav.open" data-i18n-aria="dash.nav.open">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
                     </button>
-                    <div style="min-width:0;">
-                        <h1 id="dash-page-title" class="ta-page-title">Overview</h1>
-                        <p id="dash-page-sub" class="page-sub">Your usage, stats and licenses</p>
+                    <div class="page-head-copy">
+                        <h1 id="dash-page-title" class="ta-page-title" data-i18n="dash.nav.overview">Overview</h1>
+                        <p id="dash-page-sub" class="page-sub" data-i18n="dash.sub.initial">Your usage, stats and licenses</p>
                     </div>
-                </div>
-                <div class="page-head-actions" id="dash-head-actions">
-                    <a class="btn btn-primary" href="/checkout/">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Buy a license
-                    </a>
                 </div>
             </header>
 
             <!-- Overview tab -->
             <div id="tab-overview" class="dash-tab">
 
-                <section class="card goal" id="dash-usage-card" style="display:none;">
-                    <div class="goal-top">
-                        <div class="goal-copy">
-                            <p class="kicker">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                Weekly goal
-                            </p>
-                            <h2 class="goal-title" id="dash-usage-title">Earn a free license</h2>
-                            <p class="usage-caption" id="dash-usage-caption"></p>
+                <section class="dino-frame" id="dash-usage-card" style="display:none;">
+                    <div class="dino-head">
+                        <div class="dino-head-left">
+                            <h2 class="dino-title" id="dash-usage-title" data-i18n="dash.usage.title">This week's run</h2>
+                            <span class="dino-badge" id="dash-usage-pct">0% to a free license</span>
                         </div>
-                        <div class="goal-num">
-                            <b id="dash-usage-done">0</b><span id="dash-usage-total">/ 12 h</span>
-                            <small id="dash-usage-pct">0% complete</small>
+                        <div class="dino-goal-box" aria-hidden="true">
+                            <span data-i18n="dash.dino.weeklyGoal">WEEKLY GOAL</span>
+                            <b><span id="dash-usage-done">0</span> <i id="dash-usage-total">/ 12 h</i></b>
                         </div>
                     </div>
-                    <div class="usage-track" id="dash-usage-track" tabindex="0" role="application" aria-label="Weekly goal progress. Mini game: press space or up to jump, down to duck." aria-describedby="dash-usage-caption">
-                        <div class="usage-fill" id="dash-usage-fill"></div>
-                        <canvas class="usage-runner-canvas" id="dash-usage-canvas" aria-hidden="true"></canvas>
+
+                    <div class="dino-stage">
+                        <div class="usage-track" id="dash-usage-track" tabindex="0" role="application" aria-label="Weekly goal progress. Mini game: press space or up to jump, down to duck." aria-describedby="dash-usage-caption" data-i18n-aria="dash.dino.trackAria">
+                            <canvas class="usage-runner-canvas" id="dash-usage-canvas" aria-hidden="true"></canvas>
+                        </div>
+                        <div class="dino-readout" aria-hidden="true">
+                            <span id="dino-readout-score">SCORE 0</span>
+                        </div>
                     </div>
-                    <div class="goal-foot">
-                        <span class="keys keys-desktop">Click the lane to play · <kbd>Space</kbd> or <kbd>↑</kbd> jump · <kbd>↓</kbd> duck</span>
-                        <span class="keys keys-touch">Tap the lane to jump · hold to duck</span>
-                        <span>Counted over a rolling 7-day window</span>
+
+                    <div class="dino-foot">
+                        <span class="dino-key dino-keys-desktop" data-i18n="dash.dino.key.jump">Space – jump</span>
+                        <span class="dino-key dino-keys-desktop" data-i18n="dash.dino.key.duck">↓ – duck</span>
+                        <span class="dino-key dino-keys-touch" data-i18n="dash.dino.key.touch">Tap – jump · hold – duck</span>
                     </div>
-                    <div id="dash-usage-action" style="margin-top:14px;"></div>
+                    <p class="dino-caption" id="dash-usage-caption"></p>
+                    <div id="dash-usage-action"></div>
                 </section>
 
                 <div class="stat-strip" id="dash-stats">
@@ -2136,27 +2981,27 @@
                         <div style="min-width:0;">
                             <h2 class="card-title">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                                Activity
+                                <span data-i18n="dash.activity.title">Activity</span>
                             </h2>
-                            <p class="panel-meta" id="dash-activity-date-range">No data yet.</p>
+                            <p class="panel-meta" id="dash-activity-date-range" data-i18n="dash.activity.noData">No data yet.</p>
                         </div>
                         <div class="tools">
-                            <div class="seg" role="tablist" aria-label="Activity view">
-                                <button class="seg-btn stats-view-tab active" data-mode="daily" role="tab" aria-selected="true">Daily</button>
-                                <button class="seg-btn stats-view-tab" data-mode="weekly" role="tab" aria-selected="false">Weekly</button>
-                                <button class="seg-btn stats-view-tab" data-mode="cumulative" role="tab" aria-selected="false">Cumulative</button>
+                            <div class="seg" role="tablist" aria-label="Activity view" data-i18n-aria="dash.activity.viewAria">
+                                <button class="seg-btn stats-view-tab active" data-mode="daily" role="tab" aria-selected="true" data-i18n="dash.activity.daily">Daily</button>
+                                <button class="seg-btn stats-view-tab" data-mode="weekly" role="tab" aria-selected="false" data-i18n="dash.activity.weekly">Weekly</button>
+                                <button class="seg-btn stats-view-tab" data-mode="cumulative" role="tab" aria-selected="false" data-i18n="dash.activity.cumulative">Cumulative</button>
                             </div>
-                            <select id="dash-activity-range" class="stats-select" aria-label="Activity range">
-                                <option value="1">1 day</option>
-                                <option value="3">3 days</option>
-                                <option value="7">1 week</option>
-                                <option value="14" selected>2 weeks</option>
-                                <option value="30">1 month</option>
-                                <option value="90">3 months</option>
-                                <option value="365">Year</option>
-                                <option value="all">All</option>
+                            <select id="dash-activity-range" class="stats-select" aria-label="Activity range" data-i18n-aria="dash.activity.rangeAria">
+                                <option value="1" data-i18n="dash.range.1d">1 day</option>
+                                <option value="3" data-i18n="dash.range.3d">3 days</option>
+                                <option value="7" data-i18n="dash.range.1w">1 week</option>
+                                <option value="14" selected data-i18n="dash.range.2w">2 weeks</option>
+                                <option value="30" data-i18n="dash.range.1m">1 month</option>
+                                <option value="90" data-i18n="dash.range.3m">3 months</option>
+                                <option value="365" data-i18n="dash.range.1y">Year</option>
+                                <option value="all" data-i18n="dash.range.all">All</option>
                             </select>
-                            <input type="date" id="dash-activity-end" class="stats-select" data-native aria-label="End date" style="max-width:9.5rem">
+                            <input type="date" id="dash-activity-end" class="stats-select" data-native aria-label="End date" data-i18n-aria="dash.activity.endDate" style="max-width:9.5rem">
                         </div>
                     </div>
                     <div class="kpi-row" id="dash-activity-kpis"></div>
@@ -2169,15 +3014,15 @@
             <div id="tab-licenses" class="dash-tab hidden">
                 <section class="card">
                     <div class="card-head">
-                        <div class="seg" role="tablist" aria-label="License filter">
-                            <button class="seg-btn dash-filter-btn active" data-filter="all" role="tab" aria-selected="true">All <span class="seg-count" data-count="all"></span></button>
-                            <button class="seg-btn dash-filter-btn" data-filter="active" role="tab" aria-selected="false">Active <span class="seg-count" data-count="active"></span></button>
-                            <button class="seg-btn dash-filter-btn" data-filter="inactive" role="tab" aria-selected="false">Inactive <span class="seg-count" data-count="inactive"></span></button>
+                        <div class="seg" role="tablist" aria-label="License filter" data-i18n-aria="dash.lic.filterAria">
+                            <button class="seg-btn dash-filter-btn active" data-filter="active" role="tab" aria-selected="true"><span data-i18n="dash.filter.active">Active</span> <span class="seg-count" data-count="active"></span></button>
+                            <button class="seg-btn dash-filter-btn" data-filter="all" role="tab" aria-selected="false"><span data-i18n="dash.filter.all">All</span> <span class="seg-count" data-count="all"></span></button>
+                            <button class="seg-btn dash-filter-btn" data-filter="inactive" role="tab" aria-selected="false"><span data-i18n="dash.filter.inactive">Inactive</span> <span class="seg-count" data-count="inactive"></span></button>
                         </div>
                         <div class="tools">
                             <label class="search-field">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                                <input type="search" id="dash-license-search" class="field" placeholder="Search keys or products" autocomplete="off" spellcheck="false" aria-label="Search licenses">
+                                <input type="search" id="dash-license-search" class="field" placeholder="Search keys or products" autocomplete="off" spellcheck="false" aria-label="Search licenses" data-i18n-ph="dash.lic.searchPh" data-i18n-aria="dash.lic.searchAria">
                             </label>
                         </div>
                     </div>
@@ -2198,8 +3043,8 @@
                     <section class="card" id="dash-account-card">
                         <div class="card-head card-head--plain">
                             <div>
-                                <h2 class="card-title">Account</h2>
-                                <p class="card-desc">Your Sheldon account is tied to your Discord login.</p>
+                                <h2 class="card-title" data-i18n="dash.account">Account</h2>
+                                <p class="card-desc" data-i18n="dash.account.desc">Your Sheldon account is tied to your Discord login.</p>
                             </div>
                         </div>
                         <div class="card-body">
@@ -2211,68 +3056,70 @@
                                 </div>
                             </div>
                             <dl class="facts" style="margin-bottom:0;">
-                                <div class="fact"><dt>Discord ID</dt><dd id="dash-profile-id"><code>–</code></dd></div>
-                                <div class="fact"><dt>Member since</dt><dd id="dash-profile-since">–</dd></div>
-                                <div class="fact"><dt>Balance</dt><dd id="dash-profile-balance">–</dd></div>
+                                <div class="fact"><dt data-i18n="dash.fact.discordId">Discord ID</dt><dd id="dash-profile-id"><code>–</code></dd></div>
+                                <div class="fact"><dt data-i18n="dash.fact.memberSince">Member since</dt><dd id="dash-profile-since">–</dd></div>
+                                <div class="fact"><dt data-i18n="dash.fact.balance">Balance</dt><dd id="dash-profile-balance">–</dd></div>
                             </dl>
                         </div>
                         <div class="card-foot">
-                            <span>Signing out only ends this browser's session. Your licenses and the app keep working.</span>
-                            <button type="button" id="dash-signout-btn" class="btn btn-sm btn-danger">Sign out</button>
+                            <span data-i18n="dash.signout.note">Signing out only ends this browser's session. Your licenses and the app keep working.</span>
+                            <button type="button" id="dash-signout-btn" class="btn btn-sm btn-danger" data-i18n="dash.signout">Sign out</button>
                         </div>
                     </section>
 
                     <section class="card" id="connections-devices">
                         <div class="card-head card-head--plain">
                             <div>
-                                <h2 class="card-title">Devices</h2>
-                                <p class="card-desc">Sign in on another device without a Discord login.</p>
+                                <h2 class="card-title" data-i18n="dash.devices">Devices</h2>
+                                <p class="card-desc" data-i18n="dash.devices.desc">Sign in on another device without a Discord login.</p>
                             </div>
                         </div>
                         <div class="set-row">
                             <div class="set-row-copy">
-                                <h3>Show a sign-in code</h3>
-                                <p>Get a one-time QR code and PIN on this screen, then scan it on the new device. Nothing shows until you ask, so it is safe while streaming.</p>
+                                <h3 data-i18n="dash.link.showTitle">Show a sign-in code</h3>
+                                <p data-i18n="dash.link.showDesc">Get a one-time QR code and PIN on this screen, then scan it on the new device. Nothing shows until you ask, so it is safe while streaming.</p>
                             </div>
-                            <button type="button" id="dash-link-device-btn" class="btn btn-sm">Generate code</button>
+                            <button type="button" id="dash-link-device-btn" class="btn btn-sm" data-i18n="dash.link.generate">Generate code</button>
                         </div>
                         <div class="set-row-extra" id="dash-link-card">
                             <div id="dash-link-idle"></div>
                             <div id="dash-link-live" hidden>
                                 <div class="link-live">
-                                    <div class="qr-frame"><canvas id="dash-link-qr" width="120" height="120" role="img" aria-label="Link QR code"></canvas></div>
+                                    <div class="qr-frame"><canvas id="dash-link-qr" width="120" height="120" role="img" aria-label="Link QR code" data-i18n-aria="dash.link.qrAria"></canvas></div>
                                     <div style="min-width:0;">
-                                        <div class="pin-label">PIN</div>
+                                        <div class="pin-label" data-i18n="dash.link.pin">PIN</div>
                                         <div class="pin-code" id="dash-link-code"></div>
                                         <div class="pin-meta">
                                             <span id="dash-link-count"></span>
-                                            <button type="button" class="link-btn" id="dash-link-refresh">New code</button>
-                                            <button type="button" class="link-btn" id="dash-link-hide">Hide</button>
+                                            <button type="button" class="link-btn" id="dash-link-refresh" data-i18n="dash.link.newCode">New code</button>
+                                            <button type="button" class="link-btn" id="dash-link-hide" data-i18n="dash.link.hide">Hide</button>
                                         </div>
-                                        <p class="usage-caption" style="margin-top:10px;">Scanning the QR fills the PIN in by itself. Codes work once.</p>
+                                        <p class="usage-caption" style="margin-top:10px;" data-i18n="dash.link.scanNote">Scanning the QR fills the PIN in by itself. Codes work once.</p>
                                     </div>
                                 </div>
                             </div>
                             <div id="dash-link-done" hidden>
                                 <div class="done-line">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                    Linked – the new device is signed in as you.
-                                    <button type="button" class="link-btn" id="dash-link-hide-done" style="margin-left:auto;">Done</button>
+                                    <span data-i18n="dash.link.done">Linked – the new device is signed in as you.</span>
+                                    <button type="button" class="link-btn" id="dash-link-hide-done" style="margin-left:auto;" data-i18n="dash.link.doneBtn">Done</button>
                                 </div>
                             </div>
                             <p id="dash-link-card-msg" class="form-msg" role="status" aria-live="polite"></p>
                         </div>
                         <div class="set-row">
                             <div class="set-row-copy">
-                                <h3>Approve a sign-in</h3>
-                                <p>Another screen shows a PIN on its login page? Type it here to approve it. Only approve PINs you can see yourself.</p>
+                                <h3 data-i18n="dash.link.approveTitle">Approve a sign-in</h3>
+                                <p data-i18n="dash.link.approveDesc">Another screen shows a PIN on its login page? Type it here to approve it. Only approve PINs you can see yourself.</p>
                             </div>
                             <div class="pin-form">
-                                <input type="text" id="dash-link-pin" class="field pin-field" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="PIN from the other device">
-                                <button type="button" id="dash-link-pin-btn" class="btn btn-sm btn-primary">Approve</button>
+                                <input type="text" id="dash-link-pin" class="field pin-field" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="PIN from the other device" data-i18n-ph="dash.link.pinPh" data-i18n-aria="dash.link.pinAria">
+                                <button type="button" id="dash-link-pin-btn" class="btn btn-sm btn-primary" data-i18n="dash.link.approve">Approve</button>
                             </div>
                         </div>
-                        <p id="dash-link-pin-msg" class="form-msg set-row-msg" role="status" aria-live="polite"></p>
+                        <div class="set-row-extra">
+                            <p id="dash-link-pin-msg" class="form-msg set-row-msg" role="status" aria-live="polite"></p>
+                        </div>
                     </section>
 
                 </div>
@@ -2281,12 +3128,47 @@
         </div>
     </main>
 
+    <!-- License action modal: HWID reset and lend -->
+    <div class="dash-modal-overlay" id="lic-modal" hidden>
+        <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="lic-modal-title">
+            <div class="dash-modal-head">
+                <div>
+                    <h2 class="dash-modal-title" id="lic-modal-title" data-i18n="dash.modal.reset.title">Reset HWID</h2>
+                    <p class="dash-modal-sub" id="lic-modal-sub"></p>
+                </div>
+                <button type="button" class="dash-modal-x" id="lic-modal-close" aria-label="Close" data-i18n-aria="dash.close">×</button>
+            </div>
+            <code class="dash-modal-key" id="lic-modal-key"></code>
+            <div class="dash-modal-body">
+                <div id="lic-modal-lend" hidden style="display:flex;flex-direction:column;gap:8px;">
+                    <label class="dash-modal-label" for="lic-lend-id" data-i18n="dash.modal.lendIdLabel">New owner's Discord user ID</label>
+                    <input type="text" id="lic-lend-id" class="field" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 123456789012345678" data-i18n-ph="dash.modal.lendIdPh">
+                    <div class="lend-preview" id="lic-lend-preview" hidden>
+                        <span class="lend-preview-ph" id="lic-lend-avatar-ph">?</span>
+                        <img id="lic-lend-avatar" alt="" hidden>
+                        <div style="min-width:0;">
+                            <div class="lend-preview-name" id="lic-lend-name"></div>
+                            <div class="lend-preview-handle" id="lic-lend-handle"></div>
+                        </div>
+                    </div>
+                    <p class="dash-modal-sub" id="lic-modal-lend-copy" data-i18n="dash.modal.lendCopy">We look the ID up on Discord so you can confirm the account before the license moves. Lending clears the current PC binding and uses your one HWID reset for this 15-day window.</p>
+                </div>
+                <p class="dash-modal-sub" id="lic-modal-reset-copy" hidden data-i18n="dash.modal.resetCopy">This unbinds the key from your current PC so the next device that opens the Loader or External binds to it. You get one reset every 15 days per Discord account.</p>
+            </div>
+            <p class="dash-modal-msg" id="lic-modal-msg" role="status" aria-live="polite"></p>
+            <div class="dash-modal-foot">
+                <button type="button" class="btn btn-sm" id="lic-modal-cancel" data-i18n="dash.cancel">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary" id="lic-modal-confirm" data-i18n="dash.confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Command palette -->
     <div class="cmdp-overlay" id="commandPalette" aria-hidden="true">
-        <div class="cmdp" role="dialog" aria-label="Command palette">
+        <div class="cmdp" role="dialog" aria-label="Command palette" data-i18n-aria="dash.cmdp.aria">
             <div class="cmdp-input-wrap">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.35);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input class="cmdp-input" id="cmdpInput" placeholder="Search actions, license keys…" autocomplete="off" spellcheck="false" aria-label="Command palette search">
+                <input class="cmdp-input" id="cmdpInput" placeholder="Search actions, license keys…" autocomplete="off" spellcheck="false" aria-label="Command palette search" data-i18n-ph="dash.cmdp.searchPh" data-i18n-aria="dash.cmdp.searchAria">
                 <span class="cmdp-kbd">ESC</span>
             </div>
             <div class="cmdp-list" id="cmdpList"></div>

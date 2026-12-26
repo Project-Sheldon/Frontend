@@ -8,7 +8,7 @@ const MOBILE_QUERY = '(max-width: 900px)';
 let state = {
     data: null,
     tab: 'overview',
-    filter: 'all',
+    filter: 'active',
     range: 14,
     end: '',
     expanded: null,
@@ -20,6 +20,29 @@ function escapeHtml(s) {
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[c]);
 }
+
+// Translate JS-rendered text. Falls back to the English literal while the
+// language bundle is missing or a key is not defined yet, so a raw dash.* key
+// never reaches the page.
+function T(key, fallback, vars) {
+    try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch (e) { return fallback; }
+}
+
+// Locale for date formatting, so month names follow the selected language.
+function dateLocale() {
+    try { return (window.SheldonLang && SheldonLang.get && SheldonLang.get()) || 'en'; }
+    catch (e) { return 'en'; }
+}
+
+// Refreshers filled in by the feature blocks below; the single sheldon:lang
+// listener at the bottom of this file invokes them after language.js updates
+// the static [data-i18n] markup.
+let refreshLinkCard = null;
+let refreshPinMsg = null;
+let refreshModal = null;
+let claimInFlight = false;
+let signingOut = false;
 
 // Formatting helpers
 
@@ -41,7 +64,7 @@ function dayLabel(d, withYear) {
     if (!m) return (d && d.label) || '';
     const opts = { month: 'short', day: 'numeric', timeZone: 'UTC' };
     if (withYear) opts.year = 'numeric';
-    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', opts);
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString(dateLocale(), opts);
 }
 
 function spansYears(daily) {
@@ -67,17 +90,17 @@ function niceScale(maxSeconds) {
 }
 
 function formatDate(ms) {
-    if (!ms || ms <= 0) return 'Unknown';
-    return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    if (!ms || ms <= 0) return T('dash.date.unknown', 'Unknown');
+    return new Date(ms).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function formatLastSeen(ts) {
-    if (!ts || ts <= 0) return 'Never';
+    if (!ts || ts <= 0) return T('dash.seen.never', 'Never');
     const diff = Date.now() - ts;
-    if (diff < 60 * 1000) return 'now';
-    if (diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + 'm ago';
-    if (diff < 24 * 60 * 60 * 1000) return Math.floor(diff / 3600000) + 'h ago';
-    if (diff < 30 * 24 * 60 * 60 * 1000) return Math.floor(diff / 86400000) + 'd ago';
+    if (diff < 60 * 1000) return T('dash.seen.now', 'now');
+    if (diff < 60 * 60 * 1000) return T('dash.seen.minutes', '{n}m ago', { n: Math.floor(diff / 60000) });
+    if (diff < 24 * 60 * 60 * 1000) return T('dash.seen.hours', '{n}h ago', { n: Math.floor(diff / 3600000) });
+    if (diff < 30 * 24 * 60 * 60 * 1000) return T('dash.seen.days', '{n}d ago', { n: Math.floor(diff / 86400000) });
     return formatDate(ts);
 }
 
@@ -116,14 +139,19 @@ function sparklineSvg(values, w, h) {
     `;
 }
 
-const SPARK_HINT = 'Each point is one day in the activity range below. The percentage compares the last 7 days of usage with the 7 days before that.';
+const SPARK_HINT_FALLBACK = 'Each point is one day in the activity range below. The percentage compares the last 7 days of usage with the 7 days before that.';
+
+function sparkHint() {
+    return T('dash.spark.hint', SPARK_HINT_FALLBACK);
+}
 
 // The sparkline is decorative, so the explanation lives on a focusable wrapper.
 function sparklineBlock(values) {
+    const hint = escapeHtml(sparkHint());
     return `
         <span class="dash-spark-wrap" tabindex="0" role="img"
-              aria-label="${escapeHtml(SPARK_HINT)}"
-              title="${escapeHtml(SPARK_HINT)}">
+              aria-label="${hint}"
+              title="${hint}">
             ${sparklineSvg(values)}
         </span>
     `;
@@ -143,19 +171,21 @@ function last7vsPrev7(daily) {
 
 function deltaHtml(delta) {
     if (!delta) return '';
-    if (delta.dir === 'flat') return `<span class="dash-delta flat" title="${escapeHtml(SPARK_HINT)}">– no change</span>`;
+    const hint = escapeHtml(sparkHint());
+    if (delta.dir === 'flat') return `<span class="dash-delta flat" title="${hint}">${escapeHtml(T('dash.delta.flat', '– no change'))}</span>`;
     const arrow = delta.dir === 'up' ? '↑' : '↓';
-    return `<span class="dash-delta ${delta.dir}" title="${escapeHtml(SPARK_HINT)}">${arrow} ${Math.abs(delta.pct)}% 7d</span>`;
+    const text = T('dash.delta.week', '{arrow} {pct}% 7d', { arrow, pct: Math.abs(delta.pct) });
+    return `<span class="dash-delta ${delta.dir}" title="${hint}">${escapeHtml(text)}</span>`;
 }
 
 function memberAge(ms) {
     if (!ms || ms <= 0) return '';
     const days = Math.floor((Date.now() - ms) / 86400000);
-    if (days < 1) return 'joined today';
-    if (days < 60) return days + (days === 1 ? ' day' : ' days') + ' ago';
+    if (days < 1) return T('dash.member.today', 'joined today');
+    if (days < 60) return days === 1 ? T('dash.member.dayAgo', '1 day ago') : T('dash.member.daysAgo', '{n} days ago', { n: days });
     const months = Math.floor(days / 30.4);
-    if (months < 24) return months + ' months ago';
-    return Math.floor(months / 12) + ' years ago';
+    if (months < 24) return T('dash.member.monthsAgo', '{n} months ago', { n: months });
+    return T('dash.member.yearsAgo', '{n} years ago', { n: Math.floor(months / 12) });
 }
 
 // One hairline strip of four facts: usage (with its trend), licenses, wallet, tenure.
@@ -168,24 +198,26 @@ function renderStats() {
 
     const tiles = [
         {
-            label: 'Total usage',
+            label: T('dash.stats.usage', 'Total usage'),
             aside: deltaHtml(delta),
             value: escapeHtml(formatHours((usage && usage.totalSeconds) || 0)),
             extra: daily.length > 1 ? sparklineBlock(daily.map(d => Number(d.seconds) || 0)) : '',
-            sub: 'all time'
+            sub: T('dash.stats.usage.sub', 'all time')
         },
         {
-            label: 'Active licenses',
+            label: T('dash.stats.licenses', 'Active licenses'),
             value: `${active}<small>/ ${licenses.length}</small>`,
-            subHtml: licenses.length ? '<button type="button" data-goto="licenses">View licenses →</button>' : '<a href="/checkout/">Get a license →</a>'
+            subHtml: licenses.length
+                ? `<button type="button" data-goto="licenses">${escapeHtml(T('dash.stats.licenses.view', 'View licenses →'))}</button>`
+                : `<a href="/checkout/">${escapeHtml(T('dash.stats.licenses.get', 'Get a license →'))}</a>`
         },
         {
-            label: 'Balance',
-            value: `${escapeHtml(Number((user && user.balance) || 0).toFixed(1))}<small>credits</small>`,
-            sub: 'wallet credits'
+            label: T('dash.stats.balance', 'Balance'),
+            value: `${escapeHtml(Number((user && user.balance) || 0).toFixed(1))}<small>${escapeHtml(T('dash.stats.balance.credits', 'credits'))}</small>`,
+            sub: T('dash.stats.balance.sub', 'wallet credits')
         },
         {
-            label: 'Member since',
+            label: T('dash.stats.member', 'Member since'),
             value: escapeHtml(formatDate(memberSince)),
             text: true,
             sub: memberAge(memberSince)
@@ -224,8 +256,9 @@ function renderStats() {
 // Canvas rather than CSS animation because the dino, the obstacles and the
 // scroll have to share one clock, and a canvas costs nothing while paused.
 const RUNNER = (() => {
-    const TRACK_H = 80;
-    const GROUND_PAD = 11;
+    // Console-Lumen frame: the stage owns the height, the ground sits near its
+    // floor and the score readout lives in the DOM strip under the playfield.
+    const GROUND_PAD = 18;
     const MARGIN = 8;
 
     // Lane scale for Chrome's art (dino stands ~26px tall here).
@@ -271,12 +304,8 @@ const RUNNER = (() => {
         ctx.fill();
     }
 
-    const ROAD_INK = 'rgba(255, 255, 255, .05)';
-    const ROAD_FILLED_INK = 'rgba(0, 0, 0, .07)';
-    const DASH_INK = 'rgba(255, 255, 255, .13)';
-    const DASH_FILLED_INK = 'rgba(0, 0, 0, .18)';
-    const SCORE_INK = 'rgba(255, 255, 255, .55)';
-    const SCORE_INK_DARK = 'rgba(29, 25, 19, .75)';
+    const GROUND_INK = 'rgba(255, 255, 255, .22)';
+    const GROUND_TICK = 'rgba(255, 255, 255, .1)';
 
     // Chrome's own hitboxes (1x units), scaled to the lane at draw time.
     // Forgiving on purpose: the boxes hug the art, never the full sprite.
@@ -308,7 +337,7 @@ const RUNNER = (() => {
     // filled the eye in, so only the dark ink is kept before tinting.
     const SPR_URL = '/js/html/dashboard/dino-sprite-2x.png';
     const SPR_IMG = new Image();
-    const TINTS = { light: '#f2e7cd', gold: '#1d1913', red: '#ff9d8a' };
+    const TINTS = { light: '#f0d7a8', gold: '#c79d61', red: '#ff9d8a' };
     const tintSheets = {};
     let sheetReady = false;
 
@@ -358,7 +387,7 @@ const RUNNER = (() => {
         const sheet = sheetReady ? tintSheets[tint] : null;
         if (!sheet) {
             ctx.save();
-            ctx.fillStyle = tint === 'gold' ? 'rgba(29, 25, 19, .8)' : 'rgba(242, 231, 205, .8)';
+            ctx.fillStyle = tint === 'gold' ? 'rgba(199, 157, 97, .9)' : (tint === 'red' ? 'rgba(255, 157, 138, .85)' : 'rgba(240, 215, 168, .85)');
             ctx.fillRect(dx, dy, dw, dh);
             ctx.restore();
             return;
@@ -415,51 +444,40 @@ const RUNNER = (() => {
         ctx.restore();
     }
 
-    function fmtScore(n) {
-        n = Math.max(0, Math.floor(n));
-        const s = String(n);
-        return s.length > 5 ? s : s.padStart(5, '0');
+    // Canvas text cannot carry data-i18n attributes, so it goes through T()
+    // like every other JS-built string.
+    function dinoText(key, fallback) {
+        return T(key, fallback);
     }
 
-    function drawScore(ctx, w, fillRight, score, hi) {
-        const label = hi > 0 ? 'HI ' + fmtScore(hi) + ' ' + fmtScore(score) : fmtScore(score);
-        ctx.save();
-        ctx.font = '700 10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'top';
-        const tw = ctx.measureText(label).width;
-        ctx.fillStyle = fillRight > w - tw - 10 ? SCORE_INK_DARK : SCORE_INK;
-        ctx.fillText(label, w - 8, 6);
-        ctx.restore();
-    }
-
-    function drawGameOverPanel(ctx, w, score, hi) {
-        const title = 'GAME OVER';
-        const mid = fmtScore(score) + ' PTS · HI ' + fmtScore(hi);
-        const sub = 'restarting…';
+    function drawGameOverPanel(ctx, w, h, score) {
+        const title = dinoText('dino.lost', 'You lost.');
+        const line = dinoText('dino.score', 'Score:') + ' ' + Math.max(0, Math.floor(score));
+        const titleFont = '700 15px Inter, sans-serif';
+        const lineFont = '500 12px "JetBrains Mono", monospace';
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = '800 13px Inter, sans-serif';
-        const bw = Math.min(w - 4, Math.max(
-            ctx.measureText(title).width,
-            (ctx.font = '700 11px "JetBrains Mono", monospace', ctx.measureText(mid).width)
-        ) + 40);
-        const bh = 62;
+        ctx.font = titleFont;
+        const titleW = ctx.measureText(title).width;
+        ctx.font = lineFont;
+        const lineW = ctx.measureText(line).width;
+        const bw = Math.min(w - 4, Math.max(titleW, lineW) + 40);
+        const bh = 60;
         const bx = Math.max(2, (w - bw) / 2);
-        const by = Math.max(1, (TRACK_H - bh) / 2);
-        ctx.fillStyle = 'rgba(8, 9, 13, .92)';
+        const by = Math.max(1, (h - bh) / 2);
+        ctx.fillStyle = 'rgba(12, 12, 12, .94)';
         roundRect(ctx, bx, by, bw, bh, 10);
+        ctx.strokeStyle = 'rgba(255, 255, 255, .14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
         const cx = bx + bw / 2;
-        ctx.fillStyle = '#c7b18f';
-        ctx.font = '800 13px Inter, sans-serif';
-        ctx.fillText(title, cx, by + 15);
         ctx.fillStyle = '#fff';
-        ctx.font = '700 11px "JetBrains Mono", monospace';
-        ctx.fillText(mid, cx, by + 33);
-        ctx.fillStyle = 'rgba(255, 255, 255, .45)';
-        ctx.font = '600 10px Inter, sans-serif';
-        ctx.fillText(sub, cx, by + 50);
+        ctx.font = titleFont;
+        ctx.fillText(title, cx, by + 21);
+        ctx.fillStyle = '#c7b18f';
+        ctx.font = lineFont;
+        ctx.fillText(line, cx, by + 41);
         ctx.restore();
     }
 
@@ -484,6 +502,8 @@ const RUNNER = (() => {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        let trackH = 150;
 
         const s = {
             w: 0,
@@ -511,30 +531,52 @@ const RUNNER = (() => {
             onscreen: true
         };
 
-        const ground = () => TRACK_H - GROUND_PAD;
-        const filled = () => s.progress * s.w;
+        const ground = () => trackH - GROUND_PAD;
         // Dino footprint follows the sprite: wide when ducking.
         const dinoCellW = () => (s.ducking ? DUCK_W : DINO_W) * SCALE;
-        // Just ahead of the fill edge, so the sprite always has the dark
-        // lane behind it instead of straddling the gold.
-        const dinoX = () => Math.min(filled() + 3, s.w - dinoCellW() - MARGIN);
+        // Console-Lumen: the runner keeps a steady spot on the left of the CRT
+        // lane instead of riding the progress fill.
+        const dinoX = () => Math.min(Math.max(28, s.w * 0.14), s.w - dinoCellW() - MARGIN);
         const dinoTopY = () => ground() - DINO_H * SCALE + s.y;
 
         function resize() {
-            const w = track.getBoundingClientRect().width;
+            const rect = track.getBoundingClientRect();
+            const w = rect.width;
             if (!w) return;
+            const h = Math.max(80, Math.round(rect.height) || 150);
             const dpr = Math.min(2, window.devicePixelRatio || 1);
             // Anything still queued past the new right edge would land on top of
             // the next spawn, so a narrower lane drops it.
             if (w < s.w) s.obstacles = s.obstacles.filter(o => o.x < w);
             s.w = w;
+            trackH = h;
             canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(TRACK_H * dpr);
+            canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             // Resizing resets context state – keep the smooth downscale.
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
-            paint(0);
+            paint(performance.now());
+        }
+
+        function hudScore(sc) {
+            const roEl = document.getElementById('dino-readout-score');
+            if (roEl) roEl.textContent = T('dash.dino.score', 'SCORE {score}', { score: Math.max(0, Math.floor(sc)) });
+        }
+
+        // The lane itself is the weekly-goal bar: a warm wash grows from the
+        // left edge to the % done, with a hairline marking the leading edge.
+        function drawProgressFill(finished) {
+            const w = s.w * s.progress;
+            if (w < 0.5) return;
+            const g = ctx.createLinearGradient(0, 0, w, 0);
+            g.addColorStop(0, finished ? 'rgba(199, 157, 97, .05)' : 'rgba(199, 157, 97, .03)');
+            g.addColorStop(1, finished ? 'rgba(199, 157, 97, .2)' : 'rgba(199, 157, 97, .13)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, trackH);
+            const ex = Math.min(s.w - 1, Math.round(w));
+            ctx.fillStyle = finished ? 'rgba(240, 215, 168, .8)' : 'rgba(240, 215, 168, .42)';
+            ctx.fillRect(ex, 0, 1, trackH);
         }
 
         function paint(now) {
@@ -542,18 +584,14 @@ const RUNNER = (() => {
             const finished = s.target > SPRINT_AT;
             const dead = s.dead;
 
-            ctx.clearRect(0, 0, s.w, TRACK_H);
+            ctx.clearRect(0, 0, s.w, trackH);
+            drawProgressFill(finished);
 
-            // The road darkens over the filled half so the dashes read on both.
-            const f = filled();
-            ctx.fillStyle = ROAD_INK;
-            ctx.fillRect(0, gy - 5, s.w, 6);
-            ctx.fillStyle = ROAD_FILLED_INK;
-            ctx.fillRect(0, gy - 5, f, 6);
-            for (let x = -(s.scroll % 30); x < s.w; x += 30) {
-                ctx.fillStyle = x + 13 < f ? DASH_FILLED_INK : DASH_INK;
-                ctx.fillRect(x, gy, 13, 1.5);
-            }
+            // Console ground: hairline plus tick marks scrolling underneath.
+            ctx.fillStyle = GROUND_INK;
+            ctx.fillRect(0, gy, s.w, 1);
+            ctx.fillStyle = GROUND_TICK;
+            for (let x = -(s.scroll % 26); x < s.w; x += 26) ctx.fillRect(x, gy, 1, 6);
 
             const tint = finished ? 'gold' : (dead && (now - s.deathAt) < DEATH_FLASH_MS ? 'red' : 'light');
             for (const o of s.obstacles) {
@@ -561,11 +599,11 @@ const RUNNER = (() => {
                 else drawCactusSprite(ctx, tint, o);
             }
 
-            if (finished) drawFlag(ctx, s.w - MARGIN - 2, gy, 'rgba(29, 25, 19, .6)');
+            if (finished) drawFlag(ctx, s.w - MARGIN - 2, gy, 'rgba(240, 215, 168, .55)');
 
             drawDinoSprite(ctx, tint, dinoX(), dinoTopY(), dead, s.ducking, s.grounded, now);
-            drawScore(ctx, s.w, f, score(), s.hi);
-            if (dead && !finished) drawGameOverPanel(ctx, s.w, s.lastScore, s.hi);
+            hudScore(score());
+            if (dead && !finished) drawGameOverPanel(ctx, s.w, trackH, s.lastScore);
         }
 
         function score() {
@@ -756,9 +794,7 @@ const RUNNER = (() => {
         // the keyboard handlers live on the track – so ducking with the arrow key
         // never worked after a click. Focus it explicitly.
         let holdTimer = 0;
-        track.addEventListener('focus', () => track.classList.add('is-armed'));
         track.addEventListener('blur', () => {
-            track.classList.remove('is-armed');
             s.keyDuck = false;
         });
         track.addEventListener('pointerdown', e => {
@@ -832,20 +868,34 @@ const RUNNER = (() => {
             setProgress(pct) {
                 s.target = Math.max(0, Math.min(1, pct / 100));
                 if (reduced.matches) { s.progress = s.target; resize(); }
+            },
+            reset() {
+                revive();
+                s.lastScore = 0;
+                paint(performance.now());
             }
         };
     }
 
     let instance = null;
 
+    function ensure() {
+        if (!instance) {
+            const canvas = document.getElementById('dash-usage-canvas');
+            if (!canvas) return null;
+            instance = create(canvas);
+        }
+        return instance;
+    }
+
     return {
         setProgress(pct) {
-            if (!instance) {
-                const canvas = document.getElementById('dash-usage-canvas');
-                if (!canvas) return;
-                instance = create(canvas);
-            }
-            instance.setProgress(pct);
+            const inst = ensure();
+            if (inst) inst.setProgress(pct);
+        },
+        reset() {
+            const inst = ensure();
+            if (inst) inst.reset();
         }
     };
 })();
@@ -868,26 +918,24 @@ function renderUsageProgress() {
     const pct = Math.min(100, Math.round((seconds / threshold) * 100));
     const rewarded = sessionStorage.getItem('usage_reward') === '1';
 
-    let title;
     let caption;
     const goalReached = !rewarded && doneHours >= totalHours;
     const left = Math.max(0, totalHours - doneHours);
     if (rewarded) {
-        title = 'Free license claimed';
-        caption = `Your counter has reset. Reach ${totalHours} hours again for the next one.`;
+        caption = T('dash.usage.cap.rewarded', 'Free license claimed. Your counter has reset – reach {hours} hours again for the next one.', { hours: totalHours });
     } else if (goalReached) {
-        title = 'Goal reached';
-        caption = 'Claim your free license now – no ad needed.';
+        caption = T('dash.usage.cap.goal', 'Goal reached. Claim your free license now – no ad needed.');
     } else {
-        title = 'Earn a free license';
-        caption = `Use Sheldon for ${totalHours} hours in a week and the license is yours, no ad required. ${left} ${left === 1 ? 'hour' : 'hours'} to go.`;
+        const leftText = left === 1 ? T('dash.usage.hours.one', '1 hour') : T('dash.usage.hours.other', '{n} hours', { n: left });
+        caption = T('dash.usage.cap.progress', 'Use Sheldon for {hours} hours in a week and the license is yours, no ad required. {left} to go.', { hours: totalHours, left: leftText });
     }
 
-    document.getElementById('dash-usage-title').textContent = title;
-    document.getElementById('dash-usage-done').textContent = doneHours;
-    document.getElementById('dash-usage-total').textContent = `/ ${totalHours} h`;
-    document.getElementById('dash-usage-pct').textContent = `${pct}% complete`;
-    document.getElementById('dash-usage-fill').style.width = pct + '%';
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const doneDisplay = Math.min(totalHours, Math.round((seconds / 3600) * 10) / 10);
+    setText('dash-usage-title', T('dash.usage.title', "This week's run"));
+    setText('dash-usage-done', String(doneDisplay));
+    setText('dash-usage-total', T('dash.usage.total', '/ {hours} h', { hours: totalHours }));
+    setText('dash-usage-pct', rewarded ? T('dash.usage.rewarded', 'Reward claimed') : (goalReached ? T('dash.usage.ready', 'Ready to claim') : T('dash.usage.pct', '{pct}% to a free license', { pct })));
     RUNNER.setProgress(pct);
     document.getElementById('dash-usage-caption').textContent = caption;
     // Direct claim – no ad, no checkout hunt. Calls POST /workink/claim-usage.
@@ -895,45 +943,51 @@ function renderUsageProgress() {
     if (actionEl) {
         if (goalReached) {
             actionEl.style.display = '';
-            actionEl.innerHTML = '';
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = 'Claim free license';
-            btn.className = 'btn btn-primary';
-            btn.addEventListener('click', async () => {
-                btn.disabled = true;
-                const original = btn.textContent;
-                btn.textContent = 'Claiming…';
-                try {
-                    const token = DiscordAuth.GetSessionToken();
-                    if (!token) {
-                        window.location.href = '/';
-                        return;
+            // A claim already in flight keeps its own button (and click target),
+            // so a language switch mid-request cannot drop the disabled state.
+            if (!claimInFlight) {
+                actionEl.innerHTML = '';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = T('dash.usage.claim', 'Claim free license');
+                btn.className = 'btn btn-primary';
+                btn.addEventListener('click', async () => {
+                    claimInFlight = true;
+                    btn.disabled = true;
+                    btn.textContent = T('dash.usage.claiming', 'Claiming…');
+                    try {
+                        const token = DiscordAuth.GetSessionToken();
+                        if (!token) {
+                            window.location.href = '/';
+                            return;
+                        }
+                        const apiUrl = await Api.GetApiUrl();
+                        const res = await fetch(`${apiUrl}/workink/claim-usage`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ sessionToken: token })
+                        });
+                        const data = await res.json().catch(() => null);
+                        if (data && data.ok && data.license) {
+                            try { sessionStorage.setItem('usage_reward', '1'); } catch (e) {}
+                            const params = `${encodeURIComponent(data.license.key)}:${encodeURIComponent(data.license.product || 'License')}`;
+                            window.location.href = `/license/?showKeys=${params}`;
+                            return;
+                        }
+                        const reason = (data && data.message) || T('dash.usage.claimError', 'Could not claim your free key. Please try again.');
+                        document.getElementById('dash-usage-caption').textContent = reason;
+                        claimInFlight = false;
+                        btn.disabled = false;
+                        btn.textContent = T('dash.usage.claim', 'Claim free license');
+                    } catch (e) {
+                        document.getElementById('dash-usage-caption').textContent = T('dash.usage.claimError', 'Could not claim your free key. Please try again.');
+                        claimInFlight = false;
+                        btn.disabled = false;
+                        btn.textContent = T('dash.usage.claim', 'Claim free license');
                     }
-                    const apiUrl = await Api.GetApiUrl();
-                    const res = await fetch(`${apiUrl}/workink/claim-usage`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ sessionToken: token })
-                    });
-                    const data = await res.json().catch(() => null);
-                    if (data && data.ok && data.license) {
-                        try { sessionStorage.setItem('usage_reward', '1'); } catch (e) {}
-                        const params = `${encodeURIComponent(data.license.key)}:${encodeURIComponent(data.license.product || 'License')}`;
-                        window.location.href = `/license/?showKeys=${params}`;
-                        return;
-                    }
-                    const reason = (data && data.message) || 'Could not claim your free key. Please try again.';
-                    document.getElementById('dash-usage-caption').textContent = reason;
-                    btn.disabled = false;
-                    btn.textContent = original;
-                } catch (e) {
-                    document.getElementById('dash-usage-caption').textContent = 'Could not claim your free key. Please try again.';
-                    btn.disabled = false;
-                    btn.textContent = original;
-                }
-            });
-            actionEl.appendChild(btn);
+                });
+                actionEl.appendChild(btn);
+            }
         } else {
             actionEl.style.display = 'none';
             actionEl.innerHTML = '';
@@ -955,7 +1009,7 @@ function activityBuckets() {
             out.push({
                 seconds: chunk.reduce((a, d) => a + (Number(d.seconds) || 0), 0),
                 sessions: chunk.reduce((a, d) => a + (Number(d.sessions) || 0), 0),
-                label: (chunk[0] && chunk[0].label) || ('Week ' + (out.length + 1)),
+                label: (chunk[0] && chunk[0].label) || T('dash.activity.week', 'Week {n}', { n: out.length + 1 }),
                 date: chunk[0] && chunk[0].date,
                 week: true
             });
@@ -1009,10 +1063,10 @@ function renderActivityKpis() {
     const avgAll = daily.length ? total / daily.length : 0;
     const avgActive = active ? total / active : 0;
     const cells = [
-        { label: 'Total', value: formatHours(total), sub: daily.length + (daily.length === 1 ? ' day' : ' days'), accent: true },
-        { label: 'Peak day', value: peakSeconds > 0 ? formatHours(peakSeconds) : '–', sub: peak ? dayLabel(peak, spansYears(daily)) : 'no activity' },
-        { label: 'Avg / active day', value: active ? formatHours(avgActive) : '0m', sub: formatHours(avgAll) + ' over all days' },
-        { label: 'Active days', value: active + ' / ' + daily.length, sub: total > 0 ? Math.round((active / daily.length) * 100) + '% of range' : '–' }
+        { label: T('dash.kpi.total', 'Total'), value: formatHours(total), sub: daily.length === 1 ? T('dash.kpi.days.one', '1 day') : T('dash.kpi.days.other', '{n} days', { n: daily.length }), accent: true },
+        { label: T('dash.kpi.peak', 'Peak day'), value: peakSeconds > 0 ? formatHours(peakSeconds) : '–', sub: peak ? dayLabel(peak, spansYears(daily)) : T('dash.kpi.peak.none', 'no activity') },
+        { label: T('dash.kpi.avg', 'Avg / active day'), value: active ? formatHours(avgActive) : '0m', sub: T('dash.kpi.avg.sub', '{value} over all days', { value: formatHours(avgAll) }) },
+        { label: T('dash.kpi.active', 'Active days'), value: active + ' / ' + daily.length, sub: total > 0 ? T('dash.kpi.active.sub', '{pct}% of range', { pct: Math.round((active / daily.length) * 100) }) : '–' }
     ];
 
     el.innerHTML = cells.map(c => `
@@ -1044,8 +1098,10 @@ function barChartHtml(buckets, opts) {
         const h = b.seconds > 0 ? Math.max((b.seconds / top) * 100, 1.5) : 0;
         const cls = b.seconds > 0 ? 'bar' : 'bar bar-empty';
         const today = b.seconds > 0 && i === last && opts.highlightLast !== false ? ' bar-today' : '';
-        const sub = b.sessions > 0 ? b.sessions + ' session' + (b.sessions === 1 ? '' : 's') : '';
-        const label = b.date ? (b.week ? 'Week of ' : '') + dayLabel(b, withYear) : b.label;
+        const sub = b.sessions > 0
+            ? (b.sessions === 1 ? T('dash.sessions.one', '1 session') : T('dash.sessions.other', '{n} sessions', { n: b.sessions }))
+            : '';
+        const label = b.date ? (b.week ? T('dash.activity.weekOf', 'Week of {date}', { date: dayLabel(b, withYear) }) : dayLabel(b, withYear)) : b.label;
         return `
             <div class="bar-col">
                 <div class="${cls}${today}" style="height:0" data-h="${h.toFixed(2)}" data-label="${escapeHtml(label)}" data-count="${escapeHtml(formatHours(b.seconds))}"${sub ? ` data-sub="${escapeHtml(sub)}"` : ''}${b.ts ? ` data-ts="${escapeHtml(b.ts)}"` : ''}${b.date && !b.week ? ` data-date="${escapeHtml(b.date)}"` : ''}></div>
@@ -1147,8 +1203,12 @@ function hourlyItems(hourly) {
     }));
 }
 
+function hasActivity(daily) {
+    return Array.isArray(daily) && daily.length > 0 && daily.some(d => (Number(d.seconds) || 0) > 0);
+}
+
 function dateRangeText(daily) {
-    if (!Array.isArray(daily) || daily.length === 0 || !daily.some(d => (Number(d.seconds) || 0) > 0)) return 'No data yet.';
+    if (!hasActivity(daily)) return T('dash.activity.noData', 'No data yet.');
     const first = daily[0];
     const last = daily[daily.length - 1];
     if (daily.length === 1) return dayLabel(last, true);
@@ -1196,8 +1256,8 @@ function hourlyWrapHtml(label, items) {
     return `
         <div class="hourly-wrap">
             <div class="hourly-head">
-                <span class="panel-meta" style="margin:0;">${escapeHtml(label)} – by hour</span>
-                <button class="btn btn-sm hourly-back">← Back to days</button>
+                <span class="panel-meta" style="margin:0;">${escapeHtml(T('dash.activity.byHour', '{day} – by hour', { day: label }))}</span>
+                <button class="btn btn-sm hourly-back">${escapeHtml(T('dash.activity.back', '← Back to days'))}</button>
             </div>
             ${barChartHtml(items, { highlightLast: false })}
             ${chartAxisHtml(items)}
@@ -1246,8 +1306,8 @@ function renderChart(el) {
     const buckets = activityBuckets();
 
     if (buckets.length === 0) {
-        el.innerHTML = emptyStateHtml('No activity yet.');
-        document.getElementById('dash-activity-date-range').textContent = 'No data yet.';
+        el.innerHTML = emptyStateHtml(T('dash.activity.empty', 'No activity yet.'));
+        document.getElementById('dash-activity-date-range').textContent = T('dash.activity.noData', 'No data yet.');
         return;
     }
 
@@ -1260,10 +1320,11 @@ function renderChart(el) {
 
     const rangeText = dateRangeText(daily);
     const totalSessions = daily.reduce((a, d) => a + (Number(d.sessions) || 0), 0);
+    const sessionsText = totalSessions === 1 ? T('dash.sessions.one', '1 session') : T('dash.sessions.other', '{n} sessions', { n: totalSessions });
     document.getElementById('dash-activity-date-range').textContent =
-        rangeText === 'No data yet.'
-            ? rangeText
-            : `${rangeText} · ${totalSessions} session${totalSessions === 1 ? '' : 's'} · EU/Athens`;
+        hasActivity(daily)
+            ? `${rangeText} · ${sessionsText} · EU/Athens`
+            : rangeText;
 
     document.querySelectorAll('.stats-view-tab').forEach(btn => {
         const on = btn.dataset.mode === state.view;
@@ -1299,15 +1360,23 @@ function fallbackCopy(val, done) {
     done();
 }
 
+function licenseStatusLabel(status) {
+    if (status === 'active') return T('dash.status.active', 'Active');
+    if (status === 'banned') return T('dash.status.banned', 'Banned');
+    if (status === 'disabled') return T('dash.status.disabled', 'Disabled');
+    if (status === 'expired') return T('dash.status.expired', 'Expired');
+    return status;
+}
+
 function licenseStatusBadge(status) {
-    return `<span class="status ${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>`;
+    return `<span class="status ${status}">${escapeHtml(licenseStatusLabel(status))}</span>`;
 }
 
 function relativeDays(ms) {
     const days = Math.round((ms - Date.now()) / 86400000);
-    if (days === 0) return 'today';
-    if (days > 0) return days === 1 ? 'in 1 day' : `in ${days} days`;
-    return days === -1 ? '1 day ago' : `${-days} days ago`;
+    if (days === 0) return T('dash.rel.today', 'today');
+    if (days > 0) return days === 1 ? T('dash.rel.inOneDay', 'in 1 day') : T('dash.rel.inDays', 'in {n} days', { n: days });
+    return days === -1 ? T('dash.rel.oneDayAgo', '1 day ago') : T('dash.rel.daysAgo', '{n} days ago', { n: -days });
 }
 
 function licenseMatches(lic, q) {
@@ -1323,30 +1392,90 @@ function displayName() {
     return (u && (u.globalName || u.username)) || '';
 }
 
+function discordAvatarUrl(u, size = 128) {
+    if (!u) return '';
+    const raw = String(u.avatar || '');
+    if (/^https:\/\/cdn\.discordapp\.com\//.test(raw)) return raw;
+    if (/^(a_)?[a-f0-9]{20,}$/i.test(raw) && u.id) {
+        return `https://cdn.discordapp.com/avatars/${u.id}/${raw}.${raw.startsWith('a_') ? 'gif' : 'png'}?size=${size}`;
+    }
+    if (u.id && /^\d{15,25}$/.test(String(u.id))) {
+        try {
+            const idx = Number((BigInt(u.id) >> 22n) % 6n);
+            return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
+        } catch (e) {}
+    }
+    return '';
+}
+
+function paintAvatar(el, user, fallbackName) {
+    if (!el) return;
+    const url = discordAvatarUrl(user);
+    const initial = String(fallbackName || displayName() || '?').charAt(0).toUpperCase() || '?';
+    if (url) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        img.style.display = 'block';
+        el.replaceChildren(img);
+    } else {
+        el.textContent = initial;
+    }
+}
+
+function licenseTierLabel() {
+    const licenses = (state.data && state.data.licenses) || [];
+    if (!state.data) return T('dash.tier.dashboard', 'Dashboard');
+    if (licenses.length === 0) return T('dash.tier.none', 'No license yet');
+    const active = licenses.filter(isActiveLicense);
+    if (active.length === 0) return T('dash.tier.inactive', 'No active license');
+    const pick = active.find(l => /life/i.test(String(l.product || ''))) || active[0];
+    const fallback = T('dash.license.productFallback', 'License');
+    const product = String(pick.product || fallback).replace(/\s*license$/i, '').trim() || fallback;
+    const extra = active.length > 1 ? ` +${active.length - 1}` : '';
+    return T('dash.tier.license', '{product} license', { product }) + extra;
+}
+
+function renderProfile() {
+    const u = state.user || {};
+    const name = displayName() || T('dash.account', 'Account');
+    const avatar = document.getElementById('dash-side-avatar');
+    if (avatar) paintAvatar(avatar, u, name);
+    const sideName = document.getElementById('dash-side-name');
+    if (sideName) sideName.textContent = name;
+    const sideTier = document.getElementById('dash-side-tier');
+    if (sideTier) sideTier.textContent = licenseTierLabel();
+}
+
 function setPageSub() {
     const sub = document.getElementById('dash-page-sub');
     const title = document.getElementById('dash-page-title');
     if (!sub) return;
     if (state.tab === 'settings') {
-        sub.textContent = 'Your account, devices and session';
+        if (title) title.textContent = T('dash.nav.settings', 'Settings');
+        sub.textContent = T('dash.sub.settings', 'Your account, devices and session');
         return;
     }
     if (state.tab !== 'licenses') {
         const name = displayName();
-        if (title) title.textContent = name ? `Welcome back, ${name}` : 'Overview';
-        sub.textContent = (state.data && state.data.banned) ? 'Access revoked on this account' : 'Your weekly goal, usage and activity';
+        if (title) title.textContent = name ? T('dash.title.welcome', 'Welcome back, {name}', { name }) : T('dash.nav.overview', 'Overview');
+        sub.textContent = (state.data && state.data.banned) ? T('dash.sub.banned', 'Access revoked on this account') : T('dash.sub.overview', 'Everything you use, at a glance.');
         return;
     }
+    if (title) title.textContent = T('dash.nav.licenses', 'Licenses');
     const licenses = (state.data && state.data.licenses) || [];
     if (licenses.length === 0) {
-        sub.textContent = 'No licenses yet';
+        sub.textContent = T('dash.sub.noLicenses', 'No licenses yet');
         return;
     }
     const active = licenses.filter(isActiveLicense).length;
-    sub.textContent = `${active} active of ${licenses.length}`;
+    sub.textContent = T('dash.sub.licenses', '{active} active of {total}', { active, total: licenses.length });
 }
 
-function copyButton(value, label) {
+function copyButton(value, label, copiedToast) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'copy-btn';
@@ -1355,28 +1484,55 @@ function copyButton(value, label) {
     btn.innerHTML = copyIcon + checkIcon;
     btn.addEventListener('click', () => {
         copyKey(btn, value);
-        if (window.NotifySuccess) window.NotifySuccess(label.replace(/^Copy /, '').replace(/^./, c => c.toUpperCase()) + ' copied');
+        if (window.NotifySuccess) window.NotifySuccess(copiedToast || T('dash.toast.copied', 'Copied to clipboard'));
     });
     return btn;
 }
 
 const LICENSE_COLS = [
-    { label: 'Key', width: '31%' },
-    { label: 'Product', width: '16%' },
-    { label: 'Status', width: '12%' },
-    { label: 'Expires', width: '15%', num: true },
-    { label: 'Created', width: '13%', num: true },
-    { label: 'Last active', width: '13%', num: true }
+    { id: 'key', width: '25%' },
+    { id: 'product', width: '13%' },
+    { id: 'status', width: '10%' },
+    { id: 'activeOn', width: '16%' },
+    { id: 'expires', width: '12%', num: true },
+    { id: 'lastActive', width: '11%', num: true },
+    { id: 'actions', width: '13%', num: true }
 ];
+
+const LIC_ICON_RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
+const LIC_ICON_LEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>';
+
+function licenseColLabels() {
+    return {
+        key: T('dash.col.key', 'Key'),
+        product: T('dash.col.product', 'Product'),
+        status: T('dash.col.status', 'Status'),
+        activeOn: T('dash.col.activeOn', 'Active on'),
+        expires: T('dash.col.expires', 'Expires'),
+        lastActive: T('dash.col.lastActive', 'Last active'),
+        actions: T('dash.col.actions', 'Actions')
+    };
+}
+
+function hwidCooldownUntil() {
+    const h = state.data && state.data.hwidReset;
+    return h && Number(h.nextResetAt) > Date.now() ? Number(h.nextResetAt) : 0;
+}
 
 function renderLicenses() {
     const list = document.getElementById('dash-license-list');
     if (!list || !state.data) return;
 
     const licenses = state.data.licenses || [];
+    const col = licenseColLabels();
     const counts = { all: licenses.length, active: licenses.filter(isActiveLicense).length };
     counts.inactive = counts.all - counts.active;
     document.querySelectorAll('[data-count]').forEach(el => { el.textContent = counts[el.dataset.count]; });
+    const sideCount = document.getElementById('dash-side-lic-count');
+    if (sideCount) {
+        sideCount.textContent = counts.active || counts.all;
+        sideCount.hidden = counts.all === 0;
+    }
 
     const q = (state.query || '').trim().toLowerCase();
     const filtered = licenses.filter(l => {
@@ -1398,9 +1554,8 @@ function renderLicenses() {
         list.innerHTML = `
             <div class="empty-state">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15L19 4M18 5l2 2M15 8l2 2"/></svg>
-                <b>${none ? 'No licenses yet' : 'Nothing matches'}</b>
-                <span>${none ? 'Keys you buy or earn show up here.' : 'Try another filter or search.'}</span>
-                ${none ? '<a class="btn btn-primary btn-sm" href="/checkout/">Buy a license</a>' : ''}
+                <b>${escapeHtml(none ? T('dash.lic.empty.title', 'No licenses yet') : T('dash.lic.empty.noneMatch', 'Nothing matches'))}</b>
+                <span>${escapeHtml(none ? T('dash.lic.empty.desc', 'Licenses you own show up here the moment they are linked to your Discord account.') : T('dash.lic.empty.filter', 'Try another filter or search.'))}</span>
             </div>`;
         return;
     }
@@ -1422,7 +1577,7 @@ function renderLicenses() {
     const headRow = document.createElement('tr');
     LICENSE_COLS.forEach(c => {
         const th = document.createElement('th');
-        th.textContent = c.label;
+        th.textContent = col[c.id] || '';
         if (c.num) th.classList.add('td-num');
         headRow.appendChild(th);
     });
@@ -1439,26 +1594,46 @@ function renderLicenses() {
     const tbody = document.createElement('tbody');
     filtered.forEach(lic => {
         const tr = document.createElement('tr');
+        const st = licenseStatus(lic);
+        const usable = st === 'active';
 
-        const tdKey = cell('Key', 'td-key');
+        const tdKey = cell(col.key, 'td-key');
         const keyWrap = document.createElement('div');
         keyWrap.className = 'key-cell';
         const code = document.createElement('code');
         code.textContent = lic.key;
         code.title = lic.key;
-        keyWrap.append(code, copyButton(lic.key, 'Copy license key'));
+        keyWrap.append(code, copyButton(lic.key, T('dash.copy.licenseKey', 'Copy license key'), T('dash.toast.copiedKey', 'License key copied')));
         tdKey.appendChild(keyWrap);
 
-        const tdProd = cell('Product');
-        tdProd.textContent = lic.product || 'License';
+        const tdProd = cell(col.product);
+        tdProd.textContent = lic.product || T('dash.license.productFallback', 'License');
 
-        const tdStatus = cell('Status');
-        tdStatus.innerHTML = licenseStatusBadge(licenseStatus(lic));
+        const tdStatus = cell(col.status);
+        tdStatus.innerHTML = licenseStatusBadge(st);
 
-        const tdExp = cell('Expires', 'td-num');
+        const tdWhere = cell(col.activeOn);
+        const where = document.createElement('span');
+        where.className = 'lic-where' + (lic.live ? ' is-live' : (lic.has_hwid ? ' is-bound' : ''));
+        if (lic.live) {
+            const dot = document.createElement('span');
+            dot.className = 'live-dot';
+            where.appendChild(dot);
+            where.appendChild(document.createTextNode(T('dash.lic.where.online', 'Online now')));
+            if (lic.live_source) where.title = T('dash.lic.where.liveTitle', 'Live session: {source}', { source: lic.live_source });
+        } else if (lic.has_hwid) {
+            where.textContent = T('dash.lic.where.bound', 'Bound to a PC');
+            where.title = T('dash.lic.where.boundTitle', 'The key is tied to a PC. Reset HWID to move it.');
+        } else {
+            where.textContent = T('dash.lic.where.unbound', 'Not bound');
+            where.title = T('dash.lic.where.unboundTitle', 'No PC has claimed this key yet.');
+        }
+        tdWhere.appendChild(where);
+
+        const tdExp = cell(col.expires, 'td-num');
         const expWrap = document.createElement('span');
-        expWrap.textContent = lic.expires_at === -1 ? 'Never' : formatDate(lic.expires_at);
-        if (lic.expires_at !== -1 && ['active', 'expired'].includes(licenseStatus(lic))) {
+        expWrap.textContent = lic.expires_at === -1 ? T('dash.lic.expires.never', 'Never') : formatDate(lic.expires_at);
+        if (lic.expires_at !== -1 && ['active', 'expired'].includes(st)) {
             const rel = document.createElement('span');
             rel.className = 'td-sub';
             rel.textContent = relativeDays(lic.expires_at);
@@ -1466,29 +1641,48 @@ function renderLicenses() {
         }
         tdExp.appendChild(expWrap);
 
-        const tdCr = cell('Created', 'td-num');
-        tdCr.textContent = formatDate(lic.created_at);
-
-        const tdLa = cell('Last active', 'td-num');
+        const tdLa = cell(col.lastActive, 'td-num');
         tdLa.textContent = formatLastSeen(lic.last_activity);
 
-        tr.append(tdKey, tdProd, tdStatus, tdExp, tdCr, tdLa);
+        const tdActions = cell(col.actions, 'td-num');
+        const actions = document.createElement('div');
+        actions.className = 'lic-actions';
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'lic-act-btn';
+        resetBtn.innerHTML = LIC_ICON_RESET;
+        resetBtn.dataset.licAction = 'reset';
+        resetBtn.dataset.key = lic.key;
+        resetBtn.disabled = !lic.has_hwid || !usable;
+        resetBtn.title = lic.has_hwid ? T('dash.lic.reset.titleOn', 'Unbind this key from its PC') : T('dash.lic.reset.titleOff', 'Nothing is bound to this key yet');
+        resetBtn.setAttribute('aria-label', T('dash.lic.reset', 'Reset HWID'));
+        const lendBtn = document.createElement('button');
+        lendBtn.type = 'button';
+        lendBtn.className = 'lic-act-btn is-gold';
+        lendBtn.innerHTML = LIC_ICON_LEND;
+        lendBtn.dataset.licAction = 'lend';
+        lendBtn.dataset.key = lic.key;
+        lendBtn.disabled = !usable;
+        lendBtn.title = T('dash.lic.lend.title', 'Hand this license to another Discord account');
+        lendBtn.setAttribute('aria-label', T('dash.lic.lend', 'Lend'));
+        actions.append(resetBtn, lendBtn);
+        tdActions.appendChild(actions);
+
+        tr.append(tdKey, tdProd, tdStatus, tdWhere, tdExp, tdLa, tdActions);
         tbody.appendChild(tr);
     });
     table.appendChild(tbody);
     list.appendChild(table);
 
-    if (window.ResizableColumns) window.ResizableColumns.attach(table, 'cols_dash_licenses_v2');
+    if (window.ResizableColumns) window.ResizableColumns.attach(table, 'cols_dash_licenses_v3');
 }
 
 // Settings – the account card is filled from the session user plus the dashboard payload.
 function renderAccount() {
     const u = state.user;
-    const name = displayName() || 'Account';
+    const name = displayName() || T('dash.account', 'Account');
     const avatar = document.getElementById('dash-profile-avatar');
-    const raw = (u && u.avatar) || '';
-    const src = /^https:\/\/cdn\.discordapp\.com\//.test(raw) ? raw
-        : (/^(a_)?[a-f0-9]{16,}$/i.test(raw) && u.id ? `https://cdn.discordapp.com/avatars/${u.id}/${raw}.png?size=128` : '');
+    const src = discordAvatarUrl(u, 128);
     if (avatar) {
         if (src) {
             const img = document.createElement('img');
@@ -1501,6 +1695,7 @@ function renderAccount() {
             avatar.textContent = name.charAt(0).toUpperCase();
         }
     }
+    renderProfile();
     const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
     set('dash-profile-name', name);
     set('dash-profile-handle', u && u.username ? '@' + u.username : '');
@@ -1509,11 +1704,12 @@ function renderAccount() {
         idEl.innerHTML = '';
         const code = document.createElement('code');
         code.textContent = u.id;
-        idEl.append(code, copyButton(u.id, 'Copy Discord ID'));
+        idEl.append(code, copyButton(u.id, T('dash.copy.discordId', 'Copy Discord ID'), T('dash.toast.copiedDiscord', 'Discord ID copied')));
     }
     if (state.data) {
         set('dash-profile-since', formatDate(state.data.memberSince));
-        set('dash-profile-balance', Number((state.data.user && state.data.user.balance) || 0).toFixed(1) + ' credits');
+        const amount = Number((state.data.user && state.data.user.balance) || 0).toFixed(1);
+        set('dash-profile-balance', T('dash.credits.amount', '{amount} credits', { amount }));
     }
 }
 
@@ -1540,19 +1736,20 @@ async function loadDashboard(extra) {
         body: JSON.stringify(body)
     });
     const data = await response.json();
-    if (!data.ok) throw new Error(data.message || 'Failed to load dashboard');
+    if (!data.ok) throw new Error(data.message || T('dash.error.load', 'Failed to load dashboard'));
     return data;
 }
 
 function showError(message) {
+    const text = message || T('dash.error.generic', 'Failed to load. Refresh to try again.');
     const chart = document.getElementById('dash-activity-chart');
-    if (chart) chart.innerHTML = emptyStateHtml(message || 'Failed to load. Refresh to try again.');
+    if (chart) chart.innerHTML = emptyStateHtml(text);
     const list = document.getElementById('dash-license-list');
     if (list) {
         list.innerHTML = '';
         const p = document.createElement('p');
         p.className = 'empty';
-        p.textContent = message || 'Failed to load. Refresh to try again.';
+        p.textContent = text;
         list.appendChild(p);
     }
 }
@@ -1571,10 +1768,14 @@ async function loadAll() {
         renderChart(chart);
         renderLicenses();
         renderAccount();
+        renderProfile();
         setPageSub();
     } catch (e) {
         console.error('Dashboard load failed:', e);
-        showError();
+        // Connection dropped: keep the signed-in shell (profile in the sidebar and
+        // header) instead of bouncing the visitor back to the logged-out homepage.
+        if (state.user) renderAccount();
+        showError(T('dash.error.loadDash', 'Could not load the dashboard. Check your connection and refresh.'));
     }
 }
 
@@ -1590,8 +1791,10 @@ async function reloadActivity() {
         renderUsageProgress();
         renderChart(chart);
         renderLicenses();
+        renderProfile();
     } catch (e) {
-        showError();
+        // Keep the last rendered data and license table; only the chart reports the failure.
+        chart.innerHTML = emptyStateHtml(T('dash.error.range', 'Could not load this range. Check your connection and try again.'));
     }
 }
 
@@ -1611,12 +1814,15 @@ function switchTab(tab, opts) {
         else b.removeAttribute('aria-current');
     });
     TABS.forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
-    document.getElementById('dash-page-title').textContent = tab === 'licenses' ? 'Licenses' : (tab === 'settings' ? 'Settings' : 'Overview');
+    document.getElementById('dash-page-title').textContent = tab === 'licenses'
+        ? T('dash.nav.licenses', 'Licenses')
+        : (tab === 'settings' ? T('dash.nav.settings', 'Settings') : T('dash.nav.overview', 'Overview'));
     setPageSub();
     if (!opts || opts.updateHash !== false) {
         const hash = tab === 'overview' ? '' : '#' + tab;
         if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
     }
+    if (!opts || opts.scroll !== false) window.scrollTo(0, 0);
 }
 
 function tabFromHash() {
@@ -1624,7 +1830,7 @@ function tabFromHash() {
     return TABS.includes(t) ? t : 'overview';
 }
 
-switchTab(tabFromHash(), { updateHash: false });
+switchTab(tabFromHash(), { updateHash: false, scroll: false });
 window.addEventListener('hashchange', () => switchTab(tabFromHash(), { updateHash: false }));
 
 // Sidebar – desktop collapse to an icon rail, mobile off-canvas drawer.
@@ -1666,9 +1872,10 @@ function setCollapsed(collapsed, opts) {
     if (footer) footer.style.marginLeft = offset;
 
     if (toggle) {
+        const label = collapsed ? T('dash.sidebar.expand', 'Expand sidebar') : T('dash.sidebar.collapse', 'Collapse sidebar');
         toggle.setAttribute('aria-expanded', String(!collapsed));
-        toggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-        toggle.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
     }
 
     if (!opts || opts.persist !== false) {
@@ -1718,8 +1925,8 @@ function closeSidebarDrawer() {
 
     document.querySelectorAll('.nav-tab[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
-            switchTab(btn.dataset.tab);
             closeSidebarDrawer();
+            switchTab(btn.dataset.tab);
         });
     });
 
@@ -1751,7 +1958,7 @@ window.DashBridge = {
     getLicenses: () => (state.data && state.data.licenses) || [],
     getState: () => state,
     copyText: function (val) {
-        const done = () => window.NotifySuccess && window.NotifySuccess('Copied to clipboard');
+        const done = () => window.NotifySuccess && window.NotifySuccess(T('dash.toast.copied', 'Copied to clipboard'));
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(val).then(done).catch(() => fallbackCopy(val, done));
         } else {
@@ -1793,8 +2000,9 @@ if (licenseSearch) {
 const signOutBtn = document.getElementById('dash-signout-btn');
 if (signOutBtn) {
     signOutBtn.addEventListener('click', async () => {
+        signingOut = true;
         signOutBtn.disabled = true;
-        signOutBtn.textContent = 'Signing out…';
+        signOutBtn.textContent = T('dash.signout.busy', 'Signing out…');
         try { await DiscordAuth.Logout(); } catch (e) {}
         try { DiscordAuth.DeleteSessionToken(); } catch (e) {}
         window.location.href = '/';
@@ -1841,9 +2049,12 @@ if (endInput) {
     let pollTimer = null;
     let countTimer = null;
     let busy = false;
+    let lastSay = null;
 
-    function say(text, type) {
-        if (msg) msg.textContent = text || '';
+    function say(key, fallback, vars, type) {
+        lastSay = key ? { key, fallback, vars } : null;
+        const text = key ? T(key, fallback, vars) : '';
+        if (msg) msg.textContent = text;
         if (text && type && typeof Notify !== 'undefined') Notify(text, type, 3500);
     }
 
@@ -1889,7 +2100,7 @@ if (endInput) {
     }
 
     function tickCount() {
-        if (countEl && row) countEl.textContent = 'Code expires in ' + fmtLeft();
+        if (countEl && row) countEl.textContent = T('dash.link.expiresIn', 'Code expires in {time}', { time: fmtLeft() });
     }
 
     function watchCountdown() {
@@ -1901,7 +2112,7 @@ if (endInput) {
                 stopTimers();
                 row = null;
                 showIdle();
-                say('That code expired – generate a new one.');
+                say('dash.link.expired', 'That code expired – generate a new one.');
                 return;
             }
             tickCount();
@@ -1925,14 +2136,15 @@ if (endInput) {
                     stopTimers();
                     row = null;
                     showDone();
-                    say('New device linked.', 'success');
+                    say('dash.link.linked', 'New device linked.', null, 'success');
                     return;
                 }
                 if (data && data.ok && (data.status === 'expired' || data.status === 'denied')) {
                     stopTimers();
                     row = null;
                     showIdle();
-                    say(data.status === 'denied' ? 'The approval was declined.' : 'That code expired – generate a new one.');
+                    if (data.status === 'denied') say('dash.link.declined', 'The approval was declined.');
+                    else say('dash.link.expired', 'That code expired – generate a new one.');
                     return;
                 }
             } catch (e) { /* network hiccup – keep polling until the countdown ends */ }
@@ -1944,20 +2156,19 @@ if (endInput) {
         if (busy) return;
         busy = true;
         btn.disabled = true;
-        const original = btn.textContent;
-        btn.textContent = 'Preparing…';
-        say('');
+        btn.textContent = T('dash.link.preparing', 'Preparing…');
+        say(null);
         try {
             const apiUrl = await Api.GetApiUrl();
             const minted = await DiscordAuth.MintLinkRow(apiUrl, true);
             const start = minted.start;
             if (minted.status === 429) {
-                say('Too many codes – wait a while and try again.', 'warning');
+                say('dash.link.tooMany', 'Too many codes – wait a while and try again.', null, 'warning');
                 return;
             }
             if (!start || !start.ok || typeof start.qr_url !== 'string' ||
                 typeof start.user_code !== 'string' || typeof start.device_token !== 'string') {
-                say('Could not reach the login server. Check your connection and try again.', 'error');
+                say('dash.link.unreachable', 'Could not reach the login server. Check your connection and try again.', null, 'error');
                 return;
             }
             stopTimers();
@@ -1972,13 +2183,13 @@ if (endInput) {
             showLive();
             watchCountdown();
             watchClaim(apiUrl);
-            if (start.bound === false) say('Session check failed – this code needs approval instead.', 'warning');
+            if (start.bound === false) say('dash.link.needsApproval', 'Session check failed – this code needs approval instead.', null, 'warning');
         } catch (e) {
-            say('Could not reach the login server. Check your connection and try again.', 'error');
+            say('dash.link.unreachable', 'Could not reach the login server. Check your connection and try again.', null, 'error');
         } finally {
             busy = false;
             btn.disabled = false;
-            btn.textContent = original;
+            btn.textContent = T('dash.link.generate', 'Generate code');
         }
     }
 
@@ -1989,12 +2200,19 @@ if (endInput) {
         stopTimers();
         row = null;
         showIdle();
-        say('Hidden – the code stays valid until it expires.');
+        say('dash.link.hidden', 'Hidden – the code stays valid until it expires.');
     });
     if (doneHideBtn) doneHideBtn.addEventListener('click', () => {
         showIdle();
-        say('');
+        say(null);
     });
+
+    // Re-render the card's JS-owned text when the language changes.
+    refreshLinkCard = () => {
+        btn.textContent = busy ? T('dash.link.preparing', 'Preparing…') : T('dash.link.generate', 'Generate code');
+        tickCount();
+        if (lastSay && msg) msg.textContent = T(lastSay.key, lastSay.fallback, lastSay.vars);
+    };
 })();
 
 // Settings – "Link a device": approve the logged-OUT device's PIN with this
@@ -2008,16 +2226,18 @@ if (linkPinInput) {
     });
 }
 if (linkPinBtn) {
+    let lastPinMsg = null;
+    const say = (key, fallback, vars, ok) => {
+        lastPinMsg = key ? { key, fallback, vars, ok: !!ok } : null;
+        if (linkPinMsg) {
+            linkPinMsg.textContent = key ? T(key, fallback, vars) : '';
+            linkPinMsg.classList.toggle('is-ok', !!ok);
+        }
+    };
     linkPinBtn.addEventListener('click', async () => {
-        const say = (msg, ok) => {
-            if (linkPinMsg) {
-                linkPinMsg.textContent = msg;
-                linkPinMsg.classList.toggle('is-ok', !!ok);
-            }
-        };
         const pin = (linkPinInput ? linkPinInput.value : '').replace(/[^0-9A-Z]/g, '');
         if (pin.length !== 8) {
-            say('Enter the 8-character PIN from the other screen.');
+            say('dash.pin.need8', 'Enter the 8-character PIN from the other screen.');
             return;
         }
         linkPinBtn.disabled = true;
@@ -2031,22 +2251,296 @@ if (linkPinBtn) {
             });
             const data = await res.json().catch(() => ({}));
             if (data && data.ok) {
-                say('Approved – the other device is signing in now.', true);
+                say('dash.pin.approved', 'Approved – the other device is signing in now.', null, true);
                 if (linkPinInput) linkPinInput.value = '';
             } else if (data && data.error === 'wrong_code') {
-                say(`Wrong PIN – ${data.remaining || 0} tries left. Check the other screen.`);
+                say('dash.pin.wrong', 'Wrong PIN – {n} tries left. Check the other screen.', { n: data.remaining || 0 });
             } else if (data && data.error === 'too_many_attempts') {
-                say('Too many wrong PINs – that code is burned. Make a new one.');
+                say('dash.pin.burned', 'Too many wrong PINs – that code is burned. Make a new one.');
             } else {
-                say('That PIN is not valid any more – start a new quick login.');
+                say('dash.pin.invalid', 'That PIN is not valid any more – start a new quick login.');
             }
         } catch (e) {
-            say('Could not reach the login server. Check your connection and try again.');
+            say('dash.link.unreachable', 'Could not reach the login server. Check your connection and try again.');
         } finally {
             linkPinBtn.disabled = false;
         }
     });
+    refreshPinMsg = () => {
+        if (lastPinMsg && linkPinMsg) linkPinMsg.textContent = T(lastPinMsg.key, lastPinMsg.fallback, lastPinMsg.vars);
+    };
 }
+
+// ── License actions: reset HWID and lend to another Discord account ───────
+(function initLicenseActions() {
+    const overlay = document.getElementById('lic-modal');
+    if (!overlay) return;
+    const el = id => document.getElementById(id);
+    const titleEl = el('lic-modal-title');
+    const subEl = el('lic-modal-sub');
+    const keyEl = el('lic-modal-key');
+    const lendWrap = el('lic-modal-lend');
+    const resetCopy = el('lic-modal-reset-copy');
+    const lendCopy = el('lic-modal-lend-copy');
+    const input = el('lic-lend-id');
+    const preview = el('lic-lend-preview');
+    const previewPh = el('lic-lend-avatar-ph');
+    const previewImg = el('lic-lend-avatar');
+    const previewName = el('lic-lend-name');
+    const previewHandle = el('lic-lend-handle');
+    const msg = el('lic-modal-msg');
+    const confirmBtn = el('lic-modal-confirm');
+    const cancelBtn = el('lic-modal-cancel');
+    const closeBtn = el('lic-modal-close');
+
+    let mode = 'reset';
+    let key = '';
+    let lookupTimer = 0;
+    let lookupSeq = 0;
+    let lookedUp = null;
+    const LEND_COPY_FALLBACK = 'We look the ID up on Discord so you can confirm the account before the license moves. Lending clears the current PC binding and uses your one HWID reset for this 15-day window.';
+    let busy = false;
+    let lastMsg = null;
+    let lendCopyState = { key: 'dash.modal.lendCopy', fallback: LEND_COPY_FALLBACK, vars: null, ok: false };
+
+    const renderMsg = () => {
+        if (!msg) return;
+        if (!lastMsg) {
+            msg.textContent = '';
+            msg.classList.remove('is-ok');
+            return;
+        }
+        msg.textContent = lastMsg.key ? T(lastMsg.key, lastMsg.fallback, lastMsg.vars) : (lastMsg.text || '');
+        msg.classList.toggle('is-ok', !!lastMsg.ok);
+    };
+    const say = (key, fallback, vars, ok) => {
+        lastMsg = key ? { key, fallback, vars, ok: !!ok } : null;
+        renderMsg();
+    };
+    const sayText = text => {
+        lastMsg = text ? { text } : null;
+        renderMsg();
+    };
+    const renderLendCopy = () => {
+        if (!lendCopy) return;
+        lendCopy.textContent = lendCopyState.key ? T(lendCopyState.key, lendCopyState.fallback, lendCopyState.vars) : (lendCopyState.text || '');
+        lendCopy.classList.toggle('is-ok', !!lendCopyState.ok);
+    };
+    const setLendCopy = state => {
+        lendCopyState = state;
+        renderLendCopy();
+    };
+    const setPreview = user => {
+        lookedUp = user || null;
+        if (!user) {
+            preview.hidden = true;
+            confirmBtn.disabled = true;
+            return;
+        }
+        const name = user.globalName || user.username || T('dash.modal.discordUser', 'Discord user');
+        previewName.textContent = name;
+        previewHandle.textContent = (user.username ? '@' + user.username + ' · ' : '') + user.id;
+        const url = discordAvatarUrl({ id: user.id, avatar: user.avatar }, 64);
+        if (url) {
+            previewImg.src = url;
+            previewImg.hidden = false;
+            previewPh.style.display = 'none';
+        } else {
+            previewImg.hidden = true;
+            previewPh.style.display = 'flex';
+            previewPh.textContent = name.charAt(0).toUpperCase() || '?';
+        }
+        preview.hidden = false;
+        confirmBtn.disabled = false;
+    };
+    const resetLend = () => {
+        lookedUp = null;
+        preview.hidden = true;
+        previewImg.hidden = true;
+        previewImg.removeAttribute('src');
+        previewPh.style.display = 'flex';
+        previewPh.textContent = '?';
+        confirmBtn.disabled = true;
+        setLendCopy({ key: 'dash.modal.lendCopy', fallback: LEND_COPY_FALLBACK, vars: null, ok: false });
+    };
+
+    const applyModalLabels = () => {
+        if (mode === 'lend') {
+            titleEl.textContent = T('dash.modal.lend.title', 'Lend this license');
+            subEl.textContent = T('dash.modal.lend.sub', 'Move ownership to another Discord account. The current PC binding is cleared.');
+            confirmBtn.textContent = busy ? T('dash.modal.lending', 'Lending…') : T('dash.modal.lend.confirm', 'Lend license');
+        } else {
+            titleEl.textContent = T('dash.modal.reset.title', 'Reset HWID');
+            subEl.textContent = T('dash.modal.reset.sub', 'Unbind this key from your current PC.');
+            confirmBtn.textContent = busy ? T('dash.modal.resetting', 'Resetting…') : T('dash.modal.reset.confirm', 'Reset HWID');
+        }
+    };
+
+    function openModal(action, licKey) {
+        mode = action === 'lend' ? 'lend' : 'reset';
+        key = licKey;
+        busy = false;
+        say(null);
+        keyEl.textContent = key;
+        lendWrap.hidden = mode !== 'lend';
+        resetCopy.hidden = mode !== 'reset';
+        if (mode === 'lend') {
+            input.value = '';
+            resetLend();
+            applyModalLabels();
+            confirmBtn.disabled = true;
+        } else {
+            applyModalLabels();
+            confirmBtn.disabled = false;
+            const until = hwidCooldownUntil();
+            if (until) {
+                const date = new Date(until).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
+                say('dash.modal.reset.cooldown', 'You already used your reset recently. The next reset unlocks {date}.', { date });
+                confirmBtn.disabled = true;
+            }
+        }
+        confirmBtn.style.display = '';
+        overlay.hidden = false;
+        document.body.classList.add('modal-open');
+        if (mode === 'lend') input.focus();
+        else if (!confirmBtn.disabled) confirmBtn.focus();
+    }
+
+    function closeModal() {
+        overlay.hidden = true;
+        document.body.classList.remove('modal-open');
+        lookupSeq++;
+        clearTimeout(lookupTimer);
+    }
+
+    input?.addEventListener('input', () => {
+        input.value = input.value.replace(/\D/g, '').slice(0, 25);
+        clearTimeout(lookupTimer);
+        const id = input.value;
+        if (!/^\d{15,25}$/.test(id)) { resetLend(); return; }
+        if (lookedUp && lookedUp.id === id) return;
+        confirmBtn.disabled = true;
+        lookupTimer = setTimeout(async () => {
+            const seq = ++lookupSeq;
+            try {
+                const apiUrl = await Api.GetApiUrl();
+                const token = DiscordAuth.GetSessionToken();
+                const res = await fetch(`${apiUrl}/auth/discord-lookup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ discordId: state.user && state.user.id, loginToken: token, targetId: id })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (seq !== lookupSeq || input.value !== id) return;
+                if (data && data.ok && data.user) {
+                    setLendCopy({ key: 'dash.modal.lend.confirmed', fallback: 'Confirmed on Discord. Lending moves this license to that account and clears the old PC binding.', vars: null, ok: true });
+                    setPreview(data.user);
+                } else {
+                    resetLend();
+                    if (data && typeof data.message === 'string' && data.message) setLendCopy({ text: data.message, ok: false });
+                    else setLendCopy({ key: 'dash.modal.lend.notFound', fallback: 'No Discord account matches that ID.', vars: null, ok: false });
+                }
+            } catch (e) {
+                if (seq !== lookupSeq) return;
+                resetLend();
+                setLendCopy({ key: 'dash.modal.lend.lookupFailed', fallback: 'Could not look that ID up right now. Check your connection.', vars: null, ok: false });
+            }
+        }, 350);
+    });
+
+    confirmBtn?.addEventListener('click', async () => {
+        if (busy) return;
+        if (mode === 'lend') {
+            const targetId = (input.value || '').trim();
+            if (!lookedUp || lookedUp.id !== targetId) { say('dash.modal.lend.lookupFirst', 'Look the Discord ID up first, then confirm.'); return; }
+        }
+        busy = true;
+        confirmBtn.disabled = true;
+        applyModalLabels();
+        try {
+            const apiUrl = await Api.GetApiUrl();
+            const token = DiscordAuth.GetSessionToken();
+            const body = { discordId: state.user && state.user.id, loginToken: token, key };
+            if (mode === 'lend') body.targetDiscordId = input.value.trim();
+            const res = await fetch(`${apiUrl}/auth/${mode === 'lend' ? 'lend-license' : 'hwid-reset'}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data && data.ok) {
+                if (window.NotifySuccess) window.NotifySuccess((typeof data.message === 'string' && data.message) || T('dash.done', 'Done'));
+                busy = false;
+                applyModalLabels();
+                closeModal();
+                loadAll();
+                return;
+            }
+            if (data && data.nextResetAt && state.data) {
+                state.data.hwidReset = { cooldownMs: (state.data.hwidReset && state.data.hwidReset.cooldownMs) || 0, nextResetAt: data.nextResetAt };
+            }
+            if (data && typeof data.message === 'string' && data.message) sayText(data.message);
+            else say('dash.modal.error', 'Something went wrong. Try again.');
+            if (data && data.nextResetAt) { busy = false; confirmBtn.disabled = true; applyModalLabels(); return; }
+        } catch (e) {
+            say('dash.modal.network', 'Could not reach the server. Check your connection and try again.');
+        }
+        busy = false;
+        confirmBtn.disabled = false;
+        applyModalLabels();
+    });
+
+    cancelBtn?.addEventListener('click', closeModal);
+    closeBtn?.addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !overlay.hidden) { e.stopPropagation(); closeModal(); }
+    }, true);
+
+    document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-lic-action]');
+        if (!btn || btn.disabled) return;
+        openModal(btn.dataset.licAction, btn.dataset.key);
+    });
+
+    refreshModal = () => {
+        if (overlay.hidden) return;
+        applyModalLabels();
+        renderMsg();
+        renderLendCopy();
+    };
+})();
+
+// Language switch – language.js rewrites the static [data-i18n] markup first;
+// everything this module rendered itself is rebuilt from state in the new
+// language here. One listener covers the whole dashboard.
+function refreshLangTexts() {
+    if (signOutBtn) signOutBtn.textContent = signingOut ? T('dash.signout.busy', 'Signing out…') : T('dash.signout', 'Sign out');
+    restoreCollapsed();
+    setPageSub();
+    if (typeof refreshLinkCard === 'function') refreshLinkCard();
+    if (typeof refreshPinMsg === 'function') refreshPinMsg();
+    if (typeof refreshModal === 'function') refreshModal();
+    if (!state.data) {
+        if (state.user) {
+            renderProfile();
+        } else {
+            const sideName = document.getElementById('dash-side-name');
+            if (sideName) sideName.textContent = T('dash.account', 'Account');
+            const sideTier = document.getElementById('dash-side-tier');
+            if (sideTier) sideTier.textContent = T('dash.tier.dashboard', 'Dashboard');
+        }
+        return;
+    }
+    if (state.user) renderAccount();
+    else renderProfile();
+    renderStats();
+    renderUsageProgress();
+    renderChart(document.getElementById('dash-activity-chart'));
+    renderLicenses();
+}
+
+window.addEventListener('sheldon:lang', refreshLangTexts);
 
 // The injected topbar is 64px of content plus its own 1px bottom border, so the
 // hand-written --dash-topbar-h was always a pixel short and the sidebar's top
@@ -2065,9 +2559,6 @@ window.addEventListener('resize', syncTopbarHeight);
 // addEventListener, not `window.onload =`: js/html/render/canvas.js registers its
 // own onload handler and would be silently overwritten depending on script order.
 window.addEventListener('load', () => {
-    if (typeof initParticles === 'function') {
-        initParticles();
-    }
     if (!DiscordAuth.GetSessionToken()) {
         window.location.href = '/';
         return;

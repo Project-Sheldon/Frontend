@@ -5,6 +5,20 @@ import { CheckAuthStatus, DiscordAuth, UpdateUI } from './auth.js';
 // button with no click handler at all. Dynamic import keeps login working.
 import('../util/site_notice.js').catch(() => {});
 
+// language.js is injected asynchronously by topbar.js – fall back to English
+// until window.SheldonLang is available, then re-render on sheldon:lang.
+function T(key, fallback)
+{
+    try { return window.SheldonLang && window.SheldonLang.tf ? window.SheldonLang.tf(key, undefined, fallback) : fallback; }
+    catch(e) { return fallback; }
+}
+
+function applyStrings()
+{
+    try { if(window.SheldonLang && typeof window.SheldonLang.applyStrings === 'function') window.SheldonLang.applyStrings(); }
+    catch(e) {}
+}
+
 let cookieChoiceFinal = false; // a Sure/No choice was recorded → the menu button never returns
 
 let userMenu = null;
@@ -110,7 +124,7 @@ async function DiscordBtnHandler(e)
         window.DiscordAuth.currentUser = null;
         UpdateUI();
 
-        if(typeof window.Notify !== 'undefined') window.Notify('Logged out', 'info', 2500);
+        if(typeof window.Notify !== 'undefined') window.Notify(T('account.loggedOut', 'Logged out'), 'info', 2500);
     }
     else
     {
@@ -141,8 +155,8 @@ async function DiscordBtnHandler(e)
                     const res = await fetch(`${apiUrl}/discord/login`);
                     const data = await res.json();
                     if(data && typeof data.url === 'string' && /^https:\/\/discord\.com\//i.test(data.url)) window.location.href = data.url;
-                    else if(typeof Notify !== 'undefined') Notify('Login unavailable – please try again.', 'error', 3500);
-                } catch(err) { if(typeof Notify !== 'undefined') Notify('Could not reach login server.', 'error', 3500); }
+                    else if(typeof Notify !== 'undefined') Notify(T('account.loginUnavailable', 'Login unavailable – please try again.'), 'error', 3500);
+                } catch(err) { if(typeof Notify !== 'undefined') Notify(T('account.loginServerUnreachable', 'Could not reach login server.'), 'error', 3500); }
             }
         }
         finally
@@ -202,7 +216,7 @@ function CreateAccountMenu()
     userMenu.id = 'user-dropdown-menu';
     userMenu.className = 'sheldon-acct-menu';
     userMenu.setAttribute('role', 'menu');
-    userMenu.setAttribute('aria-label', 'Account menu');
+    userMenu.setAttribute('aria-label', T('account.menuAria', 'Account menu'));
     userMenu.tabIndex = -1;
     userMenu.style.display = 'none';
     document.body.appendChild(userMenu);
@@ -286,7 +300,7 @@ function SignOut()
             DiscordAuth.currentUser = null;
             UpdateUI();
             close();
-            if(typeof window.Notify !== 'undefined') window.Notify('Logged out', 'info', 2500);
+            if(typeof window.Notify !== 'undefined') window.Notify(T('account.loggedOut', 'Logged out'), 'info', 2500);
         });
 }
 
@@ -306,8 +320,8 @@ function appendCookieSettingsButton(menu)
 
     const btn = document.createElement('button');
     btn.innerHTML = accountMenuIcon('<path d="M12 2a10 10 0 1010 10 4 4 0 01-5-5 4 4 0 01-5-5"/><path d="M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01"/>') +
-        `<span>Cookie settings</span>${status === 'declined' ? '<span class="acct-hint">declined</span>' : ''}`;
-    btn.title = 'Show the cookie / fingerprint consent prompt again';
+        `<span data-i18n="account.cookieSettings">Cookie settings</span>${status === 'declined' ? '<span class="acct-hint" data-i18n="account.declined">declined</span>' : ''}`;
+    btn.title = T('account.cookieSettingsTitle', 'Show the cookie / fingerprint consent prompt again');
     btn.className = 'acct-item';
     btn.setAttribute('role', 'menuitem');
     btn.addEventListener('click', () =>
@@ -347,7 +361,9 @@ async function RenderAccountMenu()
     const token = DiscordAuth.GetSessionToken();
     if(!token)
     {
-        menu.innerHTML = '<div class="text-neutral-400 text-sm text-center py-4">Please log in to view your account</div>';
+        menu.innerHTML = '<div class="text-neutral-400 text-sm text-center py-4" data-i18n="account.loginPrompt">Please log in to view your account</div>';
+        menu.setAttribute('aria-label', T('account.menuAria', 'Account menu'));
+        applyStrings();
         return;
     }
 
@@ -355,9 +371,10 @@ async function RenderAccountMenu()
     if(!user)
     {
         try { user = await DiscordAuth.GetUser(); } catch(e) {}
+        if(user) window.DiscordAuth.currentUser = user;
     }
 
-    const name = (user && (user.globalName || user.username)) || 'Account';
+    const name = (user && (user.globalName || user.username)) || T('account.label', 'Account');
     const initial = (name.charAt(0) || 'A').toUpperCase();
     const avatar = user && user.avatar
         ? `<img class="acct-avatar" src="${user.avatar}" alt="">`
@@ -371,26 +388,27 @@ async function RenderAccountMenu()
             ${avatar}
             <div style="min-width:0;">
                 <div class="acct-name">${esc(name)}</div>
-                ${handle && handle.slice(1) !== name ? `<div class="acct-handle">${esc(handle)}</div>` : '<div class="acct-handle">Signed in with Discord</div>'}
+                ${handle && handle.slice(1) !== name ? `<div class="acct-handle">${esc(handle)}</div>` : '<div class="acct-handle" data-i18n="account.signedInWithDiscord">Signed in with Discord</div>'}
             </div>
         </div>
         <div class="acct-sep" role="separator"></div>
 
         <a href="/dashboard/" class="acct-item" role="menuitem">
             ${accountMenuIcon('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>')}
-            <span>Dashboard</span>
+            <span data-i18n="account.dashboard">Dashboard</span>
         </a>
         <button id="account-menu-link-device" class="acct-item" role="menuitem">
             ${accountMenuIcon('<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>')}
-            <span>Link new device</span>
+            <span data-i18n="account.linkNewDevice">Link new device</span>
         </button>
         <div class="acct-sep" role="separator"></div>
         <div id="acct-cookie-slot"></div>
         <button id="account-menu-signout" class="acct-item danger" role="menuitem">
             ${accountMenuIcon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>')}
-            <span>Sign out</span>
+            <span data-i18n="account.signOut">Sign out</span>
         </button>
     `;
+    menu.setAttribute('aria-label', T('account.menuAria', 'Account menu'));
 
 
     const signOutBtn = document.getElementById('account-menu-signout');
@@ -411,12 +429,13 @@ async function RenderAccountMenu()
             }
             else if(typeof window.Notify !== 'undefined')
             {
-                window.Notify('Login module still loading – try again in a moment.', 'warning', 2500);
+                window.Notify(T('account.loginModuleLoading', 'Login module still loading – try again in a moment.'), 'warning', 2500);
             }
         } catch(e) {}
     });
 
     appendCookieSettingsButton(menu.querySelector('#acct-cookie-slot') || menu);
+    applyStrings();
 
     // Arrow keys walk the items like a native menu.
     menu.onkeydown = e =>
@@ -431,6 +450,18 @@ async function RenderAccountMenu()
         items[next].focus();
     };
 }
+
+// Re-render the account menu copy when the language changes while it is open
+// (language.js's applyStrings only handles the data-i18n spans, not the title).
+window.addEventListener('sheldon:lang', function ()
+{
+    try
+    {
+        if(userMenu && userMenu.style.display === 'block') RenderAccountMenu().catch(() => {});
+        else if(userMenu) userMenu.setAttribute('aria-label', T('account.menuAria', 'Account menu'));
+    }
+    catch(e) {}
+});
 
 function attachProfileTrigger()
 {

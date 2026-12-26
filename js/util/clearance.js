@@ -100,9 +100,24 @@ export function installBackendFetchGuard()
             method === 'POST' && SAFE_RETRY_POST.test(new URL(url, location.href).pathname)
         );
 
+        // Looks like a Cloudflare interstitial/challenge rather than a real API answer:
+        // either the edge status codes, or an HTML body where JSON was expected.
+        async function looksChallenged(res)
+        {
+            if(!res) return false;
+            if(res.status === 403 || res.status === 429 || res.status === 503) return true;
+            if(res.status >= 200 && res.status < 400)
+            {
+                const ct = (res.headers.get('content-type') || '').toLowerCase();
+                if(ct.includes('text/html')) return true;
+            }
+            return false;
+        }
+
+        let response;
         try
         {
-            return await orig(input, init);
+            response = await orig(input, init);
         }
         catch(err)
         {
@@ -110,17 +125,40 @@ export function installBackendFetchGuard()
             // has no CORS headers, so the browser surfaces it as "Failed to fetch"), sometimes
             // a transient network blip. Clear once so the client is evaluated/cleared.
             try { await runClearance(); } catch(e) {}
-            // Let the page (banner / retry UI) know the backend is unreachable, and fire the
-            // operation-specific recovery callbacks once a probe succeeds.
-            try { window.SheldonBackend && window.SheldonBackend.NotifyBackendFailure(); } catch(e) {}
             if(!canRetry) throw err;
             for(let attempt = 0; attempt < 2; attempt++)
             {
+                await sleep(attempt === 0 ? 900 : 1600);
                 try { return await orig(input, init); }
-                catch(e) { if(attempt === 0) await sleep(900); else throw e; }
+                catch(e) { if(attempt === 1) throw e; }
             }
             throw err;
         }
+
+        // Challenge served with CORS headers (403/503/HTML): solve the clearance
+        // cookie the same way, then retry idempotent requests.
+        if(await looksChallenged(response))
+        {
+            try { await runClearance(); } catch(e) {}
+            if(canRetry)
+            {
+                for(let attempt = 0; attempt < 2; attempt++)
+                {
+                    await sleep(attempt === 0 ? 900 : 1600);
+                    try
+                    {
+                        const retried = await orig(input, init);
+                        if(!(await looksChallenged(retried))) return retried;
+                    }
+                    catch(e)
+                    {
+                        if(attempt === 1) throw e;
+                    }
+                }
+            }
+        }
+
+        return response;
     };
 }
 

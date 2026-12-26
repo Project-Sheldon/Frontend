@@ -1,0 +1,20 @@
+{
+    "directory.pageTitle": "Verified Resellers - Project Sheldon",
+    "directory.title": "Verified Resellers",
+    "directory.subtitle": "These are the only officially verified Project Sheldon resellers.",
+    "directory.loading": "Loading resellers...",
+    "directory.empty": "No verified resellers yet. Check back soon.",
+    "directory.emptyLong": "No verified resellers yet – check back soon.",
+    "directory.loadError": "Failed to load resellers. Please try again later.",
+    "directory.cta.title": "Interested in Selling Sheldon licenses?",
+    "directory.cta.desc": "Sign up or log in at the Reseller Portal to manage your stock and earnings. Applications open a Discord ticket for review.",
+    "directory.cta.button": "Open Reseller Portal",
+    "directory.unknown": "Unknown",
+    "directory.verified": "Verified",
+    "directory.recommended": "Recommended",
+    "directory.verifiedReseller": "Verified reseller",
+    "directory.visitStore": "Visit Store",
+    "directory.previewUnavailable": "Preview unavailable",
+    "directory.reservedSlot": "Reserved slot",
+    "directory.reservedDesc": "A verified partner will be listed here soon. Check back shortly."
+}

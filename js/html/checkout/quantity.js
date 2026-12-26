@@ -1,3 +1,8 @@
+function T(key, fallback, vars) {
+    try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch (e) { return fallback; }
+}
+
 window.selectCoin = function(element, coin) {
     document.querySelectorAll('.crypto-option').forEach(opt => opt.classList.remove('selected'));
     element.classList.add('selected');
@@ -58,7 +63,10 @@ if (qtyValue) {
     qtyValue.setAttribute('aria-valuemin', '1');
     qtyValue.setAttribute('aria-valuemax', '20');
     qtyValue.setAttribute('aria-valuenow', window.quantity);
-    qtyValue.setAttribute('aria-label', 'Quantity');
+    qtyValue.setAttribute('aria-label', T('checkout.qtyLabel', 'Quantity'));
+    window.addEventListener('sheldon:lang', () => {
+        qtyValue.setAttribute('aria-label', T('checkout.qtyLabel', 'Quantity'));
+    });
     qtyValue.setAttribute('inputmode', 'numeric');
 
     qtyValue.addEventListener('change', (e) => {

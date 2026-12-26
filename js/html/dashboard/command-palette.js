@@ -16,12 +16,28 @@
         search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.35);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
     };
 
+    function T(key, fallback, vars) {
+        try { return window.SheldonLang && window.SheldonLang.tf ? window.SheldonLang.tf(key, vars, fallback) : fallback; }
+        catch (e) { return fallback; }
+    }
+
+    function statusLabel(status) {
+        if (status === 'active') return T('dash.status.active', 'Active');
+        if (status === 'banned') return T('dash.status.banned', 'Banned');
+        if (status === 'disabled') return T('dash.status.disabled', 'Disabled');
+        if (status === 'expired') return T('dash.status.expired', 'Expired');
+        return status;
+    }
+
+    // Entries keep their English text as the fallback; render() resolves the
+    // keys every time so a language switch re-labels the palette.
     const STATIC_ACTIONS = [
-        { id: 'tab:overview', title: 'Overview', sub: 'Stats, usage progress and activity', icon: 'grid', run: () => bridge().switchTab('overview') },
-        { id: 'tab:licenses', title: 'Licenses', sub: 'View and copy your license keys', icon: 'key', run: () => bridge().switchTab('licenses') },
-        { id: 'tab:settings', title: 'Settings', sub: 'Account, linked devices and sign out', icon: 'gear', run: () => bridge().switchTab('settings') },
-        { id: 'act:checkout', title: 'Buy a license', sub: 'Open the checkout page', icon: 'cart', run: () => { window.location.href = '/checkout/'; } },
-        { id: 'act:discord', title: 'Join Discord', sub: 'Open the Discord server', icon: 'discord', run: () => { if (window.RedirectToPlatform) window.RedirectToPlatform('discord_invite'); } }
+        { id: 'tab:overview', titleKey: 'dash.nav.overview', title: 'Overview', subKey: 'dash.cmdp.overview.sub', sub: 'Stats, usage progress and activity', icon: 'grid', run: () => bridge().switchTab('overview') },
+        { id: 'tab:licenses', titleKey: 'dash.nav.licenses', title: 'Licenses', subKey: 'dash.cmdp.licenses.sub', sub: 'View and copy your license keys', icon: 'key', run: () => bridge().switchTab('licenses') },
+        { id: 'tab:settings', titleKey: 'dash.nav.settings', title: 'Settings', subKey: 'dash.cmdp.settings.sub', sub: 'Account, linked devices and sign out', icon: 'gear', run: () => bridge().switchTab('settings') },
+        { id: 'act:website', titleKey: 'dash.cmdp.website.title', title: 'Open the website', subKey: 'dash.cmdp.website.sub', sub: 'Back to the Sheldon home page', icon: 'grid', run: () => { window.location.href = '/'; } },
+        { id: 'act:status', titleKey: 'dash.cmdp.status.title', title: 'Open the status page', subKey: 'dash.cmdp.status.sub', sub: 'Check services and uptime', icon: 'search', run: () => { window.location.href = '/status/'; } },
+        { id: 'act:discord', titleKey: 'dash.cmdp.discord.title', title: 'Join Discord', subKey: 'dash.cmdp.discord.sub', sub: 'Open the Discord server', icon: 'discord', run: () => { if (window.RedirectToPlatform) window.RedirectToPlatform('discord_invite'); } }
     ];
 
     let _open = false;
@@ -62,10 +78,11 @@
             licenses.forEach((lic, i) => {
                 const hay = (lic.key + ' ' + (lic.product || '')).toLowerCase();
                 if (hay.indexOf(q) !== -1) {
+                    const product = lic.product || T('dash.license.productFallback', 'License');
                     out.push({
                         id: 'lic:' + i,
                         title: lic.key,
-                        sub: (lic.product || 'License') + ' · ' + statusOf(lic) + ' – copy to clipboard',
+                        sub: T('dash.cmdp.licenseSub', '{product} · {status} – copy to clipboard', { product, status: statusLabel(statusOf(lic)) }),
                         icon: 'copy',
                         run: () => bridge().copyText(lic.key)
                     });
@@ -75,7 +92,7 @@
             licenses.slice(0, 3).forEach((lic, i) => {
                 out.push({
                     id: 'lic:' + i,
-                    title: 'Copy ' + (lic.product || 'license') + ' key',
+                    title: T('dash.cmdp.copyKey', 'Copy {product} key', { product: lic.product || T('dash.cmdp.licenseFallback', 'license') }),
                     sub: lic.key,
                     icon: 'copy',
                     run: () => bridge().copyText(lic.key)
@@ -87,7 +104,11 @@
 
     function render() {
         const q = _input.value.trim();
-        const staticItems = STATIC_ACTIONS.map(a => ({ ...a }));
+        const staticItems = STATIC_ACTIONS.map(a => ({
+            ...a,
+            title: T(a.titleKey, a.title),
+            sub: T(a.subKey, a.sub)
+        }));
 
         let scored;
         if (!q) {
@@ -106,7 +127,7 @@
         _active = 0;
 
         if (combined.length === 0) {
-            _list.innerHTML = '<div class="cmdp-empty">No matches. Try a tab name or a license key.</div>';
+            _list.innerHTML = `<div class="cmdp-empty">${escapeHtml(T('dash.cmdp.noMatches', 'No matches. Try a tab name or a license key.'))}</div>`;
             return;
         }
 
@@ -199,6 +220,12 @@
 
         _modal.addEventListener('mousedown', (e) => {
             if (e.target === _modal) close();
+        });
+
+        // Re-label the open palette in the new language (placeholder/aria are
+        // handled by language.js through data-i18n attributes).
+        window.addEventListener('sheldon:lang', () => {
+            if (_open) render();
         });
     }
 

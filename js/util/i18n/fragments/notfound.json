@@ -1,0 +1,8 @@
+{
+    "notfound.code": "not_found",
+    "notfound.eyebrow": "Error 404",
+    "notfound.title": "This page doesn't exist.",
+    "notfound.body": "It might have been moved, renamed, or never existed at all.",
+    "notfound.home": "Home",
+    "notfound.back": "Go Back"
+}

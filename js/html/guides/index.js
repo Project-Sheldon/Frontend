@@ -11,6 +11,7 @@ const errorEl = document.getElementById("guides-error");
 let apiUrl = "";
 let allGuides = [];
 let activeCat = "";
+let currentGuide = null;
 
 function showLoading(on)
 {
@@ -28,6 +29,12 @@ function thumbFor(guide)
 {
     if(!guide.thumb) return "";
     return `${apiUrl}/guides/img?file=${encodeURIComponent(guide.thumb)}`;
+}
+
+function T(key, fallback, vars)
+{
+    try { return window.SheldonLang && window.SheldonLang.tf ? window.SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch(e) { return fallback; }
 }
 
 function t(key)
@@ -240,6 +247,13 @@ async function loadList()
 
 // ---- reader view ----
 
+const CALLOUT_FALLBACKS = { note: "Note", tip: "Tip", warning: "Warning", important: "Important", caution: "Caution" };
+
+function calloutLabel(marker)
+{
+    return T("guides.callout." + marker, CALLOUT_FALLBACKS[marker] || marker);
+}
+
 function enhanceCallouts(root)
 {
     const kinds = { note: "note", tip: "tip", warning: "warning", important: "note", caution: "caution" };
@@ -253,13 +267,24 @@ function enhanceCallouts(root)
         if(!head || head.nodeType !== 3) return;
         const m = head.data.match(/^\s*\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*/i);
         if(!m) return;
-        const kind = kinds[m[1].toLowerCase()] || "note";
+        const marker = m[1].toLowerCase();
+        const kind = kinds[marker] || "note";
         bq.classList.add("callout", "callout-" + kind);
         const label = document.createElement("span");
         label.className = "callout-label";
-        label.textContent = m[1];
+        label.dataset.callout = marker;
+        label.textContent = calloutLabel(marker);
         head.data = head.data.slice(m[0].length);
         first.insertBefore(label, head);
+    });
+}
+
+function refreshCalloutLabels(root)
+{
+    if(!root) return;
+    root.querySelectorAll(".callout-label[data-callout]").forEach(el =>
+    {
+        el.textContent = calloutLabel(el.dataset.callout);
     });
 }
 
@@ -336,8 +361,23 @@ function fixRelativeImgs(root)
     });
 }
 
+function renderReaderMeta(g)
+{
+    document.title = T("guides.docTitle", "{title} – Sheldon Guides", { title: g.title });
+    const meta = document.getElementById("guide-meta");
+    if(!meta) return;
+    meta.innerHTML = `
+        ${g.category ? `<div class="text-[0.65rem] font-black uppercase tracking-[0.2em] text-[#c7b18f] mb-2">${esc(g.category)}</div>` : ""}
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-3">${esc(g.title)}</h1>
+        <div class="flex items-center gap-3 text-sm text-neutral-500">
+            <span>${esc(fmtDate(g.published_at))}</span>
+            ${(g.tags || []).map(t => `<span class="text-[0.65rem] font-bold">#${esc(t)}</span>`).join(" ")}
+        </div>`;
+}
+
 async function loadReader()
 {
+    currentGuide = null;
     listView.classList.add("hidden");
     readerView.classList.remove("hidden");
     showLoading(true);
@@ -349,17 +389,8 @@ async function loadReader()
         const data = await res.json();
         if(!data || !data.ok || !data.guide) throw new Error("not found");
         const g = data.guide;
-
-        document.title = `${g.title} – Sheldon Guides`;
-
-        const meta = document.getElementById("guide-meta");
-        meta.innerHTML = `
-            ${g.category ? `<div class="text-[0.65rem] font-black uppercase tracking-[0.2em] text-[#c7b18f] mb-2">${esc(g.category)}</div>` : ""}
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-3">${esc(g.title)}</h1>
-            <div class="flex items-center gap-3 text-sm text-neutral-500">
-                <span>${esc(fmtDate(g.published_at))}</span>
-                ${(g.tags || []).map(t => `<span class="text-[0.65rem] font-bold">#${esc(t)}</span>`).join(" ")}
-            </div>`;
+        currentGuide = g;
+        renderReaderMeta(g);
 
         if(typeof marked === "undefined" || typeof DOMPurify === "undefined")
         {
@@ -420,17 +451,17 @@ function buildLightbox()
     el.hidden = true;
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
-    el.setAttribute("aria-label", "Image preview");
+    el.setAttribute("aria-label", T("guides.lb.preview", "Image preview"));
     el.innerHTML =
         '<div class="glb-stage"><img class="glb-img" alt=""></div>' +
-        '<button class="glb-close" type="button" aria-label="Close preview">&times;</button>' +
+        '<button class="glb-close" type="button" aria-label="' + esc(T("guides.lb.close", "Close preview")) + '">&times;</button>' +
         '<div class="glb-bar">' +
-            '<button type="button" data-z="out" aria-label="Zoom out">&minus;</button>' +
+            '<button type="button" data-z="out" aria-label="' + esc(T("guides.lb.zoomOut", "Zoom out")) + '">&minus;</button>' +
             '<span class="glb-pct">100%</span>' +
-            '<button type="button" data-z="in" aria-label="Zoom in">+</button>' +
+            '<button type="button" data-z="in" aria-label="' + esc(T("guides.lb.zoomIn", "Zoom in")) + '">+</button>' +
             '<span class="glb-div"></span>' +
-            '<button type="button" data-z="fit">Fit</button>' +
-            '<button type="button" data-z="one" title="Show at original size">1:1</button>' +
+            '<button type="button" data-z="fit">' + esc(T("guides.lb.fit", "Fit")) + '</button>' +
+            '<button type="button" data-z="one" title="' + esc(T("guides.lb.original", "Show at original size")) + '">1:1</button>' +
         "</div>";
     document.body.append(el);
     LB.el = el;
@@ -492,6 +523,22 @@ function buildLightbox()
         else if(e.key === "0") { e.preventDefault(); setScale(fitScale()); }
         else if(e.key === "1") { e.preventDefault(); setScale(1); }
     });
+}
+
+function refreshLightboxLabels()
+{
+    if(!LB.el) return;
+    LB.el.setAttribute("aria-label", T("guides.lb.preview", "Image preview"));
+    const closeBtn = LB.el.querySelector(".glb-close");
+    if(closeBtn) closeBtn.setAttribute("aria-label", T("guides.lb.close", "Close preview"));
+    const outBtn = LB.el.querySelector('[data-z="out"]');
+    if(outBtn) outBtn.setAttribute("aria-label", T("guides.lb.zoomOut", "Zoom out"));
+    const inBtn = LB.el.querySelector('[data-z="in"]');
+    if(inBtn) inBtn.setAttribute("aria-label", T("guides.lb.zoomIn", "Zoom in"));
+    const fitBtn = LB.el.querySelector('[data-z="fit"]');
+    if(fitBtn) fitBtn.textContent = T("guides.lb.fit", "Fit");
+    const oneBtn = LB.el.querySelector('[data-z="one"]');
+    if(oneBtn) oneBtn.setAttribute("title", T("guides.lb.original", "Show at original size"));
 }
 
 function fitScale()
@@ -566,18 +613,20 @@ document.getElementById("guides-search")?.addEventListener("input", renderGrid);
 // ask us to rebuild rather than only re-run the data-i18n pass.
 window.addEventListener("sheldon:lang", () =>
 {
+    if(slug)
+    {
+        if(currentGuide) renderReaderMeta(currentGuide);
+        refreshCalloutLabels(document.getElementById("guide-body"));
+        refreshLightboxLabels();
+        return;
+    }
     renderCats();
+    // Cards are reused by slug during filtering, so wipe the grid once to let
+    // the dates re-format with the newly picked locale.
+    const grid = document.getElementById("guides-grid");
+    if(grid) grid.innerHTML = "";
     renderGrid();
 });
-
-if(window.SheldonBackend)
-{
-    window.SheldonBackend.OnRecovered(() =>
-    {
-        if(slug) loadReader();
-        else loadList();
-    });
-}
 
 if(slug) loadReader();
 else loadList();

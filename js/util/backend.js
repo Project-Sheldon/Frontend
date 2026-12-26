@@ -146,7 +146,9 @@ const Api = {
 
         const apiUrl = await this.GetApiUrl();
         const response = await fetch(`${apiUrl}/config/discord`);
+        if(!response.ok) throw new Error('Discord config request failed');
         const data = await response.json();
+        if(!data || !data.clientId) throw new Error('Discord config missing clientId');
 
         this._discordConfig = data;
         Cache.set('discord_config', data);

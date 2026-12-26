@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verified Resellers - Project Sheldon</title>
-    <link rel="icon" href="../../favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="../../favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="../../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../../favicon/apple-touch-icon.png?v=christmas-2026r3">
     <meta name="description" content="Browse the official list of verified Project Sheldon resellers.">
     <meta name="theme-color" content="#c7b18f">
     <link rel="canonical" href="https://www.projectsheldon.me/resellers/directory/">
@@ -668,30 +668,30 @@
         <div class="max-w-[1320px] mx-auto px-6">
 
             <div class="text-center mb-14 animate-on-scroll">
-                <h1 class="page-title mt-3 mb-4">Verified Resellers</h1>
-                <p class="text-neutral-500 text-sm md:text-base max-w-xl mx-auto leading-relaxed">
+                <h1 class="page-title mt-3 mb-4" data-i18n="directory.title">Verified Resellers</h1>
+                <p class="text-neutral-500 text-sm md:text-base max-w-xl mx-auto leading-relaxed" data-i18n="directory.subtitle">
                     These are the only officially verified Project Sheldon resellers.
                 </p>
             </div>
 
             <div id="directory-loading" class="flex flex-col items-center justify-center py-24">
                 <div class="loading-spinner mb-4"></div>
-                <p class="text-neutral-500">Loading resellers...</p>
+                <p class="text-neutral-500" data-i18n="directory.loading">Loading resellers...</p>
             </div>
 
             <div id="directory-empty" class="hidden text-center py-24">
-                <p class="text-neutral-500">No verified resellers yet. Check back soon.</p>
+                <p class="text-neutral-500" data-i18n="directory.empty">No verified resellers yet. Check back soon.</p>
             </div>
 
             <div id="directory-grid" class="hidden resellers-grid"></div>
 
             <div class="glass-card rounded-[2rem] p-10 text-center mt-16 animate-on-scroll scroll-gated">
-                <h2 class="text-2xl md:text-3xl font-black uppercase tracking-tight mt-3 mb-3">Interested in Selling Sheldon licenses?</h2>
-                <p class="text-neutral-500 text-sm mb-8 max-w-lg mx-auto leading-relaxed">
+                <h2 class="text-2xl md:text-3xl font-black uppercase tracking-tight mt-3 mb-3" data-i18n="directory.cta.title">Interested in Selling Sheldon licenses?</h2>
+                <p class="text-neutral-500 text-sm mb-8 max-w-lg mx-auto leading-relaxed" data-i18n="directory.cta.desc">
                     Sign up or log in at the Reseller Portal to manage your stock and earnings.
                     Applications open a Discord ticket for review.
                 </p>
-                <a href="/resellers/" class="btn-primary inline-flex items-center justify-center px-8 py-4 rounded-xl text-[0.65rem] font-black uppercase tracking-[0.2em] transition-all" style="background: white; color: black;">
+                <a href="/resellers/" class="btn-primary inline-flex items-center justify-center px-8 py-4 rounded-xl text-[0.65rem] font-black uppercase tracking-[0.2em] transition-all" style="background: white; color: black;" data-i18n="directory.cta.button">
                     Open Reseller Portal
                 </a>
             </div>
@@ -704,6 +704,21 @@
     <script type="module" src="../../js/discord/topbar_buttons.js?v=20261027a"></script>
     <script type="module">
         import Api from "../../js/util/backend.js";
+
+        function T(key, fallback, vars) {
+            try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+            catch (e) { return fallback; }
+        }
+
+        // Markup injected after the initial pass carries data-i18n attributes, so
+        // re-run the string pass once it is in the DOM.
+        function applyLang() {
+            try { if (window.SheldonLang && SheldonLang.applyStrings) SheldonLang.applyStrings(); } catch (e) {}
+        }
+
+        function applyPageTitle() {
+            try { document.title = T("directory.pageTitle", "Verified Resellers - Project Sheldon"); } catch (e) {}
+        }
 
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -851,7 +866,7 @@
                     <svg class="w-8 h-8 text-[#c7b18f]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                         <path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
                     </svg>
-                    <p class="text-neutral-400 text-xs font-bold uppercase tracking-widest">Preview unavailable</p>
+                    <p class="text-neutral-400 text-xs font-bold uppercase tracking-widest" data-i18n="directory.previewUnavailable">Preview unavailable</p>
                 </div>`;
         }
 
@@ -933,7 +948,11 @@
                 ? new Date(r.verified_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
                 : null;
             const initial = (r.discord_username || domain || '?').trim().charAt(0).toUpperCase() || '?';
-            const displayName = domain || r.discord_username || 'Unknown';
+            const displayName = domain || r.discord_username || '';
+            const nameHtml = displayName ? esc(displayName) : `<span data-i18n="directory.unknown">${esc(T("directory.unknown", "Unknown"))}</span>`;
+            const bylineHtml = r.discord_username
+                ? esc(r.discord_username)
+                : `<span data-i18n="directory.verifiedReseller">${esc(T("directory.verifiedReseller", "Verified reseller"))}</span>`;
             const cached = domain ? getCachedEmbed(domain) : null;
             const firstLogo = r.logo && /^https?:\/\//i.test(r.logo) ? esc(r.logo)
                 : cached && cached.logo ? esc(cached.logo) : null;
@@ -941,7 +960,7 @@
                 ? `<img src="${firstLogo}" alt="" loading="lazy" onerror="this.remove()">`
                 : esc(initial);
             const tags = tagsHtml(r);
-            const visitBtn = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="website-btn">Visit Store</a>` : '';
+            const visitBtn = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="website-btn" data-i18n="directory.visitStore">Visit Store</a>` : '';
             return `
                 <div class="glass-card reseller-card rounded-[1.5rem] overflow-hidden animate-on-scroll${pinned ? ' pinned' : ''}" style="transition-delay: ${Math.min(index, 6) * 0.06}s;" data-domain="${esc(domain)}">
                     ${bannerHtml(r, url, domain)}
@@ -949,11 +968,11 @@
                         <div class="rc-logo" data-logo-slot data-initial="${esc(initial)}">${logoInner}</div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <p class="text-white font-black text-base truncate">${esc(displayName)}</p>
-                                <svg class="w-4 h-4 shrink-0 text-[#c7b18f]" fill="currentColor" viewBox="0 0 24 24" aria-label="Verified"><path d="M12 2l2.4 2.4 3.4-.5 1 3.3 3.2 1.2-1.2 3.2 1.2 3.2-3.2 1.2-1 3.3-3.4-.5L12 21.6l-2.4-2.4-3.4.5-1-3.3-3.2-1.2L3.2 12 2 8.8l3.2-1.2 1-3.3 3.4.5z"/><path d="M10.6 14.6l-2.1-2.1-1.4 1.4 3.5 3.5 7-7-1.4-1.4z" fill="#050505"/></svg>
-                                ${pinned ? '<span class="pinned-chip">Recommended</span>' : ''}
+                                <p class="text-white font-black text-base truncate">${nameHtml}</p>
+                                <svg class="w-4 h-4 shrink-0 text-[#c7b18f]" fill="currentColor" viewBox="0 0 24 24" aria-label="Verified" data-i18n-aria="directory.verified"><path d="M12 2l2.4 2.4 3.4-.5 1 3.3 3.2 1.2-1.2 3.2 1.2 3.2-3.2 1.2-1 3.3-3.4-.5L12 21.6l-2.4-2.4-3.4.5-1-3.3-3.2-1.2L3.2 12 2 8.8l3.2-1.2 1-3.3 3.4.5z"/><path d="M10.6 14.6l-2.1-2.1-1.4 1.4 3.5 3.5 7-7-1.4-1.4z" fill="#050505"/></svg>
+                                ${pinned ? '<span class="pinned-chip" data-i18n="directory.recommended">Recommended</span>' : ''}
                             </div>
-                            <p class="text-neutral-500 text-xs mt-1">${esc(r.discord_username || 'Verified reseller')}${verifiedDate ? ` &middot; ${esc(verifiedDate)}` : ''}</p>
+                            <p class="text-neutral-500 text-xs mt-1">${bylineHtml}${verifiedDate ? ` &middot; ${esc(verifiedDate)}` : ''}</p>
                         </div>
                         ${r.description ? `<p class="rc-desc">${descHtml(r.description)}</p>` : ''}
                         <div class="rc-bottom">
@@ -974,12 +993,12 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="h-2.5 w-1/2 rounded-full bg-white/[0.07]"></div>
-                            <p class="text-white/25 text-[0.65rem] font-bold uppercase tracking-[0.18em] mt-2">Reserved slot</p>
+                            <p class="text-white/25 text-[0.65rem] font-bold uppercase tracking-[0.18em] mt-2" data-i18n="directory.reservedSlot">Reserved slot</p>
                         </div>
                     </div>
                     <div class="mx-6 h-px bg-white/5"></div>
                     <div class="p-6 pt-5">
-                        <p class="text-neutral-600 text-xs leading-relaxed">A verified partner will be listed here soon. Check back shortly.</p>
+                        <p class="text-neutral-600 text-xs leading-relaxed" data-i18n="directory.reservedDesc">A verified partner will be listed here soon. Check back shortly.</p>
                     </div>
                 </div>`;
 
@@ -998,10 +1017,11 @@
                 if (!data.ok || !data.resellers || data.resellers.length === 0) {
                     empty.classList.remove('hidden');
                     empty.innerHTML = `
-                        <p class="text-neutral-500 mb-10">No verified resellers yet – check back soon.</p>
+                        <p class="text-neutral-500 mb-10" data-i18n="directory.emptyLong">No verified resellers yet – check back soon.</p>
                         <div class="resellers-grid">
                             ${placeholderCard.repeat(3)}
                         </div>`;
+                    applyLang();
                     empty.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
                     setTimeout(gateCta, 300);
                     return;
@@ -1009,6 +1029,7 @@
 
                 grid.classList.remove('hidden');
                 grid.innerHTML = data.resellers.map((r, i) => cardHtml(r, i)).join('');
+                applyLang();
                 // Hydrate logos (favicon probe chain, cached 7d) + banners.
                 grid.querySelectorAll('.reseller-card').forEach((card, i) => {
                     const r = data.resellers[i] || {};
@@ -1025,11 +1046,14 @@
             } catch (err) {
                 loading.classList.add('hidden');
                 empty.classList.remove('hidden');
-                empty.innerHTML = '<p class="text-red-400">Failed to load resellers. Please try again later.</p>';
+                empty.innerHTML = '<p class="text-red-400" data-i18n="directory.loadError">Failed to load resellers. Please try again later.</p>';
+                applyLang();
                 setTimeout(gateCta, 300);
             }
         }
 
+        applyPageTitle();
+        window.addEventListener('sheldon:lang', applyPageTitle);
         loadDirectory();
 
         // Scroll-reveal observer (mirrors the home page) – covers the hero and CTA card,

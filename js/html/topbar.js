@@ -1,5 +1,13 @@
 (function()
 {
+    // language.js is injected dynamically by ensureLanguage(); fall back to
+    // English until window.SheldonLang exists.
+    function T(key, fallback, vars)
+    {
+        try { return window.SheldonLang && window.SheldonLang.tf ? window.SheldonLang.tf(key, vars, fallback) : fallback; }
+        catch (e) { return fallback; }
+    }
+
     function chevron()
     {
         return '<svg class="w-3 h-3 opacity-60 group-hover:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>';
@@ -8,6 +16,11 @@
     function globeIcon(cls)
     {
         return '<svg class="' + (cls || 'w-3.5 h-3.5') + '" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.5 0 4.5-4 4.5-9S14.5 3 12 3 7.5 7 7.5 12s2 9 4.5 9zm-9-9h18" /></svg>';
+    }
+
+    function winIcon()
+    {
+        return '<img src="/ui/windows-logo.png" alt="" width="16" height="16" class="top-drop-win" aria-hidden="true">';
     }
 
     function panelLink(href, key, title, sub, onclick)
@@ -19,12 +32,16 @@
             '<span class="block text-[12px] text-neutral-500" data-i18n="' + key + '.s">' + sub + '</span></a>';
     }
 
+    // Click (and hover) dropdown. Only one can stay open at a time – the wiring
+    // below closes every sibling the moment another opens, and the panel carries
+    // its own stacking context so it never slides under a neighbouring tab.
     function drop(key, label, inner)
     {
-        return '<div class="relative group">' +
-            '<button class="top-link"><span data-i18n="' + key + '">' + label + '</span>' + chevron() + '</button>' +
-            '<div class="absolute top-full left-0 pt-2 opacity-0 invisible translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200">' +
-                '<div class="min-w-[240px] bg-[#111] border border-white/10 rounded-2xl p-2 shadow-2xl">' + inner + '</div>' +
+        return '<div class="relative group top-drop-wrap" data-drop-wrap>' +
+            '<button type="button" class="top-link top-drop-btn" aria-haspopup="true" aria-expanded="false">' +
+                '<span data-i18n="' + key + '">' + label + '</span>' + chevron() + '</button>' +
+            '<div class="top-drop absolute top-full left-0" role="menu">' +
+                '<div class="top-drop-panel min-w-[240px] bg-[#111] border border-white/10 rounded-2xl p-2 shadow-2xl">' + inner + '</div>' +
             '</div></div>';
     }
 
@@ -33,8 +50,8 @@
     // dropdown that opens off it is unchanged.
     function langButton()
     {
-        return '<button data-lang-btn class="flex items-center gap-2 px-2.5 lg:px-4 py-2 rounded-xl text-[0.65rem] font-black uppercase tracking-wide border border-white/10 text-neutral-300 hover:bg-white/5 hover:text-white transition-all" aria-label="Select language">' +
-            globeIcon('w-3.5 h-3.5') +
+        return '<button data-lang-btn class="flex items-center gap-2 px-2.5 lg:px-4 py-2 rounded-xl text-[0.65rem] font-black uppercase tracking-wide border border-white/10 text-neutral-300 hover:bg-white/5 hover:text-white transition-all" data-i18n-aria="lang.title" aria-label="Select language">' +
+            '<span data-lang-flag class="top-lang-flag" aria-hidden="true">' + globeIcon('w-3.5 h-3.5') + '</span>' +
             '<span data-lang-current class="hidden lg:inline">English</span>' +
             '<svg class="hidden lg:inline w-3 h-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg></button>';
     }
@@ -50,7 +67,7 @@
                 panelLink('/luavm/', 'nav.docs.luavm', 'Lua VM docs', 'Guides and reference')) +
             drop('nav.download', 'Download',
                 '<button data-nav-download class="w-full text-left block px-3 py-2.5 rounded-xl hover:bg-white/5 transition-colors">' +
-                    '<span class="block text-[14px] font-semibold text-neutral-200" data-i18n="nav.download.win.t">Windows</span>' +
+                    '<span class="flex items-center gap-2 text-[14px] font-semibold text-neutral-200">' + winIcon() + '<span data-i18n="nav.download.win.t">Windows</span></span>' +
                     '<span class="block text-[12px] text-neutral-500" data-i18n="nav.download.win.s">Download for Windows</span></button>' +
                 panelLink('/dashboard/', 'nav.download.dash', 'Dashboard', 'Keys and account')) +
             drop('nav.pricing', 'Pricing',
@@ -60,17 +77,17 @@
                 panelLink('javascript:void(0)', 'nav.community.discord', 'Discord server', 'Chat and support', "RedirectToPlatform('discord_invite')") +
                 panelLink('/guides/', 'nav.community.guides', 'Guides', 'Step-by-step tutorials'));
 
-        return '<nav class="fixed top-0 w-full z-[100] bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/10">' +
+        return '<nav class="fixed top-0 w-full z-[100] bg-[#0a0a0a] border-b border-white/10">' +
             '<div class="nav-shell max-w-[1400px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">' +
                 '<div class="flex items-center gap-6 min-w-0">' +
                     // First in the DOM so that on mobile, once both groups are
                     // flattened with display:contents, the order reads
                     // logo / hamburger / account / discord / globe.
-                    '<a href="/" class="logo-link flex items-center shrink-0" aria-label="Sheldon home">' +
+                    '<a href="/" class="logo-link flex items-center shrink-0" data-i18n-aria="nav.homeAria" aria-label="Sheldon home">' +
                         '<div class="logo-box w-7 h-7 flex items-center justify-center">' +
                             '<img src="/favicon/icon.png" alt="Logo" class="w-7 h-7">' +
                         '</div></a>' +
-                    '<button class="mobile-menu-btn lg:hidden mobile-menu-btn-lead" onclick="toggleMobileMenu()" aria-label="Menu">' +
+                    '<button class="mobile-menu-btn lg:hidden mobile-menu-btn-lead" onclick="toggleMobileMenu()" data-i18n-aria="nav.menuAria" aria-label="Menu">' +
                         '<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">' +
                             '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />' +
                         '</svg>' +
@@ -92,12 +109,12 @@
                                         '<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />' +
                                     '</svg>' +
                                 '</div>' +
-                                '<span class="text-white/80 transition-colors duration-200 group-hover:text-[#c7b18f]">Account</span>' +
+                                '<span class="text-white/80 transition-colors duration-200 group-hover:text-[#c7b18f]" data-i18n="account.label">Account</span>' +
                             '</button>' +
                         '</div>' +
                     '</div>' +
 
-                    '<button id="discord-login-btn" class="btn-discord px-5 py-2 rounded-xl text-[0.65rem] font-black uppercase tracking-wide transition-all" aria-label="Sign in with Discord">' +
+                    '<button id="discord-login-btn" class="btn-discord px-5 py-2 rounded-xl text-[0.65rem] font-black uppercase tracking-wide transition-all" data-i18n-aria="nav.signin.aria" aria-label="Sign in with Discord">' +
                         '<svg class="discord-login-icon w-3.5 h-3.5" viewBox="0 0 127.14 96.36" fill="#ffffff" aria-hidden="true">' +
                             '<path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a.41.41,0,0,0-.43.2,72.48,72.48,0,0,0-3.17,6.52,97.26,97.26,0,0,0-29,0,72.84,72.84,0,0,0-3.19-6.52.4.4,0,0,0-.43-.2A105.09,105.09,0,0,0,19.44,8.07a.44.44,0,0,0-.2.07C2.12,34,1.15,59.39,3.46,84.41a.48.48,0,0,0,.19.34A105.77,105.77,0,0,0,35.77,96.36a.42.42,0,0,0,.46-.22,74.22,74.22,0,0,0,6.42-10.38.4.4,0,0,0-.22-.56,68.7,68.7,0,0,1-10-4.76.41.41,0,0,1,0-.69c.83-.62,1.67-1.28,2.46-1.95a.39.39,0,0,1,.41-.05,73.4,73.4,0,0,0,57.48,0,.39.39,0,0,1,.41.05c.79.67,1.63,1.33,2.46,1.95a.41.41,0,0,1,0,.69,68.61,68.61,0,0,1-10,4.76.41.41,0,0,0-.22.56,74.8,74.8,0,0,0,6.43,10.38.42.42,0,0,0,.46.22,105.48,105.48,0,0,0,32.11-11.61.45.45,0,0,0,.19-.34c2.72-28.53-4.67-53.59-20-76.27A.39.39,0,0,0,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.07,65.69,84.69,65.69Z" />' +
                         '</svg>' +
@@ -110,7 +127,7 @@
                             '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" stroke-opacity="0.25" />' +
                             '<path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />' +
                         '</svg>' +
-                        '<span id="discord-login-txt" class="hidden sm:inline">Sign in</span>' +
+                        '<span id="discord-login-txt" class="hidden sm:inline" data-i18n="nav.signin">Sign in</span>' +
                     '</button>' +
 
                     langButton() +
@@ -136,6 +153,224 @@
         '</nav>';
     }
 
+    function closeAllDrops(except)
+    {
+        document.querySelectorAll('.top-drop-wrap.is-open').forEach(function (wrap)
+        {
+            if(wrap === except) return;
+            wrap.classList.remove('is-open');
+            const btn = wrap.querySelector('.top-drop-btn');
+            if(btn) btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    function openDrop(wrap)
+    {
+        if(!wrap || wrap.classList.contains('is-open')) return;
+        closeAllDrops(wrap);
+        wrap.classList.add('is-open');
+        const btn = wrap.querySelector('.top-drop-btn');
+        if(btn) btn.setAttribute('aria-expanded', 'true');
+    }
+
+    function wireDropdowns()
+    {
+        if(window.__topbarDropsWired) return;
+        window.__topbarDropsWired = true;
+
+        document.addEventListener('click', function (e)
+        {
+            const btn = e.target && e.target.closest ? e.target.closest('.top-drop-btn') : null;
+            if(btn)
+            {
+                e.preventDefault();
+                e.stopPropagation();
+                const wrap = btn.closest('.top-drop-wrap');
+                // Pointer hover may have opened it a moment before the click landed –
+                // treat that click as confirmation, not a toggle closed.
+                if(wrap.dataset.hoverOpened === '1')
+                {
+                    delete wrap.dataset.hoverOpened;
+                    openDrop(wrap);
+                    return;
+                }
+                if(wrap.classList.contains('is-open')) closeAllDrops(null);
+                else openDrop(wrap);
+                return;
+            }
+            const link = e.target && e.target.closest ? e.target.closest('.top-drop-wrap a') : null;
+            if(link)
+            {
+                // Let the navigation happen, but never leave a panel hanging.
+                closeAllDrops(null);
+                return;
+            }
+            if(!e.target || !e.target.closest || !e.target.closest('.top-drop-wrap')) closeAllDrops(null);
+        }, true);
+
+        document.addEventListener('mouseover', function (e)
+        {
+            // Hover keeps the desktop feel: opening one panel closes any other.
+            const wrap = e.target && e.target.closest ? e.target.closest('.top-drop-wrap') : null;
+            if(wrap && window.matchMedia('(hover:hover) and (min-width:1024px)').matches)
+            {
+                if(!wrap.classList.contains('is-open'))
+                {
+                    openDrop(wrap);
+                    wrap.dataset.hoverOpened = '1';
+                }
+            }
+        });
+
+        document.addEventListener('keydown', function (e)
+        {
+            if(e.key === 'Escape') closeAllDrops(null);
+        });
+
+        window.addEventListener('resize', function () { closeAllDrops(null); });
+        // Any scroll past the bar should dismiss the panel rather than drift with it.
+        window.addEventListener('scroll', function () { closeAllDrops(null); }, { passive: true });
+    }
+
+    // ── Page transition loading screen ────────────────────────────────────────
+    // Shown for internal link navigations after a short delay (so instant loads
+    // never flash). ESC plays the browser stop button: the veil lifts and the
+    // cancelled navigation leaves the current page untouched.
+    function ensureLoaderStyles()
+    {
+        if(document.getElementById('sheldon-loader-styles')) return;
+        const css =
+            '#sheldon-pageloader{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;' +
+                'background:radial-gradient(70% 60% at 50% 35%,rgba(230,200,146,.14),transparent 62%),radial-gradient(60% 50% at 50% 100%,rgba(88,101,242,.12),transparent 60%),#090807;' +
+                'color:#f4efe7;font-family:Inter,system-ui,-apple-system,sans-serif;opacity:0;transition:opacity .22s ease;pointer-events:none}' +
+            '#sheldon-pageloader.show{opacity:1;pointer-events:auto}' +
+            '#sheldon-pageloader .pl-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 34px;border-radius:28px;' +
+                'background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);' +
+                'box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}' +
+            '#sheldon-pageloader .pl-logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(140deg,#f0d7a8,#a87c46);display:flex;align-items:center;justify-content:center;' +
+                'box-shadow:0 14px 30px rgba(199,157,97,.28);overflow:hidden}' +
+            '#sheldon-pageloader .pl-logo img{width:34px;height:34px;display:block;object-fit:contain}' +
+            '#sheldon-pageloader .pl-title{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:18px;font-weight:600;letter-spacing:-.02em;color:#fbf6ee}' +
+            '#sheldon-pageloader .pl-sub{font-size:12px;color:#a79e90;margin-top:-6px}' +
+            '#sheldon-pageloader .pl-bar{width:190px;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}' +
+            '#sheldon-pageloader .pl-bar i{display:block;width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,#c79d61,#f5e2bd);animation:plSlide 1.15s ease-in-out infinite}' +
+            '@keyframes plSlide{0%{transform:translateX(-110%)}100%{transform:translateX(240%)}}' +
+            '#sheldon-pageloader .pl-hint{font-size:10.5px;color:#7d7467;margin-top:10px;text-align:center}';
+        const el = document.createElement('style');
+        el.id = 'sheldon-loader-styles';
+        el.textContent = css;
+        document.head.appendChild(el);
+    }
+
+    let loaderEl = null;
+    let loaderTimer = null;
+    let navPending = false;
+
+    function ensureLoader()
+    {
+        if(loaderEl) return loaderEl;
+        ensureLoaderStyles();
+        loaderEl = document.createElement('div');
+        loaderEl.id = 'sheldon-pageloader';
+        loaderEl.setAttribute('role', 'status');
+        loaderEl.setAttribute('aria-live', 'polite');
+        loaderEl.innerHTML =
+            '<div class="pl-card">' +
+                '<div class="pl-logo"><img src="/favicon/icon.png" alt=""></div>' +
+                '<div class="pl-title" data-i18n="loader.title">Please wait</div>' +
+                '<div class="pl-sub" data-pl-page data-i18n="loader.loadingNext">Loading the next page…</div>' +
+                '<div class="pl-bar"><i></i></div>' +
+            '</div>' +
+            '<div class="pl-hint" data-i18n="loader.cancelHint">Press ESC or the browser stop button to cancel</div>';
+        document.body.appendChild(loaderEl);
+        try { if(window.SheldonLang && typeof window.SheldonLang.applyStrings === 'function') window.SheldonLang.applyStrings(); } catch (e) {}
+        return loaderEl;
+    }
+
+    function hideLoader()
+    {
+        if(loaderTimer) { clearTimeout(loaderTimer); loaderTimer = null; }
+        navPending = false;
+        if(loaderEl) loaderEl.classList.remove('show');
+    }
+
+    function wirePageLoader()
+    {
+        if(window.__sheldonPageLoaderWired) return;
+        window.__sheldonPageLoaderWired = true;
+
+        document.addEventListener('click', function (e)
+        {
+            if(e.defaultPrevented) return;
+            if(e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if(!a) return;
+            if(a.target && a.target !== '_self') return;
+            if(a.hasAttribute('download')) return;
+            const raw = a.getAttribute('href') || '';
+            if(!raw || raw.charAt(0) === '#' || /^(javascript|mailto|tel|sms|blob|data):/i.test(raw)) return;
+            let url;
+            try { url = new URL(raw, location.href); } catch (err) { return; }
+            if(url.origin !== location.origin) return;
+            if(url.pathname === location.pathname && url.search === location.search) return;
+
+            const loader = ensureLoader();
+            const pageEl = loader.querySelector('[data-pl-page]');
+            if(pageEl)
+            {
+                const label = (a.textContent || '').replace(/\s+/g, ' ').trim();
+                if(label) pageEl.removeAttribute('data-i18n');
+                pageEl.textContent = label ? T('loader.opening', 'Opening {page}…', { page: label.slice(0, 48) }) : T('loader.loadingNext', 'Loading the next page…');
+            }
+            if(loaderTimer) clearTimeout(loaderTimer);
+            navPending = true;
+            loaderTimer = setTimeout(function ()
+            {
+                loaderTimer = null;
+                if(navPending && loader) loader.classList.add('show');
+            }, 90);
+        });
+
+        // ESC = stop. The browser stops the pending navigation; the veil drops too.
+        window.addEventListener('keydown', function (e)
+        {
+            if(e.key === 'Escape' && loaderEl && loaderEl.classList.contains('show'))
+            {
+                try { window.stop(); } catch (err) {}
+                hideLoader();
+            }
+        }, true);
+
+        window.addEventListener('pageshow', hideLoader);
+        document.addEventListener('visibilitychange', function ()
+        {
+            if(document.visibilityState === 'visible') hideLoader();
+        });
+    }
+
+    // Homepage only: the bar floats transparent over the hero until the page scrolls.
+    // topbar.js runs before the hero markup exists on the landing page, so the
+    // homepage check waits for DOMContentLoaded.
+    function wireTransparentTopbar()
+    {
+        function wire()
+        {
+            if(!document.getElementById('hero-cta')) return;
+            const nav = document.querySelector('nav.fixed.top-0');
+            if(!nav || nav.dataset.atTopWired) return;
+            nav.dataset.atTopWired = '1';
+            function sync()
+            {
+                nav.classList.toggle('is-at-top', (window.scrollY || window.pageYOffset || 0) < 8);
+            }
+            sync();
+            window.addEventListener('scroll', sync, { passive: true });
+            window.addEventListener('pageshow', sync);
+        }
+        if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+        else wire();
+    }
+
     function injectTopbar()
     {
         ensureTopbarStyles();
@@ -143,7 +378,10 @@
         if(!placeholder || placeholder.dataset.topbarInjected) return;
         placeholder.dataset.topbarInjected = '1';
         placeholder.outerHTML = navMarkup();
+        wireTransparentTopbar();
         wireTryButtons();
+        wireDropdowns();
+        wirePageLoader();
         ensureLanguage();
     }
 
@@ -185,7 +423,8 @@
         // Tailwind classes in the markup stay as progressive enhancement.
         const css =
             // Fixed bar shell – no Tailwind needed.
-            'nav.fixed.top-0{position:fixed;top:0;left:0;right:0;width:100%;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1)}' +
+            'nav.fixed.top-0{position:fixed;top:0;left:0;right:0;width:100%;z-index:100;background:#0a0a0a;border-bottom:1px solid rgba(255,255,255,.1);transition:background .25s ease,border-bottom-color .25s ease}' +
+            'nav.fixed.top-0.is-at-top{background:transparent!important;border-bottom-color:transparent!important}' +
             '.nav-shell{max-width:1400px;margin:0 auto;padding:0 1rem;height:64px;display:flex;align-items:center;justify-content:space-between;gap:1rem}' +
             '@media(min-width:768px){.nav-shell{padding:0 2rem}}' +
             '.nav-shell>div{display:flex;align-items:center;gap:.5rem;min-width:0}' +
@@ -196,20 +435,27 @@
             '.logo-box img{width:1.75rem;height:1.75rem;display:block}' +
             // Desktop dropdown tabs – visible on desktop even if a page defines
             // `.hidden !important` (that rule beat Tailwind's `lg:flex` before).
-            '.nav-tabs-desktop{display:flex!important;align-items:center;gap:.125rem}' +
+            '.nav-tabs-desktop{display:flex!important;align-items:center;gap:.125rem;position:relative}' +
+            '.top-drop-wrap{position:relative}' +
+            '.top-drop-wrap.is-open{z-index:500}' +
             '.top-link{display:flex;align-items:center;gap:.35rem;padding:.5rem .75rem;font-size:14px;font-weight:600;color:rgba(255,255,255,.7);transition:color .2s;white-space:nowrap;background:none;border:none;cursor:pointer;font-family:inherit}' +
-            '.top-link:hover{color:#fff}' +
-            // Dropdown panel positioning without Tailwind's absolute/opacity utils.
-            '.relative.group{position:relative}' +
-            '.relative.group>div.absolute{position:absolute;top:100%;left:0;padding-top:.5rem;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .2s,visibility .2s,transform .2s}' +
-            '.relative.group:hover>div.absolute,.relative.group:focus-within>div.absolute{opacity:1;visibility:visible;transform:none}' +
+            '.top-link:hover,.top-drop-wrap.is-open>.top-link{color:#fff}' +
+            // Panels: hidden until their own wrap is open, high stacking so an open
+            // panel never slides under the next tab (the old hover CSS let both
+            // neighbours paint at once and overlap).
+            '.top-drop{position:absolute;top:100%;left:0;z-index:600;padding-top:.5rem;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(4px);transition:opacity .18s ease,visibility .18s ease,transform .18s ease}' +
+            '.top-drop-wrap.is-open>.top-drop{opacity:1;visibility:visible;pointer-events:auto;transform:none}' +
+            '.top-drop-panel{min-width:240px;background:#111;border:1px solid rgba(255,255,255,.1);border-radius:1rem;padding:.5rem;box-shadow:0 30px 70px rgba(0,0,0,.65)}' +
+            '.top-drop-win{width:16px;height:16px;object-fit:contain;flex:none}' +
             // Hamburger hidden on desktop by default.
             '.mobile-menu-btn{display:none!important;background:none;border:0;color:#fff;cursor:pointer;padding:8px}' +
             '.mobile-menu-btn svg{width:1.5rem;height:1.5rem;display:block}' +
-            // Language label + chevron: icon-only on mobile, labeled on desktop.
+            // Language label + chevron: flag-only on mobile, labeled on desktop.
             // Beats both Tailwind's `hidden lg:inline` and any page global.
             '[data-lang-current]{display:none}' +
             '[data-lang-btn]>svg:last-child{display:none}' +
+            '[data-lang-flag]{display:inline-flex;align-items:center;justify-content:center;line-height:0}' +
+            '[data-lang-flag] svg,[data-lang-flag] img{width:20px;height:14px;border-radius:2px;display:block;object-fit:cover}' +
             '@media(min-width:1024px){[data-lang-current]{display:inline!important}[data-lang-btn]>svg:last-child{display:inline-block!important}}' +
             // Sign-in label: icon-only on small screens.
             '#discord-login-txt{display:none}' +
@@ -243,7 +489,7 @@
             '.mobile-menu{display:none!important;position:fixed;top:64px;left:0;right:0;z-index:999;' +
                 'max-height:calc(100vh - 64px);overflow-y:auto;-webkit-overflow-scrolling:touch;' +
                 'flex-direction:column;gap:1rem;padding:1rem 1.25rem 1.5rem;' +
-                'background:rgba(5,5,5,.98);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);' +
+                'background:#050505;' +
                 'border-bottom:1px solid rgba(255,255,255,.1)}' +
             '.mobile-menu.show{display:flex!important}' +
             // Mobile has no room for two groups, so flatten them into one flex row

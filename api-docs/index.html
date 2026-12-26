@@ -24,8 +24,8 @@
     <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='../tailwind-fallback.css';document.head.appendChild(f)"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="icon" href="../favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
@@ -441,6 +441,9 @@
                 margin-left: 0;
             }
         }
+        .endpoint-card a { color: #c7b18f; text-decoration: none; }
+        .endpoint-card a:hover { text-decoration: underline; }
+        .rate-limit-note strong { color: #c7b18f; font-weight: inherit; }
     </style>
     <script src="https://anything-advertising.com/ads/embed/7KGYPBqUQxon03Cj8RKttdgr6PuZCfh6.js" async></script>
 </head>
@@ -455,20 +458,20 @@
 
     <button id="docsSidebarToggle" class="fixed left-4 top-24 z-[997] glass-nav hidden items-center gap-2 px-3 py-2 rounded-xl text-[0.65rem] font-black uppercase tracking-widest text-neutral-300 cursor-pointer" onclick="document.getElementById('docsSidebar').classList.toggle('open')">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        Contents
+        <span data-i18n="api.contents">Contents</span>
     </button>
 
     <!-- Sidebar -->
     <aside class="sidebar" id="docsSidebar">
         <div class="sidebar-section">
-            <div class="sidebar-title">Getting Started</div>
-            <a class="sidebar-link" href="#introduction">Introduction</a>
-            <a class="sidebar-link" href="#authentication">Authentication</a>
-            <a class="sidebar-link" href="#rate-limiting">Rate Limiting</a>
-            <a class="sidebar-link" href="#errors">Errors</a>
+            <div class="sidebar-title" data-i18n="api.toc.gettingStarted">Getting Started</div>
+            <a class="sidebar-link" href="#introduction" data-i18n="api.toc.introduction">Introduction</a>
+            <a class="sidebar-link" href="#authentication" data-i18n="api.auth.title">Authentication</a>
+            <a class="sidebar-link" href="#rate-limiting" data-i18n="api.rateLimit.title">Rate Limiting</a>
+            <a class="sidebar-link" href="#errors" data-i18n="api.toc.errors">Errors</a>
         </div>
         <div class="sidebar-section">
-            <div class="sidebar-title">Endpoints</div>
+            <div class="sidebar-title" data-i18n="api.toc.endpoints">Endpoints</div>
             <a class="sidebar-link" href="#myavailable">
                 <span class="method">POST</span>
                 /myavailable
@@ -492,30 +495,30 @@
     <main class="main-content">
         <div class="max-w-4xl mx-auto">
             <div class="mb-12">
-                <h1 class="text-4xl md:text-5xl font-black tracking-tighter text-white mb-4">Reseller API</h1>
-                <p class="text-neutral-500 text-sm">Programmatically manage your licenses with our REST API.</p>
+                <h1 class="text-4xl md:text-5xl font-black tracking-tighter text-white mb-4" data-i18n="api.title">Reseller API</h1>
+                <p class="text-neutral-500 text-sm" data-i18n="api.subtitle">Programmatically manage your licenses with our REST API.</p>
             </div>
 
             <!-- Base URL -->
             <div class="endpoint-card" id="introduction">
-                <h2 class="text-xl font-bold text-white mb-4">Base URL</h2>
+                <h2 class="text-xl font-bold text-white mb-4" data-i18n="api.baseUrl.title">Base URL</h2>
                 <pre><code class="language-python code-block"># Your API base URL:
 __BASE_URL__/reseller
 
 # Example full endpoint:
 __BASE_URL__/reseller/myavailable</code></pre>
-                <p class="text-neutral-500 text-xs mt-4">Generate your API key in the <a href="../resellers/" class="text-[#c7b18f] hover:underline">Reseller Dashboard</a> under Settings.</p>
+                <p class="text-neutral-500 text-xs mt-4" data-i18n-html="api.baseUrl.note">Generate your API key in the <a href="../resellers/">Reseller Dashboard</a> under Settings.</p>
             </div>
 
             <!-- Authentication Section -->
             <div class="endpoint-card" id="authentication">
-                <h2 class="text-xl font-bold text-white mb-4">Authentication</h2>
-                <p class="text-neutral-400 text-sm mb-4">All API requests require your API key passed in the request body:</p>
+                <h2 class="text-xl font-bold text-white mb-4" data-i18n="api.auth.title">Authentication</h2>
+                <p class="text-neutral-400 text-sm mb-4" data-i18n="api.auth.desc">All API requests require your API key passed in the request body:</p>
                 <pre><code class="language-json code-block">{
   "api_token": "YOUR_API_KEY",
   // ... other parameters
 }</code></pre>
-                <p class="text-neutral-500 text-xs mt-4">Keep your API key secret. It provides full access to your reseller account.</p>
+                <p class="text-neutral-500 text-xs mt-4" data-i18n="api.auth.note">Keep your API key secret. It provides full access to your reseller account.</p>
             </div>
 
             <!-- Endpoints -->
@@ -526,7 +529,7 @@ __BASE_URL__/reseller/myavailable</code></pre>
                         <span class="method-badge" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">GET</span>
                         <span class="ml-2 font-mono">/myavailable</span>
                     </h2>
-                    <p class="text-neutral-400 text-sm mb-4">Returns all available licenses that are not yet resold.</p>
+                    <p class="text-neutral-400 text-sm mb-4" data-i18n="api.myavailable.desc">Returns all available licenses that are not yet resold.</p>
                     
                     <div class="lang-tabs">
                         <div class="lang-tab js-tab active" onclick="switchTab(this, 'myavailable', 'js')" role="tab" aria-label="JavaScript" aria-selected="true">
@@ -559,7 +562,7 @@ response = requests.get(
 print(response.json())</code></pre>
                     </div>
 
-                    <h3 class="text-sm font-bold text-white mb-2 mt-4">Response</h3>
+                    <h3 class="text-sm font-bold text-white mb-2 mt-4" data-i18n="api.response">Response</h3>
                     <pre><code class="language-json code-block">{
   "ok": true,
   "licenses": [
@@ -579,27 +582,27 @@ print(response.json())</code></pre>
                         <span class="method-badge" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">GET</span>
                         <span class="ml-2 font-mono">/licenseinfo</span>
                     </h2>
-                    <p class="text-neutral-400 text-sm mb-4">Get information about a specific license.</p>
+                    <p class="text-neutral-400 text-sm mb-4" data-i18n="api.licenseinfo.desc">Get information about a specific license.</p>
                     
-                    <h3 class="text-sm font-bold text-white mb-2">Query Parameters</h3>
+                    <h3 class="text-sm font-bold text-white mb-2" data-i18n="api.queryParams">Query Parameters</h3>
                     <table class="param-table mb-4">
                         <thead>
                             <tr>
-                                <th>Parameter</th>
-                                <th>Type</th>
-                                <th>Description</th>
+                                <th data-i18n="api.col.parameter">Parameter</th>
+                                <th data-i18n="api.col.type">Type</th>
+                                <th data-i18n="api.col.description">Description</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td><span class="param-name">api_token</span></td>
                                 <td><span class="param-type">string</span></td>
-                                <td class="text-neutral-400">Your API key</td>
+                                <td class="text-neutral-400" data-i18n="api.field.apiToken">Your API key</td>
                             </tr>
                             <tr>
                                 <td><span class="param-name">license</span></td>
                                 <td><span class="param-type">string</span></td>
-                                <td class="text-neutral-400">The license key</td>
+                                <td class="text-neutral-400" data-i18n="api.field.licenseInfo">The license key</td>
                             </tr>
                         </tbody>
                     </table>
@@ -638,7 +641,7 @@ response = requests.get(
 print(response.json())</code></pre>
                     </div>
 
-                    <h3 class="text-sm font-bold text-white mb-2 mt-4">Response</h3>
+                    <h3 class="text-sm font-bold text-white mb-2 mt-4" data-i18n="api.response">Response</h3>
                     <pre><code class="language-json code-block">{
   "ok": true,
   "info": {
@@ -658,7 +661,7 @@ print(response.json())</code></pre>
                         <span class="method-badge" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">GET</span>
                         <span class="ml-2 font-mono">/fetchlicense</span>
                     </h2>
-                    <p class="text-neutral-400 text-sm mb-4">Get a random available license from your stock.</p>
+                    <p class="text-neutral-400 text-sm mb-4" data-i18n="api.fetchlicense.desc">Get a random available license from your stock.</p>
                     
                     <div class="lang-tabs">
                         <div class="lang-tab js-tab active" onclick="switchTab(this, 'fetchlicense', 'js')" role="tab" aria-label="JavaScript" aria-selected="true">
@@ -691,7 +694,7 @@ response = requests.get(
 print(response.json())</code></pre>
                     </div>
 
-                    <h3 class="text-sm font-bold text-white mb-2 mt-4">Response</h3>
+                    <h3 class="text-sm font-bold text-white mb-2 mt-4" data-i18n="api.response">Response</h3>
                     <pre><code class="language-json code-block">{
   "ok": true,
   "license": {
@@ -707,32 +710,32 @@ print(response.json())</code></pre>
                         <span class="method-badge method-post">POST</span>
                         <span class="ml-2 font-mono">/assignlicense</span>
                     </h2>
-                    <p class="text-neutral-400 text-sm mb-4">Assign a license to a Discord user.</p>
+                    <p class="text-neutral-400 text-sm mb-4" data-i18n="api.assignlicense.desc">Assign a license to a Discord user.</p>
                     
-                    <h3 class="text-sm font-bold text-white mb-2">Request Body</h3>
+                    <h3 class="text-sm font-bold text-white mb-2" data-i18n="api.requestBody">Request Body</h3>
                     <table class="param-table mb-4">
                         <thead>
                             <tr>
-                                <th>Parameter</th>
-                                <th>Type</th>
-                                <th>Description</th>
+                                <th data-i18n="api.col.parameter">Parameter</th>
+                                <th data-i18n="api.col.type">Type</th>
+                                <th data-i18n="api.col.description">Description</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td><span class="param-name">api_token</span></td>
                                 <td><span class="param-type">string</span></td>
-                                <td class="text-neutral-400">Your API key</td>
+                                <td class="text-neutral-400" data-i18n="api.field.apiToken">Your API key</td>
                             </tr>
                             <tr>
                                 <td><span class="param-name">license</span></td>
                                 <td><span class="param-type">string</span></td>
-                                <td class="text-neutral-400">The license key to assign</td>
+                                <td class="text-neutral-400" data-i18n="api.field.licenseAssign">The license key to assign</td>
                             </tr>
                             <tr>
                                 <td><span class="param-name">discord_user_id</span></td>
                                 <td><span class="param-type">string</span></td>
-                                <td class="text-neutral-400">Discord user ID to assign to</td>
+                                <td class="text-neutral-400" data-i18n="api.field.discordUserId">Discord user ID to assign to</td>
                             </tr>
                         </tbody>
                     </table>
@@ -780,7 +783,7 @@ response = requests.post(
 print(response.json())</code></pre>
                     </div>
 
-                    <h3 class="text-sm font-bold text-white mb-2 mt-4">Response</h3>
+                    <h3 class="text-sm font-bold text-white mb-2 mt-4" data-i18n="api.response">Response</h3>
                     <pre><code class="language-json code-block">{
   "ok": true,
   "message": "License assigned successfully"
@@ -790,8 +793,8 @@ print(response.json())</code></pre>
 
             <!-- Rate Limiting -->
             <div class="endpoint-card mt-8" id="rate-limiting">
-                <h2 class="text-xl font-bold text-white mb-4">Rate Limiting</h2>
-                <p class="text-neutral-400 text-sm">API requests are limited to <span class="text-[#c7b18f]">100 requests per minute</span> per API key. If you exceed this limit, you'll receive:</p>
+                <h2 class="text-xl font-bold text-white mb-4" data-i18n="api.rateLimit.title">Rate Limiting</h2>
+                <p class="text-neutral-400 text-sm rate-limit-note" data-i18n-html="api.rateLimit.desc">API requests are limited to <strong>100 requests per minute</strong> per API key. If you exceed this limit, you'll receive:</p>
                 <pre><code class="language-json code-block mt-4">{
   "ok": false,
   "message": "Rate limit exceeded. Try again later."
@@ -800,8 +803,8 @@ print(response.json())</code></pre>
 
             <!-- Error Responses -->
             <div class="endpoint-card" id="errors">
-                <h2 class="text-xl font-bold text-white mb-4">Error Responses</h2>
-                <p class="text-neutral-400 text-sm mb-4">All errors follow this format:</p>
+                <h2 class="text-xl font-bold text-white mb-4" data-i18n="api.errors.title">Error Responses</h2>
+                <p class="text-neutral-400 text-sm mb-4" data-i18n="api.errors.desc">All errors follow this format:</p>
                 <pre><code class="language-json code-block">{
   "ok": false,
   "message": "Error description here"

@@ -25,8 +25,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="https://js.stripe.com/v3/"></script>
-    <link rel="icon" href="../favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <meta http-equiv="Permissions-Policy" content="compute-pressure=()">
@@ -57,6 +57,12 @@
             return window.currentPricing?.totalProfit || 0;
         };
 
+        window.couponNotice = '';
+        function T(key, fallback, vars) {
+            try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+            catch (e) { return fallback; }
+        }
+
         window.fetchPriceFromApi = async function() {
             if (!window.basePrice || !window.productKey) {
                 return;
@@ -65,7 +71,7 @@
             if(window.productKey === 'free')
             {
                 const totalEl = document.getElementById('final-total-price');
-                if(totalEl) totalEl.textContent = `${(window.basePrice * window.quantity).toFixed(1)} Balance`;
+                if(totalEl) totalEl.textContent = `${(window.basePrice * window.quantity).toFixed(1)} ${T('checkout.balance', 'Balance')}`;
                 return;
             }
             
@@ -169,15 +175,16 @@ if (couponDiscountEl) {
 const couponStatus = document.getElementById('coupon-status');
 const removeCouponBtn = document.getElementById('remove-coupon-btn');
 if (window.couponCode && window.currentPricing) {
+    window.couponNotice = '';
     if (couponDiscount > 0) {
         if (couponStatus) {
-            couponStatus.textContent = `Coupon "${window.currentPricing.couponCode}" applied!`;
+            couponStatus.textContent = T('checkout.coupon.applied', 'Coupon "{code}" applied!', { code: window.currentPricing.couponCode });
             couponStatus.style.color = '#22c55e';
         }
         if (removeCouponBtn) removeCouponBtn.style.display = 'inline-block';
     } else if (!couponDiscount && window.couponCode) {
         if (couponStatus) {
-            couponStatus.textContent = 'Invalid or expired coupon code';
+            couponStatus.textContent = T('checkout.coupon.invalid', 'Invalid or expired coupon code');
             couponStatus.style.color = '#ef4444';
         }
         if (removeCouponBtn) removeCouponBtn.style.display = 'inline-block';
@@ -196,11 +203,11 @@ if (window.couponCode && window.currentPricing) {
             if (upsellMsgEl) {
                 const qty = window.quantity;
                 let msg = '';
-                if (qty >= 1 && qty <= 2) msg = 'Add 3 more to unlock 20% discount!';
-                else if (qty >= 3 && qty <= 4) msg = 'Add 2 more to unlock 27% discount!';
-                else if (qty >= 5 && qty <= 7) msg = 'Add 1 more to unlock 33% discount!';
-                else if (qty >= 8 && qty <= 10) msg = 'Add 1 more to unlock 39% discount!';
-                else if (qty >= 11) msg = 'Max discount achieved!';
+                if (qty >= 1 && qty <= 2) msg = T('checkout.upsell.add3', 'Add 3 more to unlock 20% discount!');
+                else if (qty >= 3 && qty <= 4) msg = T('checkout.upsell.add2', 'Add 2 more to unlock 27% discount!');
+                else if (qty >= 5 && qty <= 7) msg = T('checkout.upsell.add1a', 'Add 1 more to unlock 33% discount!');
+                else if (qty >= 8 && qty <= 10) msg = T('checkout.upsell.add1b', 'Add 1 more to unlock 39% discount!');
+                else if (qty >= 11) msg = T('checkout.upsell.max', 'Max discount achieved!');
                 upsellMsgEl.textContent = msg;
             }
             
@@ -221,15 +228,19 @@ if (window.couponCode && window.currentPricing) {
 
             const code = input.value.trim();
             if (!code) {
-                status.textContent = 'Enter a coupon code';
-                status.style.color = '#ef4444';
+                window.couponNotice = 'enter';
+                if (status) {
+                    status.textContent = T('checkout.coupon.enter', 'Enter a coupon code');
+                    status.style.color = '#ef4444';
+                }
                 return;
             }
 
             window.couponCode = code;
             window.couponApplied = false;
+            window.couponNotice = 'applying';
             if (status) {
-                status.textContent = 'Applying...';
+                status.textContent = T('checkout.coupon.applying', 'Applying...');
                 status.style.color = '#c7b18f';
             }
             window.fetchPriceFromApi();
@@ -238,6 +249,7 @@ if (window.couponCode && window.currentPricing) {
         window.removeCoupon = function() {
             window.couponCode = '';
             window.couponApplied = false;
+            window.couponNotice = '';
             const input = document.getElementById('coupon-input');
             const status = document.getElementById('coupon-status');
             if (input) input.value = '';
@@ -245,6 +257,23 @@ if (window.couponCode && window.currentPricing) {
             window.fetchPriceFromApi();
         }
         
+        // Re-render JS-built copy (prices/upsell/coupon state) when the site language changes.
+        window.refreshCheckoutI18n = function() {
+            if (!document.getElementById('payment-form')) return;
+            window.updatePriceDisplay();
+            if (!window.couponNotice) return;
+            const status = document.getElementById('coupon-status');
+            if (!status) return;
+            if (window.couponNotice === 'enter') {
+                status.textContent = T('checkout.coupon.enter', 'Enter a coupon code');
+                status.style.color = '#ef4444';
+            } else if (window.couponNotice === 'applying') {
+                status.textContent = T('checkout.coupon.applying', 'Applying...');
+                status.style.color = '#c7b18f';
+            }
+        };
+        window.addEventListener('sheldon:lang', function() { window.refreshCheckoutI18n(); });
+
         // Personal Use Tooltip
         document.addEventListener('DOMContentLoaded', function() {
             const tooltip = document.getElementById('personal-use-tooltip');
@@ -1053,13 +1082,13 @@ if (window.couponCode && window.currentPricing) {
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M15 19l-7-7 7-7" />
                         </svg>
-                        BACK TO HOME
+                        <span data-i18n="checkout.back">BACK TO HOME</span>
                     </a>
                 </div>
                 <div>
                     <h2 class="text-3xl md:text-3xl font-black tracking-tighter uppercase hacker-text mb-3"
                         id="product-name">{ product_name }</h2>
-                    <p class="text-neutral-400 text-xs leading-relaxed mb-2">
+                    <p class="text-neutral-400 text-xs leading-relaxed mb-2" data-i18n="checkout.afterBuy">
                         After buying you can view your license by clicking your Discord avatar in the topbar.
                     </p>
                     
@@ -1072,16 +1101,18 @@ if (window.couponCode && window.currentPricing) {
                                     <div class="w-10 h-6 bg-white/10 rounded-full peer peer-checked:bg-[#c7b18f]/30 transition-all"></div>
                                     <div class="absolute left-1 top-1 w-4 h-4 bg-white/50 rounded-full transition-all peer-checked:translate-x-4 peer-checked:bg-[#c7b18f]"></div>
                                 </div>
-                                <span class="text-sm font-bold text-white">Personal Use</span>
+                                <span class="text-sm font-bold text-white" data-i18n="checkout.personalUse">Personal Use</span>
                             </label>
                             <span id="personal-use-tooltip-trigger" class="text-neutral-500 hover:text-neutral-300 cursor-help text-xs" style="border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold;">?</span>
                         </div>
                         <div id="personal-use-tooltip" style="visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0.2s ease; position: absolute; top: 100%; left: 0; z-index: 50; margin-top: 8px; padding: 10px 12px; background: rgba(20,20,20,0.98); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; font-size: 11px; color: rgba(255,255,255,0.8); max-width: 260px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
                             <div style="margin-bottom: 6px;">
-                                <span class="font-bold" style="color: #c7b18f;">OFF</span> = For resale (Progressive discounts...)
+                                <span class="font-bold" style="color: #c7b18f;" data-i18n="checkout.personalOff">OFF</span>
+                                <span data-i18n="checkout.personalOffDesc">= For resale (Progressive discounts...)</span>
                             </div>
                             <div>
-                                <span class="font-bold" style="color: #c7b18f;">ON</span> = Personal use only
+                                <span class="font-bold" style="color: #c7b18f;" data-i18n="checkout.personalOn">ON</span>
+                                <span data-i18n="checkout.personalOnDesc">= Personal use only</span>
                             </div>
                         </div>
                     </div>
@@ -1091,45 +1122,45 @@ if (window.couponCode && window.currentPricing) {
                     
                     <!-- Amount + Quantity row -->
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);">Amount:</span>
+                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);" data-i18n="checkout.amount">Amount:</span>
                         <div style="display: flex; align-items: center; gap: 4px;">
-                            <button id="qty-minus" class="qty-btn-compact" style="width: 24px; height: 24px; border-radius: 4px; background: rgba(255,255,255,0.05); color: white; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center;" aria-label="Decrease quantity">−</button>
+                            <button id="qty-minus" class="qty-btn-compact" style="width: 24px; height: 24px; border-radius: 4px; background: rgba(255,255,255,0.05); color: white; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center;" aria-label="Decrease quantity" data-i18n-aria="checkout.qtyDec">−</button>
                             <input type="number" id="qty-value" class="qty-input-compact" value="1" min="1" max="20" style="width: 28px; background: transparent; border: none; color: white; font-size: 12px; font-weight: 400; text-align: center; outline: none; -moz-appearance: textfield; -webkit-appearance: none;">
-                            <button id="qty-plus" class="qty-btn-compact" style="width: 24px; height: 24px; border-radius: 4px; background: rgba(255,255,255,0.05); color: white; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center;" aria-label="Increase quantity">+</button>
+                            <button id="qty-plus" class="qty-btn-compact" style="width: 24px; height: 24px; border-radius: 4px; background: rgba(255,255,255,0.05); color: white; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center;" aria-label="Increase quantity" data-i18n-aria="checkout.qtyInc">+</button>
                         </div>
                     </div>
                     
                     <!-- Subtotal row -->
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);">Subtotal:</span>
+                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);" data-i18n="checkout.subtotal">Subtotal:</span>
                         <span id="subtotal-price" class="text-sm font">€0.00</span>
                     </div>
                     
                     <!-- Discount row -->
                     <div id="discount-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);">Reseller Bulk Discount:</span>
+                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);" data-i18n="checkout.bulkDiscount">Reseller Bulk Discount:</span>
                         <span id="discount-price" class="text-xs font">€0.00</span>
                     </div>
 
                     <!-- Coupon row -->
                     <div id="coupon-row" style="display: none; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);">Coupon Discount:</span>
+                        <span class="text-xs font" style="color: rgba(255,255,255,0.5);" data-i18n="checkout.couponDiscount">Coupon Discount:</span>
                         <span id="coupon-discount-price" class="text-xs font" style="color: #22c55e;">€0.00</span>
                     </div>
 
                     <!-- Coupon input -->
                     <div id="coupon-section">
                     <div style="display: flex; align-items: center; gap: 6px; margin-top: 10px; margin-bottom: 12px;">
-                        <input type="text" id="coupon-input" placeholder="Coupon code" style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 10px; color: white; font-size: 11px; outline: none;">
-                        <button onclick="applyCoupon()" style="background: rgba(199,177,143,0.15); color: #c7b18f; border: 1px solid rgba(199,177,143,0.3); border-radius: 6px; padding: 6px 12px; font-size: 10px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.2s; white-space: nowrap;">Apply</button>
-                        <button onclick="removeCoupon()" id="remove-coupon-btn" style="display: none; background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); border-radius: 6px; padding: 6px 10px; font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap;">X</button>
+                        <input type="text" id="coupon-input" placeholder="Coupon code" data-i18n-ph="checkout.couponPh" style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 10px; color: white; font-size: 11px; outline: none;">
+                        <button onclick="applyCoupon()" style="background: rgba(199,177,143,0.15); color: #c7b18f; border: 1px solid rgba(199,177,143,0.3); border-radius: 6px; padding: 6px 12px; font-size: 10px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.2s; white-space: nowrap;" data-i18n="checkout.apply">Apply</button>
+                        <button onclick="removeCoupon()" id="remove-coupon-btn" aria-label="Remove coupon" title="Remove coupon" data-i18n-aria="checkout.removeCoupon" data-i18n-title="checkout.removeCoupon" style="display: none; background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); border-radius: 6px; padding: 6px 10px; font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap;">X</button>
                     </div>
                     <div id="coupon-status" style="font-size: 10px; margin-top: -6px; margin-bottom: 10px; min-height: 14px;"></div>
                     </div>
                     
                     <!-- Total row -->
                     <div style="display: flex; align-items: center; justify-content: space-between;">
-                        <span class="text-lg font-bold text-white">Total:</span>
+                        <span class="text-lg font-bold text-white" data-i18n="checkout.total">Total:</span>
                         <span id="final-total-price" class="text-2xl font-bold">€0.00</span>
                     </div>
                     
@@ -1143,9 +1174,9 @@ if (window.couponCode && window.currentPricing) {
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                         </svg>
                     </div>
-                    <h2 class="text-xl font-bold text-white mb-2">Login Required</h2>
-                    <p class="text-neutral-400 text-sm mb-6">You must be logged in to complete a purchase.</p>
-                    <button class="discord-login-btn btn-action" style="padding: 14px 32px;">Login with Discord</button>
+                    <h2 class="text-xl font-bold text-white mb-2" data-i18n="checkout.login.title">Login Required</h2>
+                    <p class="text-neutral-400 text-sm mb-6" data-i18n="checkout.login.desc">You must be logged in to complete a purchase.</p>
+                    <button class="discord-login-btn btn-action" style="padding: 14px 32px;" data-i18n="checkout.login.btn">Login with Discord</button>
                 </div>
 
                 <div class="payment-form" id="payment-form" style="display: none;">
@@ -1159,14 +1190,14 @@ if (window.couponCode && window.currentPricing) {
                     </div> -->
                     <div id="ticket-section" style="display: none; width: 100%; max-width: 500px; margin-top: -16px;">
                         <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px 28px 20px; text-align: left;">
-                            <h3 style="font-size: 15px; font-weight: 800; color: white; margin-bottom: 8px; text-align: center;">Create Purchase Ticket</h3>
-                            <p style="font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 20px;">
+                            <h3 style="font-size: 15px; font-weight: 800; color: white; margin-bottom: 8px; text-align: center;" data-i18n="checkout.ticket.title">Create Purchase Ticket</h3>
+                            <p style="font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 20px;" data-i18n="checkout.ticket.desc">
                                 Our team will process your order and deliver your license(s) once payment is confirmed.
                             </p>
-                             <p style="font-size: 10px; color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 20px; margin-top: -10px;">
+                             <p style="font-size: 10px; color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 20px; margin-top: -10px;" data-i18n="checkout.ticket.cryptoNote">
                                 Crypto payments are only available. As I've been restricted from formal services once too many times.
                             </p>
-                            <button id="create-ticket-btn" style="background: #c7b18f; color: black; font-weight: 800; width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.3s;">
+                            <button id="create-ticket-btn" style="background: #c7b18f; color: black; font-weight: 800; width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.3s;" data-i18n="checkout.ticket.create">
                                 Create Purchase Ticket
                             </button>
                             <div id="ticket-status" style="display: none; margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 11px; font-weight: 700;"></div>
@@ -1175,47 +1206,47 @@ if (window.couponCode && window.currentPricing) {
 
                     <div id="planb-section" style="display: none; width: 100%; max-width: 500px; margin-top: -16px;">
                         <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px 28px 20px; text-align: left;">
-                            <h3 style="font-size: 15px; font-weight: 800; color: white; margin-bottom: 8px; text-align: center;">Pay with Crypto – Plan B</h3>
-                            <p style="font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 12px;">
+                            <h3 style="font-size: 15px; font-weight: 800; color: white; margin-bottom: 8px; text-align: center;" data-i18n="checkout.planb.title">Pay with Crypto – Plan B</h3>
+                            <p style="font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 12px;" data-i18n="checkout.planb.desc">
                                 Send the exact amount to one of the wallets below, then confirm your payment.
                             </p>
 
                             <div id="planb-step-pay">
                                 <div id="planb-wallets" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;"></div>
-                                <button id="planb-paid-btn" style="background: #c7b18f; color: black; font-weight: 800; width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.3s;">
+                                <button id="planb-paid-btn" style="background: #c7b18f; color: black; font-weight: 800; width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.3s;" data-i18n="checkout.planb.paid">
                                     I've Paid – Confirm Payment
                                 </button>
                             </div>
 
                             <div id="planb-step-submit" style="display: none;">
                                 <div style="background: rgba(199,177,143,0.07); border: 1px solid rgba(199,177,143,0.25); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
-                                    <p style="font-size: 12px; font-weight: 800; color: #c7b18f; margin-bottom: 8px;">Who bought this? <span style="font-weight: 400; color: rgba(255,255,255,0.5);">– skip if your shop auto-reports sales</span></p>
-                                    <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;">Customer Discord (name or ID)</label>
-                                    <input type="text" id="planb-customer" placeholder="e.g. someuser or 123456789" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: white; font-size: 13px; outline: none; margin-bottom: 10px;">
+                                    <p style="font-size: 12px; font-weight: 800; color: #c7b18f; margin-bottom: 8px;"><span data-i18n="checkout.planb.whoBought">Who bought this?</span> <span style="font-weight: 400; color: rgba(255,255,255,0.5);" data-i18n="checkout.planb.whoBoughtHint">– skip if your shop auto-reports sales</span></p>
+                                    <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;" data-i18n="checkout.planb.customerLabel">Customer Discord (name or ID)</label>
+                                    <input type="text" id="planb-customer" placeholder="e.g. someuser or 123456789" data-i18n-ph="checkout.planb.customerPh" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: white; font-size: 13px; outline: none; margin-bottom: 10px;">
 
-                                    <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;">How did they pay you?</label>
+                                    <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;" data-i18n="checkout.planb.providerLabel">How did they pay you?</label>
                                     <select id="planb-sale-provider" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: white; font-size: 13px; outline: none; margin-bottom: 10px;">
-                                        <option value="manual">Cash / DM / other</option>
-                                        <option value="crypto">Crypto</option>
+                                        <option value="manual" data-i18n="checkout.planb.provider.manual">Cash / DM / other</option>
+                                        <option value="crypto" data-i18n="checkout.planb.provider.crypto">Crypto</option>
                                         <option value="paypal">PayPal</option>
                                         <option value="stripe">Stripe</option>
-                                        <option value="sellix">Sellix / shop</option>
+                                        <option value="sellix" data-i18n="checkout.planb.provider.sellix">Sellix / shop</option>
                                     </select>
 
-                                    <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;">Payment reference (optional)</label>
-                                    <input type="text" id="planb-sale-tx" placeholder="PayPal/Stripe ID or crypto hash – speeds up delivery" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: white; font-size: 13px; outline: none;">
+                                    <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;" data-i18n="checkout.planb.refLabel">Payment reference (optional)</label>
+                                    <input type="text" id="planb-sale-tx" placeholder="PayPal/Stripe ID or crypto hash – speeds up delivery" data-i18n-ph="checkout.planb.refPh" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: white; font-size: 13px; outline: none;">
                                 </div>
 
-                                <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;">Coin Used</label>
+                                <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;" data-i18n="checkout.planb.coinLabel">Coin Used</label>
                                 <select id="planb-coin-select" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: white; font-size: 13px; outline: none; margin-bottom: 14px;"></select>
 
-                                <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;">Transaction Hash or Explorer URL</label>
+                                <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;" data-i18n="checkout.planb.txLabel">Transaction Hash or Explorer URL</label>
                                 <input type="text" id="planb-tx-hash" placeholder="0x… or https://mempool.space/tx/…" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: white; font-size: 13px; outline: none; margin-bottom: 14px;">
 
-                                <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;">Proof of Payment (screenshot)</label>
+                                <label style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px;" data-i18n="checkout.planb.proofLabel">Proof of Payment (screenshot)</label>
                                 <input type="file" id="planb-proof" accept="image/*" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: rgba(255,255,255,0.8); font-size: 12px; outline: none; margin-bottom: 16px;">
 
-                                <button id="planb-submit-btn" style="background: #c7b18f; color: black; font-weight: 800; width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.3s;">
+                                <button id="planb-submit-btn" style="background: #c7b18f; color: black; font-weight: 800; width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.3s;" data-i18n="checkout.planb.submit">
                                     Submit Payment Proof
                                 </button>
                             </div>
@@ -1233,18 +1264,18 @@ if (window.couponCode && window.currentPricing) {
     <div id="ticket-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
         <div class="modal-card">
             <div class="modal-header">
-                <h3>Create Purchase Ticket</h3>
-                <button id="ticket-modal-close" class="modal-close" aria-label="Close">×</button>
+                <h3 data-i18n="checkout.ticket.title">Create Purchase Ticket</h3>
+                <button id="ticket-modal-close" class="modal-close" aria-label="Close" data-i18n-aria="checkout.close">×</button>
             </div>
             <label class="modal-checkbox-label">
                 <input type="checkbox" id="ticket-confirm-checkbox" class="modal-checkbox">
-                <span>I understand that by continuing this will open a ticket on the server and ping staff to review my order</span>
+                <span data-i18n="checkout.ticket.confirmLabel">I understand that by continuing this will open a ticket on the server and ping staff to review my order</span>
             </label>
             <button id="ticket-confirm-btn" class="btn-confirm" disabled>
                 <span class="btn-confirm-fill"></span>
-                <span class="btn-confirm-text">Confirm</span>
+                <span class="btn-confirm-text" data-i18n="checkout.ticket.confirm">Confirm</span>
                 <span class="btn-confirm-dim" aria-hidden="true"></span>
-                <span class="btn-confirm-text-clip" aria-hidden="true"><span>Confirm</span></span>
+                <span class="btn-confirm-text-clip" aria-hidden="true"><span data-i18n="checkout.ticket.confirm">Confirm</span></span>
                 <span class="btn-confirm-border-base" aria-hidden="true"></span>
                 <span class="btn-confirm-border" aria-hidden="true"></span>
             </button>
@@ -1253,7 +1284,6 @@ if (window.couponCode && window.currentPricing) {
 
     <div id="shared-footer"></div>
 
-    <script src="../js/util/recovery.js"></script>
     <script type="module" src="../js/util/backend.js"></script>
     <script src="/js/html/topbar.js"></script>
     <script src="/js/html/footer.js"></script>

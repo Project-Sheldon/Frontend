@@ -19,6 +19,18 @@
 let cachedResult = null; // per-page-load cache; cleared by "Check again"
 let modalEl = null;
 
+function T(key, fallback, vars)
+{
+    try { return window.SheldonLang && window.SheldonLang.tf ? window.SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch(e) { return fallback; }
+}
+
+function applyStrings()
+{
+    try { if(window.SheldonLang && typeof window.SheldonLang.applyStrings === 'function') window.SheldonLang.applyStrings(); }
+    catch(e) {}
+}
+
 function absUrl(name)
 {
     try { return new URL('./' + name, import.meta.url).href; }
@@ -222,7 +234,7 @@ export function showAdblockModal(featureLabel, opts)
         return modalEl;
     }
 
-    const feature = featureLabel || 'this feature';
+    const featureOf = () => featureLabel || T('guard.thisFeature', 'this feature');
     const adblocked = opts.adblocked !== false; // default framing: content blocker
 
     const overlay = document.createElement('div');
@@ -239,30 +251,45 @@ export function showAdblockModal(featureLabel, opts)
     icon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c7b18f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
 
     const title = document.createElement('div');
-    title.textContent = 'Ad blocker detected';
+    title.setAttribute('data-i18n', 'guard.title');
     title.style.cssText = 'font-size:18px;font-weight:800;color:#fff;margin-bottom:8px;';
 
     const body = document.createElement('div');
-    body.textContent = adblocked
-        ? `Free keys are funded by ads and guarded by device checks, so ${feature} needs your blocker turned off. Please disable your ad blocker (or whitelist projectsheldon.me), then press Check again.`
-        : `We couldn't verify this device, so ${feature} is unavailable. A privacy extension may be interfering – please disable it for projectsheldon.me, then press Check again.`;
     body.style.cssText = 'font-size:13px;line-height:1.6;color:rgba(255,255,255,0.65);margin-bottom:8px;';
 
     const hint = document.createElement('div');
     hint.setAttribute('data-guard-hint', '1');
-    hint.textContent = opts.hint || '';
     hint.style.cssText = 'font-size:12px;color:#c7b18f;min-height:16px;margin-bottom:14px;font-weight:600;';
+    let hintState = opts.hint ? { text: opts.hint } : null;
+    let checking = false;
+    const setHint = (key, fallback, vars) =>
+    {
+        hintState = { key: key, fallback: fallback, vars: vars };
+        hint.textContent = T(key, fallback, vars);
+    };
 
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;gap:8px;';
 
     const retryBtn = document.createElement('button');
-    retryBtn.textContent = 'Check again';
     retryBtn.style.cssText = 'flex:1;padding:11px 0;border-radius:10px;border:none;background:#c7b18f;color:#050505;font-size:12px;font-weight:800;letter-spacing:0.05em;cursor:pointer;';
 
     const closeBtn = document.createElement('button');
-    closeBtn.textContent = 'Close';
+    closeBtn.setAttribute('data-i18n', 'guard.close');
     closeBtn.style.cssText = 'flex:1;padding:11px 0;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.75);font-size:12px;font-weight:700;cursor:pointer;';
+
+    const applyCopy = () =>
+    {
+        const feature = featureOf();
+        title.textContent = T('guard.title', 'Ad blocker detected');
+        body.textContent = adblocked
+            ? T('guard.blockedBody', "Free keys are funded by ads and guarded by device checks, so {feature} needs your blocker turned off. Please disable your ad blocker (or whitelist projectsheldon.me), then press Check again.", { feature: feature })
+            : T('guard.unverifiedBody', "We couldn't verify this device, so {feature} is unavailable. A privacy extension may be interfering – please disable it for projectsheldon.me, then press Check again.", { feature: feature });
+        retryBtn.textContent = checking ? T('guard.checking', 'Checking…') : T('guard.checkAgain', 'Check again');
+        closeBtn.textContent = T('guard.close', 'Close');
+        if(hintState) hint.textContent = hintState.key ? T(hintState.key, hintState.fallback, hintState.vars) : hintState.text;
+    };
+    applyCopy();
 
     const close = () =>
     {
@@ -274,7 +301,8 @@ export function showAdblockModal(featureLabel, opts)
     retryBtn.addEventListener('click', async () =>
     {
         retryBtn.disabled = true;
-        retryBtn.textContent = 'Checking…';
+        checking = true;
+        retryBtn.textContent = T('guard.checking', 'Checking…');
         retryBtn.style.opacity = '0.7';
         try
         {
@@ -285,23 +313,23 @@ export function showAdblockModal(featureLabel, opts)
             ]);
             if(!stillBlocked && ident && ident.complete)
             {
-                hint.textContent = 'All clear – reloading…';
-                notifyToast('Blocker disabled – reloading to unlock the feature.', 'success', 3000);
+                setHint('guard.hint.allClear', 'All clear – reloading…');
+                notifyToast(T('guard.toast.reloading', 'Blocker disabled – reloading to unlock the feature.'), 'success', 3000);
                 try { window.dispatchEvent(new CustomEvent('sheldon-adblock-cleared')); } catch(e) {}
                 setTimeout(() => window.location.reload(), 700);
             }
             else
             {
-                hint.textContent = stillBlocked
-                    ? 'Still blocked – disable the ad blocker for this site, then try again.'
-                    : 'Still unverified – a privacy extension may still be interfering.';
+                if(stillBlocked) setHint('guard.hint.stillBlocked', 'Still blocked – disable the ad blocker for this site, then try again.');
+                else setHint('guard.hint.stillUnverified', 'Still unverified – a privacy extension may still be interfering.');
             }
         }
-        catch(e) { hint.textContent = 'Check failed – please try again.'; }
+        catch(e) { setHint('guard.hint.checkFailed', 'Check failed – please try again.'); }
         finally
         {
+            checking = false;
             retryBtn.disabled = false;
-            retryBtn.textContent = 'Check again';
+            retryBtn.textContent = T('guard.checkAgain', 'Check again');
             retryBtn.style.opacity = '1';
         }
     });
@@ -311,8 +339,14 @@ export function showAdblockModal(featureLabel, opts)
     overlay.append(box);
     document.body.appendChild(overlay);
     modalEl = overlay;
+    overlay._sheldonRelocalize = applyCopy;
     return overlay;
 }
+
+window.addEventListener('sheldon:lang', function ()
+{
+    try { if(modalEl && typeof modalEl._sheldonRelocalize === 'function') modalEl._sheldonRelocalize(); } catch(e) {}
+});
 
 // ── The gate: call this before any reward-granting request ───────────────────
 // Returns { ok:true, payload, deviceId, browserFp } when the checks pass, or
@@ -357,16 +391,17 @@ export async function ensureChecksOrNotify(featureLabel)
     catch(e)
     {
         try { console.warn('[sheldon] device verification timed out – blocking the action instead of hanging.'); } catch(_) {}
-        notifyToast('Verification timed out – please check your connection and try again.', 'warning', 6000);
+        notifyToast(T('guard.toast.timeout', 'Verification timed out – please check your connection and try again.'), 'warning', 6000);
         return { ok: false, adblocked: false, complete: false, timeout: true };
     }
 
     if(adblocked || !ident.complete)
     {
         try { console.warn('[sheldon] reward action gated: adblocked=' + adblocked + ' identityComplete=' + !!ident.complete); } catch(_) {}
+        const feature = featureLabel || T('guard.thisFeature', 'this feature');
         const msg = adblocked
-            ? `Turn off your ad blocker to use ${featureLabel || 'this feature'}.`
-            : `We couldn't verify this device – disable privacy extensions for this site to use ${featureLabel || 'this feature'}.`;
+            ? T('guard.blockerMsg', 'Turn off your ad blocker to use {feature}.', { feature: feature })
+            : T('guard.unverifiedMsg', "We couldn't verify this device – disable privacy extensions for this site to use {feature}.", { feature: feature });
         notifyToast(msg, 'warning', 8000);
         try { showAdblockModal(featureLabel, { adblocked }); } catch(e) {}
         return { ok: false, adblocked, complete: !!ident.complete };
@@ -391,7 +426,7 @@ function maybePassiveNotice()
                 if(await detectAdblock())
                 {
                     try { sessionStorage.setItem('sheldon_adblock_noticed', '1'); } catch(e) {}
-                    notifyToast('Heads up: ad blocker is on – your cookie choice still saves, but free keys need ads, so whitelist us when you claim one.', 'warning', 9000);
+                    notifyToast(T('guard.passive', 'Heads up: ad blocker is on – your cookie choice still saves, but free keys need ads, so whitelist us when you claim one.'), 'warning', 9000);
                 }
             } catch(e) {}
         }, 3000);

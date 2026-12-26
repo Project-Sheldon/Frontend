@@ -4,6 +4,12 @@ import StripeManager from './manager.js';
 
 const STRIPE_PUBLIC_KEY = 'pk_test_...';
 
+function T(key, fallback, vars)
+{
+    try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch(e) { return fallback; }
+}
+
 let stripeInstance = null;
 let elementsInstance = null;
 let paymentElementInstance = null;
@@ -128,7 +134,7 @@ async function createPaymentIntentRequest()
     const data = await response.json().catch(() => ({}));
     if(!response.ok || !data.client_secret)
     {
-        throw new Error(data.error || data.message || 'Failed to initialize payment.');
+        throw new Error(data.error || data.message || T('checkout.pay.initFailed', 'Failed to initialize payment.'));
     }
 
     return data.client_secret;
@@ -150,7 +156,7 @@ function scheduleRefresh()
     {
         refreshStripe().catch((error) =>
         {
-            showError(error.message || 'Failed to refresh payment form.');
+            showError(error.message || T('checkout.pay.refreshFailed', 'Failed to refresh payment form.'));
         });
     }, 250);
 }
@@ -198,7 +204,7 @@ export async function initStripe()
 
     if(typeof window.Stripe !== 'function')
     {
-        showError('Stripe SDK failed to load.');
+        showError(T('checkout.pay.stripeSdk', 'Stripe SDK failed to load.'));
         return false;
     }
 
@@ -206,14 +212,14 @@ export async function initStripe()
     const publishableKey = remotePublicKey || STRIPE_PUBLIC_KEY;
     if(!publishableKey || !publishableKey.startsWith('pk_'))
     {
-        showError('Missing Stripe public key.');
+        showError(T('checkout.pay.stripeKey', 'Missing Stripe public key.'));
         return false;
     }
 
     stripeInstance = window.Stripe(publishableKey);
     if(!stripeInstance)
     {
-        showError('Failed to initialize Stripe.');
+        showError(T('checkout.pay.stripeInit', 'Failed to initialize Stripe.'));
         return false;
     }
 
@@ -253,7 +259,7 @@ export async function refreshStripe()
         const container = getPaymentElementContainer();
         if(!container)
         {
-            throw new Error('Payment element container was not found.');
+            throw new Error(T('checkout.pay.elNotFound', 'Payment element container was not found.'));
         }
 
         clearMountedElement();
@@ -263,7 +269,7 @@ export async function refreshStripe()
     })()
         .catch((error) =>
         {
-            showError(error.message || 'Failed to load payment form.');
+            showError(error.message || T('checkout.pay.formFailed', 'Failed to load payment form.'));
             throw error;
         })
         .finally(() =>
@@ -308,11 +314,11 @@ export async function handlePayment(event)
 
         if(result.error)
         {
-            showError(result.error.message || 'Payment failed. Please try again.');
+            showError(result.error.message || T('checkout.pay.failed', 'Payment failed. Please try again.'));
         }
     } catch(error)
     {
-        showError(error.message || 'Payment failed. Please try again.');
+        showError(error.message || T('checkout.pay.failed', 'Payment failed. Please try again.'));
     } finally
     {
         isSubmitting = false;

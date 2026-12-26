@@ -1,16 +1,88 @@
 import Api from '../util/backend.js';
 
+// Shared i18n helpers: language.js may not be loaded yet when this module
+// evaluates (topbar.js injects it asynchronously), so always keep the English
+// fallback and let applyStrings() pick up data-i18n markup once it exists.
+function T(key, fallback, vars)
+{
+    try { return window.SheldonLang && window.SheldonLang.tf ? window.SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch(e) { return fallback; }
+}
+
+function applyOverlayStrings()
+{
+    try { if(window.SheldonLang && typeof window.SheldonLang.applyStrings === 'function') window.SheldonLang.applyStrings(); } catch(e) {}
+}
+
+function escAttr(s)
+{
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const USER_CACHE_KEY = 'sheldon_cached_user';
+const USER_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+// Display-only snapshot of the last server-confirmed Discord user. It keeps the
+// header signed in through a dropped connection, and never counts as proof that
+// the session is still valid – server checks stay authoritative.
+function sanitizeUser(u)
+{
+    if(!u || typeof u !== 'object' || !u.id) return null;
+    const avatar = typeof u.avatar === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u.avatar) ? u.avatar : '';
+    const balance = Number(u.balance);
+    return {
+        id: String(u.id),
+        username: typeof u.username === 'string' ? u.username : '',
+        globalName: typeof u.globalName === 'string' && u.globalName ? u.globalName : (typeof u.global_name === 'string' ? u.global_name : ''),
+        avatar,
+        balance: Number.isFinite(balance) ? balance : 0,
+        reseller: u.reseller || 0
+    };
+}
+
+function cacheUser(user)
+{
+    const safe = sanitizeUser(user);
+    if(!safe) return;
+    try
+    {
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify({ data: safe, timestamp: Date.now() }));
+    }
+    catch(e) {}
+}
+
+function readCachedUser()
+{
+    try
+    {
+        const raw = localStorage.getItem(USER_CACHE_KEY);
+        if(!raw) return null;
+        const item = JSON.parse(raw);
+        if(!item || !item.data || Date.now() - Number(item.timestamp || 0) > USER_CACHE_TTL_MS)
+        {
+            localStorage.removeItem(USER_CACHE_KEY);
+            return null;
+        }
+        return sanitizeUser(item.data);
+    }
+    catch(e)
+    {
+        return null;
+    }
+}
+
 export async function CheckAuthStatus()
 {
     const token = DiscordAuth.GetSessionToken();
-    const apiUrl = await Api.GetApiUrl();
+    let timer = null;
 
     try
     {
+        const apiUrl = await Api.GetApiUrl();
         const endpoint = `${apiUrl}/discord/me`;
 
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+        timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
         const response = await fetch(endpoint, {
             method: 'GET',
             mode: 'cors',
@@ -20,16 +92,22 @@ export async function CheckAuthStatus()
                 : undefined,
             signal: controller ? controller.signal : undefined
         });
-        if(timer) clearTimeout(timer);
 
-        const data = await response.json();
+        let data = null;
+        try { data = await response.json(); } catch(e) { data = null; }
 
-        if(data.success && data.loggedIn)
+        if(response.ok && data && data.success && data.loggedIn && data.user)
         {
-            DiscordAuth.currentUser = data.user;
-            UpdateUI(true, data.user);
+            const user = sanitizeUser(data.user) || data.user;
+            DiscordAuth.currentUser = user;
+            cacheUser(user);
+            UpdateUI(true, user);
             return true;
-        } else
+        }
+
+        // Only an explicit 2xx "not logged in" from the backend ends the session.
+        // HTTP failures and HTML challenge pages are treated as transient below.
+        if(response.ok && data && (data.success === false || data.loggedIn === false))
         {
             DiscordAuth.currentUser = null;
             if(token)
@@ -39,14 +117,28 @@ export async function CheckAuthStatus()
             UpdateUI();
             return false;
         }
+
+        throw new Error('Unexpected auth response');
     }
     catch(error)
     {
-        // Network error: do NOT assume the token is valid. Returning `true` here previously
-        // let a planted token survive validation just because the backend was unreachable,
-        // which cements a session-fixation attack whenever the network flaps.
-        UpdateUI();
+        // Network error, challenge page, or transient server failure: never log the
+        // visitor out and never clear the token. Re-assert the last known identity so
+        // the header stays signed in through a connection drop. Still return false:
+        // callers that need a server-verified answer (login confirmation, payments)
+        // must not treat an unreachable backend as proof that a planted token is valid.
+        if(window.AuthLoading) window.AuthLoading.hide();
+        const known = DiscordAuth.currentUser || (token ? readCachedUser() : null);
+        if(known)
+        {
+            DiscordAuth.currentUser = known;
+            UpdateUI(true, known);
+        }
         return false;
+    }
+    finally
+    {
+        if(timer) clearTimeout(timer);
     }
 }
 function UpdateUI(loggedIn, user = null)
@@ -97,7 +189,7 @@ function UpdateUI(loggedIn, user = null)
             if(balanceEl)
             {
                 const balance = user.balance !== undefined ? user.balance : 0;
-                balanceEl.textContent = `Balance: ${Number(balance).toFixed(1)}`;
+                balanceEl.textContent = T('account.balance', 'Balance: {amount}', { amount: Number(balance).toFixed(1) });
                 balanceEl.classList.remove('hidden');
             }
             else
@@ -105,7 +197,7 @@ function UpdateUI(loggedIn, user = null)
                 const balanceSpan = document.createElement('span');
                 balanceSpan.className = 'user-balance text-[0.6rem] font-bold text-[#c7b18f] tracking-wider leading-none';
                 balanceSpan.style.marginTop = '1px';
-                balanceSpan.textContent = `Balance: ${Number(user.balance || 0).toFixed(1)}`;
+                balanceSpan.textContent = T('account.balance', 'Balance: {amount}', { amount: Number(user.balance || 0).toFixed(1) });
                 const textRight = userProfileTrigger.querySelector('.text-right');
                 if(textRight) textRight.appendChild(balanceSpan);
             }
@@ -133,12 +225,12 @@ function UpdateUI(loggedIn, user = null)
         if(discordBtn)
         {
             discordBtn.classList.remove('hidden', 'is-authed', 'is-loading');
-            discordBtn.setAttribute('aria-label', 'Sign in with Discord');
+            discordBtn.setAttribute('aria-label', T('nav.signin.aria', 'Sign in with Discord'));
 
             const loginTxt = discordBtn.querySelector('#discord-login-txt');
             if(loginTxt)
             {
-                loginTxt.textContent = 'Sign in';
+                loginTxt.textContent = T('nav.signin', 'Sign in');
                 // Restore the mobile-hidden behaviour (icon-only on small screens).
                 loginTxt.classList.add('hidden');
             }
@@ -165,6 +257,418 @@ class DiscordUser {
         return this.globalName || this.username;
     }
 }
+
+// ---------------------------------------------------------------------------
+// Type Overlay login UI. A borderless, typographic sign-in sheet shared by the
+// chooser, waiting, code, success and error screens. Static copy + real
+// <button>/<input> controls; dynamic text always goes through textContent.
+// ---------------------------------------------------------------------------
+const LOGIN_UI_CSS = `
+#discord-app-overlay { position: fixed; inset: 0; z-index: 99999; display: flex; padding: 24px; overflow-y: auto; background: rgba(4, 4, 6, 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity 0.2s ease; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #ede9e1; text-align: center; }
+#discord-app-overlay.is-in { opacity: 1; }
+#discord-app-overlay *, #discord-app-overlay *::before, #discord-app-overlay *::after { box-sizing: border-box; }
+#discord-app-overlay .dlp-glow { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(56% 52% at 50% 44%, rgba(199, 177, 143, 0.16), transparent 72%); }
+#discord-app-overlay .dlp-ghostmark { position: fixed; left: 50%; top: 20%; transform: translate(-50%, -50%); font-weight: 900; font-size: clamp(84px, 20vw, 168px); line-height: 1; letter-spacing: -0.055em; color: rgba(255, 255, 255, 0.045); white-space: nowrap; pointer-events: none; user-select: none; }
+#discord-app-overlay .dlp-close { position: fixed; top: 22px; right: 22px; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 999px; background: rgba(255, 255, 255, 0.03); color: #8b8275; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: color 0.15s ease, border-color 0.15s ease; }
+#discord-app-overlay .dlp-close:hover { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+#discord-app-overlay .dlp-stage { position: relative; z-index: 1; margin: auto; width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+#discord-app-overlay .dlp-eyebrow { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #c7b18f; }
+#discord-app-overlay .dlp-eyebrow.is-error { color: #f0a48c; }
+#discord-app-overlay .dlp-title { margin: 14px 0 0; font-size: clamp(34px, 7vw, 56px); line-height: 0.98; font-weight: 700; letter-spacing: -0.04em; color: #fbf7f0; }
+#discord-app-overlay .dlp-title.is-mid { font-size: clamp(30px, 6vw, 52px); }
+#discord-app-overlay .dlp-title.is-small { font-size: clamp(28px, 5.4vw, 48px); }
+#discord-app-overlay .dlp-sub { margin: 14px 0 0; font-size: 14px; line-height: 1.55; color: #a79d8e; }
+#discord-app-overlay .dlp-controls { margin-top: 24px; width: 380px; max-width: 100%; display: flex; flex-direction: column; align-items: stretch; }
+#discord-app-overlay .dlp-picker { display: flex; gap: 2px; padding: 4px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.035); }
+#discord-app-overlay .dlp-chip { flex: 1 1 0; min-width: 0; height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: #a79d8e; font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease; }
+#discord-app-overlay .dlp-chip:hover { color: #e7dfd2; }
+#discord-app-overlay .dlp-chip[aria-pressed="true"] { background: rgba(240, 215, 168, 0.14); border-color: rgba(240, 215, 168, 0.34); color: #f0d7a8; }
+#discord-app-overlay .dlp-btn { cursor: pointer; font-family: inherit; transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease; }
+#discord-app-overlay .dlp-btn:disabled { cursor: default; opacity: 0.6; }
+#discord-app-overlay .dlp-primary { height: 48px; padding: 0 26px; border: 0; border-radius: 14px; background: #fff; color: #0a0a0a; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+#discord-app-overlay .dlp-primary:hover:not(:disabled) { background: #f0d7a8; }
+#discord-app-overlay .dlp-primary.is-wide { width: 100%; padding: 0 16px; }
+#discord-app-overlay .dlp-outline { height: 48px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: rgba(255, 255, 255, 0.04); color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+#discord-app-overlay button.dlp-outline.is-compact { height: 44px; padding: 0 20px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+#discord-app-overlay .dlp-outline:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.07); }
+#discord-app-overlay .dlp-ghost { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #a79d8e; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+#discord-app-overlay .dlp-ghost:hover:not(:disabled) { color: #fff; }
+#discord-app-overlay .dlp-hint { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: #a79d8e; }
+#discord-app-overlay .dlp-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+#discord-app-overlay .dlp-row.is-tight { margin-top: 4px; gap: 2px; }
+#discord-app-overlay .dlp-spinner { width: 30px; height: 30px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.12); border-top-color: #c7b18f; animation: dlpSpin 1.1s linear infinite; }
+@keyframes dlpSpin { to { transform: rotate(360deg); } }
+#discord-app-overlay .dlp-spinner + .dlp-eyebrow, #discord-app-overlay .dlp-check + .dlp-eyebrow, #discord-app-overlay .dlp-mark + .dlp-eyebrow { margin-top: 18px; }
+#discord-app-overlay .dlp-code { margin-top: 24px; width: 318px; max-width: 100%; display: flex; gap: 6px; }
+#discord-app-overlay .dlp-code input { flex: 1 1 0; min-width: 0; width: 100%; height: 52px; padding: 0; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.4); color: #ece6dc; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 22px; font-weight: 700; text-align: center; text-transform: uppercase; outline: none; caret-color: #f0d7a8; }
+#discord-app-overlay .dlp-code input:first-child { border-color: rgba(199, 177, 143, 0.42); color: #f0d7a8; }
+#discord-app-overlay .dlp-code input:focus { border-color: rgba(240, 215, 168, 0.6); box-shadow: 0 0 0 3px rgba(199, 177, 143, 0.14); }
+#discord-app-overlay .dlp-code input.is-error { border-color: rgba(240, 100, 70, 0.55); }
+#discord-app-overlay .dlp-code-hint { min-height: 18px; margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: #a79d8e; }
+#discord-app-overlay .dlp-code-hint.is-error { color: #f0a48c; }
+#discord-app-overlay .dlp-code-hint.is-good { color: #f0d7a8; }
+#discord-app-overlay .dlp-check { width: 56px; height: 56px; border-radius: 999px; background: linear-gradient(140deg, #f7e3ba, #c79d61); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px rgba(199, 177, 143, 0.1); }
+#discord-app-overlay .dlp-mark { width: 46px; height: 46px; border-radius: 13px; border: 1px solid rgba(239, 120, 90, 0.3); background: rgba(239, 120, 90, 0.1); color: #f0a48c; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 440px) {
+  #discord-app-overlay { padding: 20px 16px; }
+  #discord-app-overlay .dlp-close { top: 14px; right: 14px; }
+  #discord-app-overlay .dlp-chip { font-size: 12px; gap: 4px; }
+  #discord-app-overlay .dlp-primary, #discord-app-overlay .dlp-outline { padding: 0 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #discord-app-overlay { transition: none; }
+  #discord-app-overlay .dlp-spinner { animation: none; }
+}
+`;
+
+const DLP_CLYDE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5l-.6 1.2a18.3 18.3 0 0 0-5.5 0l-.6-1.2a19.7 19.7 0 0 0-4.9 1.5C.5 9.1-.3 13.6.1 18a19.9 19.9 0 0 0 6 3l1.3-2a12.3 12.3 0 0 1-1.9-.9l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.2.7-1.9.9l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.6zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4S9.2 15.3 8 15.3zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>';
+const DLP_KEYPAD = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="7.5" r="2.4"/><circle cx="12" cy="7.5" r="2.4"/><circle cx="19" cy="7.5" r="2.4"/><circle cx="5" cy="16.5" r="2.4"/><circle cx="12" cy="16.5" r="2.4"/><circle cx="19" cy="16.5" r="2.4"/></svg>';
+const DLP_CLOSE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const DLP_CHECK = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1a1208" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const DLP_ALERT = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+
+// Quick-login screens are painted imperatively (no LoginUI spec), so each
+// paint leaves a closure here that re-applies its copy on sheldon:lang.
+let quickRetranslate = null;
+
+const LoginUI = {
+    styleId: 'discord-login-ui-style',
+    _last: null,
+
+    injectStyle()
+    {
+        if(document.getElementById(this.styleId)) return;
+        const style = document.createElement('style');
+        style.id = this.styleId;
+        style.textContent = LOGIN_UI_CSS;
+        document.head.appendChild(style);
+    },
+
+    mount()
+    {
+        this.injectStyle();
+        const existing = document.querySelector('#discord-app-overlay');
+        if(existing) existing.remove();
+        this._last = null;
+        const overlay = document.createElement('div');
+        overlay.id = 'discord-app-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-labelledby', 'discord-app-title');
+        overlay.innerHTML =
+            '<div class="dlp-glow" aria-hidden="true"></div>' +
+            '<div class="dlp-ghostmark" aria-hidden="true">SHELDON</div>' +
+            '<button id="discord-app-close" class="dlp-close" type="button" data-i18n-aria="auth.closeAria" aria-label="Close">' + DLP_CLOSE + '</button>' +
+            '<div id="discord-app-modal" class="dlp-stage"></div>';
+        document.body.appendChild(overlay);
+        applyOverlayStrings();
+        return overlay;
+    },
+
+    stage()
+    {
+        return document.querySelector('#discord-app-modal');
+    },
+
+    // Re-run the current screen against its stored spec so copy follows a
+    // language switch even while the overlay stays open. Callbacks are the
+    // same closures the flow passed in, so behaviour is untouched.
+    rerender()
+    {
+        const last = this._last;
+        if(!last) return;
+        const modal = this.stage();
+        if(!modal) return;
+        if(last.type === 'choose') this.choose(last.spec);
+        else if(last.type === 'code') this.code(last.spec);
+        else if(last.type === 'wait') this.wait(last.spec);
+        else if(last.type === 'success') this.success(last.spec);
+        else if(last.type === 'error') this.error(last.spec);
+    },
+
+    focus(el)
+    {
+        if(!el) return;
+        requestAnimationFrame(() => { try { el.focus({ preventScroll: true }); } catch(e) {} });
+    },
+
+    makeButton(a)
+    {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if(a.id) btn.id = a.id;
+        btn.className = 'dlp-btn ' + (a.variant === 'ghost' ? 'dlp-ghost' : a.variant === 'primary' ? 'dlp-primary' : 'dlp-outline') + (a.compact ? ' is-compact' : '');
+        if(a.html) btn.innerHTML = a.html;
+        btn.appendChild(document.createTextNode(a.labelKey ? T(a.labelKey, a.label) : a.label));
+        if(a.onClick) btn.addEventListener('click', a.onClick);
+        return btn;
+    },
+
+    choose(spec)
+    {
+        const modal = this.stage();
+        if(!modal) return;
+        this._last = { type: 'choose', spec: spec };
+        const state = { method: spec.method === 'browser' || spec.method === 'code' ? spec.method : 'app' };
+        const hints = {
+            app: ['auth.hint.app', 'Opens the Discord app on this PC.'],
+            browser: ['auth.hint.browser', 'Opens Discord in a popup window.'],
+            code: ['auth.hint.code', 'Type the 6-character code from the browser tab.']
+        };
+        modal.innerHTML =
+            '<div class="dlp-eyebrow" data-i18n="auth.choose.eyebrow">DISCORD LOGIN</div>' +
+            '<h2 id="discord-app-title" class="dlp-title" data-i18n="auth.choose.title">Sign in to Sheldon.</h2>' +
+            '<p class="dlp-sub" data-i18n="auth.choose.sub">One Discord approval. That\'s it.</p>' +
+            '<div class="dlp-controls">' +
+                '<div class="dlp-picker" role="group" data-i18n-aria="auth.choose.methodAria" aria-label="Sign-in method">' +
+                    '<button type="button" class="dlp-chip" data-method="app" aria-pressed="' + (state.method === 'app') + '">' + DLP_CLYDE + '<span data-i18n="auth.method.app">Use App</span></button>' +
+                    '<button type="button" class="dlp-chip" data-method="browser" aria-pressed="' + (state.method === 'browser') + '">' + DLP_CLYDE + '<span data-i18n="auth.method.browser">Use Browser</span></button>' +
+                    '<button type="button" class="dlp-chip" data-method="code" aria-pressed="' + (state.method === 'code') + '">' + DLP_KEYPAD + '<span data-i18n="auth.method.code">Use Code</span></button>' +
+                '</div>' +
+                '<button id="dlp-continue" type="button" class="dlp-btn dlp-primary is-wide" style="margin-top: 10px;" data-i18n="auth.continue">Continue</button>' +
+                '<p class="dlp-hint" id="dlp-method-hint"></p>' +
+            '</div>';
+        applyOverlayStrings();
+        const hint = modal.querySelector('#dlp-method-hint');
+        const sync = () =>
+        {
+            hint.textContent = T(hints[state.method][0], hints[state.method][1]);
+            modal.querySelectorAll('.dlp-chip').forEach((chip) =>
+            {
+                chip.setAttribute('aria-pressed', chip.dataset.method === state.method ? 'true' : 'false');
+            });
+            if(spec.onPick) spec.onPick(state.method);
+        };
+        modal.querySelectorAll('.dlp-chip').forEach((chip) =>
+        {
+            chip.addEventListener('click', () => { state.method = chip.dataset.method; spec.method = state.method; sync(); });
+        });
+        modal.querySelector('#dlp-continue').addEventListener('click', () => spec.onContinue(state.method));
+        hint.textContent = T(hints[state.method][0], hints[state.method][1]);
+    },
+
+    code(spec)
+    {
+        const modal = this.stage();
+        if(!modal) return;
+        this._last = { type: 'code', spec: spec };
+        const verify = spec.verify;
+        // Re-render on a language switch: remember typed digits, visible hint
+        // and busy state so the screen carries over instead of resetting.
+        const prevInputs = Array.from(modal.querySelectorAll('.dlp-code-digit'));
+        const prevHintEl = modal.querySelector('#auth-code-hint');
+        const prevSubmit = modal.querySelector('#auth-code-submit');
+        const prev = prevInputs.length ? {
+            vals: prevInputs.map((i) => i.value),
+            hint: prevHintEl ? prevHintEl.textContent : '',
+            hintKey: prevHintEl ? (prevHintEl.dataset.hintKey || '') : '',
+            hintFb: prevHintEl ? (prevHintEl.dataset.hintFb || '') : '',
+            hintCls: prevHintEl ? prevHintEl.className : '',
+            busy: !!(prevSubmit && prevSubmit.disabled)
+        } : null;
+        const digitInputs = [1, 2, 3, 4, 5, 6].map((n) =>
+            '<input class="dlp-code-digit" type="text" inputmode="text" maxlength="1" ' +
+            (n === 1 ? 'autocomplete="one-time-code" ' : 'autocomplete="off" ') +
+            'autocapitalize="characters" spellcheck="false" aria-label="' + escAttr(T('auth.code.charAria', 'Code character {n}', { n: n })) + '">'
+        ).join('');
+        modal.innerHTML =
+            '<div class="dlp-eyebrow" data-i18n="auth.code.eyebrow">ONE STEP LEFT</div>' +
+            '<h2 id="discord-app-title" class="dlp-title is-mid" data-i18n="auth.code.title">Type the code.</h2>' +
+            '<p class="dlp-sub" data-i18n="auth.code.sub">Six characters from the browser tab.</p>' +
+            '<div class="dlp-code" role="group" data-i18n-aria="auth.code.groupAria" aria-label="6-character login code">' +
+                digitInputs +
+            '</div>' +
+            '<div class="dlp-row">' +
+                '<button id="auth-code-submit" type="button" class="dlp-btn dlp-primary" data-i18n="auth.code.submit">Verify code</button>' +
+                '<button id="auth-use-browser" type="button" class="dlp-btn dlp-outline" style="height: 48px;" data-i18n="auth.useBrowser">Use Browser</button>' +
+            '</div>' +
+            '<p id="auth-code-hint" class="dlp-code-hint" role="status" aria-live="polite"></p>';
+        applyOverlayStrings();
+
+        const inputs = Array.from(modal.querySelectorAll('.dlp-code-digit'));
+        const submit = modal.querySelector('#auth-code-submit');
+        const hint = modal.querySelector('#auth-code-hint');
+        const sanitize = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        let busy = false;
+
+        const setHint = (msg, kind, key, fb) =>
+        {
+            hint.textContent = msg || '';
+            hint.className = 'dlp-code-hint' + (kind ? ' is-' + kind : '');
+            if(key) { hint.dataset.hintKey = key; hint.dataset.hintFb = fb || ''; }
+            else { delete hint.dataset.hintKey; delete hint.dataset.hintFb; }
+            inputs.forEach((i) => i.classList.toggle('is-error', kind === 'error'));
+        };
+        const setBusy = (on) =>
+        {
+            busy = on;
+            submit.disabled = on;
+            submit.textContent = on ? T('auth.code.checking', 'Checking…') : T('auth.code.submit', 'Verify code');
+            inputs.forEach((i) => { i.readOnly = on; });
+        };
+        const fillFrom = (text, start) =>
+        {
+            const chars = sanitize(text).split('');
+            let idx = start;
+            for(const ch of chars)
+            {
+                if(idx >= inputs.length) break;
+                inputs[idx].value = ch;
+                idx++;
+            }
+            const next = inputs[Math.min(idx, inputs.length - 1)];
+            if(next) { next.focus({ preventScroll: true }); try { next.select(); } catch(e) {} }
+            setHint('', '');
+        };
+        const doSubmit = async () =>
+        {
+            if(busy) return;
+            const raw = inputs.map((i) => i.value).join('');
+            if(raw.length !== 6)
+            {
+                setHint(T('auth.code.hint.allSix', 'Enter all six characters.'), 'error', 'auth.code.hint.allSix', 'Enter all six characters.');
+                const empty = inputs.find((i) => !i.value) || inputs[0];
+                if(empty) empty.focus({ preventScroll: true });
+                return;
+            }
+            setBusy(true);
+            setHint(T('auth.code.hint.checking', 'Checking code…'), '', 'auth.code.hint.checking', 'Checking code…');
+            let result = null;
+            try { result = await verify(raw); } catch(e) { result = { status: 'error', message: T('auth.error.network', 'Network error – try again.'), key: 'auth.error.network', fb: 'Network error – try again.' }; }
+            setBusy(false);
+            if(result) setHint(result.message || '', result.status === 'ok' ? 'good' : result.status === 'error' ? 'error' : '', result.key, result.fb);
+        };
+
+        inputs.forEach((input, i) =>
+        {
+            input.addEventListener('input', () =>
+            {
+                const clean = sanitize(input.value);
+                if(clean.length > 1) { fillFrom(clean, i); return; }
+                input.value = clean;
+                if(clean && i < inputs.length - 1) inputs[i + 1].focus({ preventScroll: true });
+                setHint('', '');
+            });
+            input.addEventListener('keydown', (e) =>
+            {
+                if(e.key === 'Backspace' && !input.value && i > 0)
+                {
+                    e.preventDefault();
+                    inputs[i - 1].value = '';
+                    inputs[i - 1].focus({ preventScroll: true });
+                    setHint('', '');
+                }
+                else if(e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); inputs[i - 1].focus({ preventScroll: true }); }
+                else if(e.key === 'ArrowRight' && i < inputs.length - 1) { e.preventDefault(); inputs[i + 1].focus({ preventScroll: true }); }
+                else if(e.key === 'Enter') { e.preventDefault(); doSubmit(); }
+            });
+            input.addEventListener('paste', (e) =>
+            {
+                const text = e.clipboardData ? e.clipboardData.getData('text') : '';
+                if(!text) return;
+                e.preventDefault();
+                const clean = sanitize(text);
+                fillFrom(clean, clean.length >= 6 ? 0 : i);
+            });
+            input.addEventListener('focus', () => { try { input.select(); } catch(e) {} });
+        });
+        submit.addEventListener('click', doSubmit);
+        const browserBtn = modal.querySelector('#auth-use-browser');
+        if(browserBtn) browserBtn.addEventListener('click', () => { if(spec.onUseBrowser) spec.onUseBrowser(); });
+
+        if(prev)
+        {
+            inputs.forEach((inp, idx) => { if(prev.vals[idx]) inp.value = prev.vals[idx]; });
+            const prevKind = prev.hintCls.indexOf('is-error') >= 0 ? 'error' : prev.hintCls.indexOf('is-good') >= 0 ? 'good' : '';
+            if(prev.hintKey) setHint(T(prev.hintKey, prev.hintFb || prev.hint), prevKind, prev.hintKey, prev.hintFb);
+            else if(prev.hint) setHint(prev.hint, prevKind);
+            if(prev.busy)
+            {
+                submit.disabled = true;
+                submit.textContent = T('auth.code.checking', 'Checking…');
+                inputs.forEach((i) => { i.readOnly = true; });
+            }
+            return;
+        }
+
+        if(spec.initialHint) setHint(spec.initialHint, '');
+        this.focus(inputs[0]);
+    },
+
+    wait(spec)
+    {
+        const modal = this.stage();
+        if(!modal) return;
+        this._last = { type: 'wait', spec: spec };
+        modal.innerHTML =
+            '<span class="dlp-spinner" aria-hidden="true"></span>' +
+            '<div class="dlp-eyebrow"></div>' +
+            '<h2 id="discord-app-title" class="dlp-title is-mid"></h2>' +
+            '<p class="dlp-sub"></p>' +
+            '<div class="dlp-row" data-actions></div>';
+        modal.querySelector('.dlp-eyebrow').textContent = spec.eyebrowKey
+            ? T(spec.eyebrowKey, spec.eyebrow || 'WAITING FOR DISCORD')
+            : (spec.eyebrow || T('auth.wait.eyebrow', 'WAITING FOR DISCORD'));
+        modal.querySelector('h2').textContent = spec.headingKey ? T(spec.headingKey, spec.heading) : spec.heading;
+        modal.querySelector('.dlp-sub').textContent = spec.subKey ? T(spec.subKey, spec.sub) : spec.sub;
+        const row = modal.querySelector('[data-actions]');
+        (spec.actions || []).forEach((a, i) =>
+        {
+            row.appendChild(this.makeButton(i === 0 && a.variant !== 'ghost' ? Object.assign({ compact: true }, a) : a));
+        });
+        if(spec.links && spec.links.length)
+        {
+            const row2 = document.createElement('div');
+            row2.className = 'dlp-row is-tight';
+            spec.links.forEach((a) => row2.appendChild(this.makeButton(a)));
+            modal.appendChild(row2);
+        }
+        const first = row.querySelector('button');
+        if(first) this.focus(first);
+    },
+
+    success(spec)
+    {
+        const modal = this.stage();
+        if(!modal) return;
+        this._last = { type: 'success', spec: spec };
+        modal.innerHTML =
+            '<span class="dlp-check" aria-hidden="true">' + DLP_CHECK + '</span>' +
+            '<div class="dlp-eyebrow" data-i18n="auth.success.eyebrow">SIGNED IN</div>' +
+            '<h2 id="discord-app-title" class="dlp-title is-mid"></h2>' +
+            '<p class="dlp-sub" data-i18n="auth.success.sub">Session ready on this browser.</p>' +
+            '<div class="dlp-row"><button id="dlp-open-dashboard" type="button" class="dlp-btn dlp-primary" data-i18n="auth.success.open">Open dashboard</button></div>';
+        applyOverlayStrings();
+        modal.querySelector('h2').textContent = spec.name
+            ? T('auth.success.named', "You're in, {name}.", { name: spec.name })
+            : T('auth.success.plain', "You're in.");
+        const btn = modal.querySelector('#dlp-open-dashboard');
+        btn.addEventListener('click', () => { if(spec.onOpen) spec.onOpen(); });
+        this.focus(btn);
+    },
+
+    error(spec)
+    {
+        const modal = this.stage();
+        if(!modal) return;
+        this._last = { type: 'error', spec: spec };
+        modal.innerHTML =
+            '<span class="dlp-mark" aria-hidden="true">' + DLP_ALERT + '</span>' +
+            '<div class="dlp-eyebrow is-error"></div>' +
+            '<h2 id="discord-app-title" class="dlp-title is-small"></h2>' +
+            '<p class="dlp-sub"></p>' +
+            '<div class="dlp-row" data-actions></div>';
+        modal.querySelector('.dlp-eyebrow').textContent = spec.eyebrowKey
+            ? T(spec.eyebrowKey, spec.eyebrow || 'SIGN-IN FAILED')
+            : (spec.eyebrow || T('auth.error.eyebrow', 'SIGN-IN FAILED'));
+        modal.querySelector('h2').textContent = spec.titleKey ? T(spec.titleKey, spec.title) : spec.title;
+        modal.querySelector('.dlp-sub').textContent = spec.subKey ? T(spec.subKey, spec.sub) : spec.sub;
+        const row = modal.querySelector('[data-actions]');
+        [spec.primary, spec.secondary].filter(Boolean).forEach((a) => row.appendChild(this.makeButton(a)));
+        const first = row.querySelector('button');
+        if(first) this.focus(first);
+    }
+};
 
 const DiscordAuth = {
     currentUser: null,
@@ -210,15 +714,31 @@ const DiscordAuth = {
         const headers = {};
         if(token) headers['Authorization'] = `Bearer ${token}`;
 
-        const response = await fetch(`${apiUrl}/discord/me`, { headers });
-        const data = await response.json();
+        try
+        {
+            const response = await fetch(`${apiUrl}/discord/me`, { headers });
+            if(!response.ok) throw new Error('Discord auth check failed');
+            const data = await response.json();
 
-        if(!data.success || !data.user) {
-            return null;
+            if(!data.success || !data.user) {
+                return null;
+            }
+
+            cacheUser(data.user);
+            const u = data.user;
+            return new DiscordUser(u.id, u.username, u.global_name || u.globalName, u.avatar);
         }
-
-        const u = data.user;
-        return new DiscordUser(u.id, u.username, u.global_name || u.globalName, u.avatar);
+        catch(e)
+        {
+            // Offline / transient failure: reuse the last confirmed identity instead of
+            // making callers treat a dropped connection as a signed-out visitor.
+            const cached = token ? readCachedUser() : null;
+            if(cached)
+            {
+                return new DiscordUser(cached.id, cached.username, cached.globalName, cached.avatar);
+            }
+            throw e;
+        }
     },
 
     // bot
@@ -242,52 +762,27 @@ const DiscordAuth = {
         localStorage.removeItem('discord_session');
         localStorage.removeItem('cache_discord_user');
         localStorage.removeItem('cache_bulk_info_timestamp');
+        localStorage.removeItem(USER_CACHE_KEY);
     },
 
     // prompt
-    _PromptDiscordApp(callback)
+    _PromptDiscordApp(callback, options)
     {
+        const opts = options || {};
         const previouslyFocused = document.activeElement;
         const previousBodyOverflow = document.body.style.overflow;
         let minCloseTime = 0;
 
-        const overlay = document.createElement('div');
-        overlay.id = 'discord-app-overlay';
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-modal', 'true');
-        overlay.setAttribute('aria-labelledby', 'discord-app-title');
-        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity 0.2s ease;opacity:0;';
-
-        const modal = document.createElement('div');
-        modal.id = 'discord-app-modal';
-        modal.style.cssText = 'position:relative;background:rgba(20,20,20,0.98);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:32px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.6);transform:scale(0.96);transition:transform 0.2s cubic-bezier(0.16,1,0.3,1);';
-
-        modal.innerHTML =
-            '<div style="width:52px;height:52px;margin:0 auto 16px;border-radius:14px;background:#5865F2;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(88,101,242,0.35);">' +
-                '<svg width="28" height="28" viewBox="0 0 127.14 96.36" fill="#ffffff" aria-hidden="true"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a.41.41,0,0,0-.43.2,72.48,72.48,0,0,0-3.17,6.52,97.26,97.26,0,0,0-29,0,72.84,72.84,0,0,0-3.19-6.52.4.4,0,0,0-.43-.2A105.09,105.09,0,0,0,19.44,8.07a.44.44,0,0,0-.2.07C2.12,34,1.15,59.39,3.46,84.41a.48.48,0,0,0,.19.34A105.77,105.77,0,0,0,35.77,96.36a.42.42,0,0,0,.46-.22,74.22,74.22,0,0,0,6.42-10.38.4.4,0,0,0-.22-.56,68.7,68.7,0,0,1-10-4.76.41.41,0,0,1,0-.69c.83-.62,1.67-1.28,2.46-1.95a.39.39,0,0,1,.41-.05,73.4,73.4,0,0,0,57.48,0,.39.39,0,0,1,.41.05c.79.67,1.63,1.33,2.46,1.95a.41.41,0,0,1,0,.69,68.61,68.61,0,0,1-10,4.76.41.41,0,0,0-.22.56,74.8,74.8,0,0,0,6.43,10.38.42.42,0,0,0,.46.22,105.48,105.48,0,0,0,32.11-11.61.45.45,0,0,0,.19-.34c2.72-28.53-4.67-53.59-20-76.27A.39.39,0,0,0,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.07,65.69,84.69,65.69Z"/></svg>' +
-            '</div>' +
-            '<h3 id="discord-app-title" style="color:white;font-size:19px;font-weight:700;margin:0 0 8px;">Login with Discord</h3>' +
-            '<p style="color:rgba(255,255,255,0.55);font-size:13px;line-height:1.5;margin:0 0 24px;">How would you like to continue?</p>' +
-            '<div style="display:flex;gap:12px;">' +
-                '<button id="discord-app-yes" style="flex:1;background:#5865F2;color:white;border:none;border-radius:10px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.2s ease;">Open App</button>' +
-                '<button id="discord-app-no" style="flex:1;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.2s ease;">Use Browser</button>' +
-            '</div>' +
-            '<button id="discord-app-quick" style="width:100%;margin-top:12px;background:transparent;border:1px solid rgba(199,177,143,0.4);color:#c7b18f;border-radius:10px;padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:background 0.2s ease;">Quick login – scan with your phone</button>';
-
-        overlay.appendChild(modal);
-        document.body.appendChild(overlay);
+        const overlay = LoginUI.mount();
         document.body.style.overflow = 'hidden';
-
-        requestAnimationFrame(() => {
-            overlay.style.opacity = '1';
-            modal.style.transform = 'scale(1)';
-        });
+        requestAnimationFrame(() => { overlay.classList.add('is-in'); });
 
         // Single teardown for scroll lock, key listener and focus restore. Called both from
         // closeOverlay() here and from _PollForToken's removeOverlay(), so cleanup happens no
         // matter which path tears the overlay down.
         window._discordOverlayCleanup = function ()
-        {            document.removeEventListener('keydown', onKeyDown);
+        {
+            document.removeEventListener('keydown', onKeyDown);
             document.body.style.overflow = previousBodyOverflow;
             if(previouslyFocused && typeof previouslyFocused.focus === 'function')
             {
@@ -300,63 +795,57 @@ const DiscordAuth = {
         {
             window._discordLoginPopupOpen = false;
             if(window._discordOverlayCleanup) window._discordOverlayCleanup();
-            overlay.style.opacity = '0';
+            overlay.classList.remove('is-in');
             setTimeout(() => overlay.remove(), 200);
+        }
+
+        function dismiss()
+        {
+            if(Date.now() < minCloseTime) return;
+            // Closing the sheet abandons the attempt: stop any wait loop still running so a
+            // late poll can't sign in after the user dismissed it.
+            if(typeof window._discordStopPolling === 'function') { try { window._discordStopPolling(); } catch(e) {} }
+            callback(null);
+            closeOverlay();
         }
 
         function onKeyDown(e)
         {
-            if(e.key === 'Escape' && Date.now() >= minCloseTime)
-            {
-                callback(null);
-                closeOverlay();
-            }
+            if(e.key === 'Escape' && Date.now() >= minCloseTime) dismiss();
         }
         document.addEventListener('keydown', onKeyDown);
 
         overlay.onclick = (e) => {
-            if(e.target === overlay && Date.now() >= minCloseTime) {
-                callback(null);
-                closeOverlay();
-            }
+            if(e.target === overlay) dismiss();
         };
 
-        const yesBtn = document.getElementById('discord-app-yes');
-        const noBtn = document.getElementById('discord-app-no');
-        const quickBtn = document.getElementById('discord-app-quick');
-
-        yesBtn.onmouseenter = () => yesBtn.style.background = '#4752c4';
-        yesBtn.onmouseleave = () => yesBtn.style.background = '#5865F2';
-        noBtn.onmouseenter = () => noBtn.style.background = 'rgba(255,255,255,0.14)';
-        noBtn.onmouseleave = () => noBtn.style.background = 'rgba(255,255,255,0.08)';
-        if(quickBtn)
-        {
-            quickBtn.onmouseenter = () => quickBtn.style.background = 'rgba(199,177,143,0.1)';
-            quickBtn.onmouseleave = () => quickBtn.style.background = 'transparent';
-        }
-
-        yesBtn.onclick = () => {
-            minCloseTime = Date.now() + 2000;
-            callback('app');
-        };
-        if(quickBtn) quickBtn.onclick = () => { callback('quick'); };
-        noBtn.onclick = () => {
-            callback('browser');
-            // Do NOT closeOverlay here – the poll keeps the same overlay alive as a
-            // "Waiting for Discord…" state so the user sees progress instead of a
-            // vanished popup polluting the background. _PollForToken will transform
-            // this modal in place, and removeOverlay() there is the single close path.
-        };
-
-        // Give the primary action keyboard focus so Enter/Escape work immediately.
-        requestAnimationFrame(() => { try { yesBtn.focus(); } catch(e) {} });
+        const closeBtn = overlay.querySelector('#discord-app-close');
+        if(closeBtn) closeBtn.onclick = dismiss;
 
         // Expose a helper so LoginPopup's fallback can still force-close if needed.
         window._discordForceCloseOverlay = closeOverlay;
+
+        let picked = opts.method === 'browser' || opts.method === 'code' ? opts.method : 'app';
+        LoginUI.choose({
+            method: picked,
+            onPick: (m) => { picked = m; },
+            onContinue: () => emit(picked)
+        });
+        // Focus the primary action so Enter/Space work immediately.
+        const continueBtn = overlay.querySelector('#dlp-continue');
+        if(continueBtn && !opts.autoStart) LoginUI.focus(continueBtn);
+
+        function emit(choice)
+        {
+            // Launching the desktop app reserves a moment so a stray click can't dismiss it.
+            if(choice === 'app') minCloseTime = Date.now() + 1500;
+            callback(choice);
+        }
+        if(opts.autoStart) emit(picked);
     },
 
     // window
-    async LoginPopup()
+    async LoginPopup(preferredMethod, autoStart)
     {
         if(window._discordLoginPopupOpen) return;
         window._discordLoginPopupOpen = true;
@@ -395,198 +884,265 @@ const DiscordAuth = {
         } catch(e) {}
 
         let authCode = '';
+        let localMode = false;
         try
         {
             const res = await fetch(`${apiUrl}/discord/init-auth?origin=${encodeURIComponent(origin)}`);
             const data = await res.json();
             if(data.ok) authCode = data.code;
+            localMode = data.local === true;
         } catch(e) {}
 
         const oauthUrl = `https://discord.com/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${encodeURIComponent(origin)}`;
         const discordAppUrl = `discord://discord.com/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${encodeURIComponent(authCode)}`;
 
-        this._PromptDiscordApp(function (choice) {
-            // Phone-approval flow: needs only the backend URL, not the Discord
-            // client id, so it runs even when the OAuth config failed to load.
-            if(choice === 'quick')
+        // Throw the overlay away and start over (fresh auth code + fresh overlay). Any
+        // wait engine still running is stopped first so it can't write into the new one.
+        const closeForRestart = () =>
+        {
+            if(typeof window._discordStopPolling === 'function') { try { window._discordStopPolling(); } catch(e) {} }
+            if(window._discordForceCloseOverlay) window._discordForceCloseOverlay();
+            else
             {
-                DiscordAuth._QuickLogin(apiUrl);
-                return;
+                const o = document.querySelector('#discord-app-overlay');
+                if(o) o.remove();
+                window._discordLoginPopupOpen = false;
             }
-            if(!configOk || !clientId)
+        };
+        const restart = (method, auto) =>
+        {
+            closeForRestart();
+            DiscordAuth.LoginPopup(method, auto);
+        };
+
+        // Browser popup flow: open Discord in a popup and wait for the token. Separate so
+        // code entry can hand off to it when the app isn't installed or a code won't verify.
+        const startBrowserFlow = () =>
+        {
+            const modal = document.querySelector('#discord-app-modal');
+            if(!modal) return;
+            let popupRef = null;
+
+            const openPopup = () =>
             {
-                const modal = document.querySelector('#discord-app-modal');
-                if(modal)
+                const p = window.open(oauthUrl, 'sheldon_discord_auth', 'popup=1,width=480,height=700');
+                if(!p)
                 {
-                    modal.innerHTML = '<h3 style="color:#ef4444;font-size:17px;margin:0 0 8px;">Login service unavailable</h3>' +
-                        '<p style="color:rgba(255,255,255,0.6);font-size:13px;margin:0 0 16px;">Could not reach the login server. Check your connection and try again.</p>' +
-                        '<div style="display:flex;gap:10px;"><button id="cfg-retry" style="flex:1;background:#5865F2;color:white;border:none;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;">Try Again</button><button id="cfg-close" style="flex:1;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px;cursor:pointer;">Close</button></div>';
-                    const r=document.getElementById('cfg-retry'), c=document.getElementById('cfg-close');
-                    if(r) r.onclick = ()=>{ if(window._discordForceCloseOverlay) window._discordForceCloseOverlay(); else { const o=document.querySelector('#discord-app-overlay'); if(o) o.remove(); } window._discordLoginPopupOpen=false; DiscordAuth.LoginPopup(); };
-                    if(c) c.onclick = ()=>{ if(window._discordForceCloseOverlay) window._discordForceCloseOverlay(); else { const o=document.querySelector('#discord-app-overlay'); if(o) o.remove(); } window._discordLoginPopupOpen=false; };
+                    // Popup blocked – fall back to navigating this tab, but warn first.
+                    if(typeof Notify !== 'undefined') Notify(T('auth.toast.popupBlocked', 'Popup blocked – redirecting this tab to Discord.'), 'warning', 4000);
+                    setTimeout(() => { window.location.href = oauthUrl; }, 600);
+                    return null;
                 }
-                return;
-            }
-            if(choice === 'app')
-            {
-                const modal = document.querySelector('#discord-app-modal');
-                if(modal)
-                {
-                    modal.innerHTML = '<h3 style="color:white;font-size:18px;margin:0 0 8px;">Opening Discord...</h3>' +
-                        '<p style="color:rgba(255,255,255,0.6);font-size:13px;margin:0 0 16px;">Authorize in the Discord app.</p>' +
-                        (authCode
-                            ? '<div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.08);">' +
-                                '<p style="color:rgba(255,255,255,0.5);font-size:11px;margin:0 0 8px;text-align:left;">If a new browser tab opens, enter the code from there:</p>' +
-                                '<div style="display:flex;gap:8px;">' +
-                                    '<input id="auth-code-input" type="text" maxlength="6" placeholder="Enter code" style="flex:1;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px 12px;color:white;font-size:14px;text-align:center;letter-spacing:3px;text-transform:uppercase;outline:none;">' +
-                                    '<button id="auth-code-submit" style="background:#5865F2;color:white;border:none;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Verify</button>' +
-                                '</div>' +
-                                '<div id="auth-code-hint" style="margin-top:8px;font-size:11px;color:rgba(255,255,255,0.45);min-height:14px;"></div>' +
-                            '</div>'
-                            : '<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.18);border-radius:8px;padding:12px;margin-bottom:8px;font-size:12px;color:rgba(255,255,255,0.75);">Could not reach the authentication server. You can still try the browser flow – it may recover.</div>');
-                }
+                return p;
+            };
 
-
-                if(authCode)
-                {
-                    const input = document.getElementById('auth-code-input');
-                    const submitBtn = document.getElementById('auth-code-submit');
-                    const hint = document.getElementById('auth-code-hint');
-                    let submitting = false;
-                    let lastSubmit = 0;
-
-                    const setHint = (msg, color) => { if(hint){ hint.textContent = msg || ''; hint.style.color = color || 'rgba(255,255,255,0.45)'; } };
-
-                    const doSubmit = async () =>
-                    {
-                        if(submitting) return;
-                        if(Date.now() - lastSubmit < 1200) { setHint('Wait a moment before trying again.', '#fbbf24'); return; }
-                        const raw = input ? input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'') : '';
-                        if(!raw || raw.length !== 6) { setHint('Enter the 6-character code.', '#f87171'); if(input) input.focus(); return; }
-                        submitting = true; lastSubmit = Date.now();
-                        if(submitBtn){ submitBtn.disabled = true; submitBtn.textContent = '…'; submitBtn.style.opacity='0.7'; }
-                        setHint('Checking code…', 'rgba(255,255,255,0.55)');
-                        try
+            LoginUI.wait({
+                headingKey: 'auth.wait.browser.heading',
+                heading: 'Approve in the popup.',
+                subKey: 'auth.wait.updates.sub',
+                sub: 'This screen updates on its own.',
+                actions: [
+                    { id: 'browser-popup-retry', labelKey: 'auth.wait.browser.reopen', label: 'Re-open popup', variant: 'outline', onClick: () => {
+                        popupRef = openPopup();
+                        const btn = document.querySelector('#browser-popup-retry');
+                        if(popupRef && btn)
                         {
-                            const res = await fetch(`${apiUrl}/discord/poll-auth?code=${encodeURIComponent(raw)}`);
-                            const is429 = res.status === 429;
-                            const data = await res.json().catch(()=> ({}));
-                            if(data.ok && data.status === 'success')
-                            {
-                                setHint('Code accepted – signing you in…', '#22c55e');
-                                if(window._resolveAuthPoll) window._resolveAuthPoll(data.token);
-                            }
-                            else if(data.ok && data.status === 'error')
-                            {
-                                if(window._resolveAuthPoll) window._resolveAuthPoll(null, 'Login cancelled');
-                                else setHint('Login was cancelled.', '#f87171');
-                            }
-                            else if(data.status === 'pending')
-                            {
-                                setHint('Code not ready yet – finish authorizing in the other tab, then try again.', '#fbbf24');
-                            }
-                            else if(data.status === 'rate_limited' || is429)
-                            {
-                                setHint('Too many attempts – wait 30s and try again.', '#fbbf24');
-                                if(typeof Notify !== 'undefined') Notify('Too many attempts – wait a moment.', 'warning', 3000);
-                            }
-                            else if(data.status === 'expired')
-                            {
-                                setHint('That code expired. Close and start login again.', '#f87171');
-                                if(typeof Notify !== 'undefined') Notify('That code expired. Start login again.', 'error', 3000);
-                            }
-                            else
-                            {
-                                setHint('Invalid code. Check and try again.', '#f87171');
-                            }
-                        } catch(e) { setHint('Network error – try again.', '#f87171'); }
-                        finally { submitting = false; if(submitBtn){ submitBtn.disabled=false; submitBtn.textContent='Verify'; submitBtn.style.opacity='1'; } }
-                    };
+                            btn.textContent = T('auth.wait.browser.opened', 'Popup opened');
+                            setTimeout(() => { if(btn.isConnected) btn.textContent = T('auth.wait.browser.reopen', 'Re-open popup'); }, 2000);
+                        }
+                    } },
+                    { id: 'browser-cancel', labelKey: 'auth.cancel', label: 'Cancel', variant: 'ghost', onClick: () => {
+                        try { if(popupRef && !popupRef.closed) popupRef.close(); } catch(e) {}
+                        if(typeof window._discordStopPolling === 'function') window._discordStopPolling();
+                        if(window._discordForceCloseOverlay) window._discordForceCloseOverlay();
+                        else { const o = document.querySelector('#discord-app-overlay'); if(o) { o.remove(); window._discordLoginPopupOpen = false; } }
+                    } }
+                ]
+            });
+            popupRef = openPopup();
 
-                    if(submitBtn) submitBtn.onclick = doSubmit;
-                    if(input){
-                        input.addEventListener('keydown', (e)=>{ if(e.key==='Enter') doSubmit(); });
-                        input.addEventListener('input', ()=>{ input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6); setHint('', ''); });
-                        // paste helper
-                        input.addEventListener('paste', ()=> setTimeout(()=>{ input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6); }, 10));
-                        setTimeout(()=> { try{ input.focus(); }catch(e){} }, 120);
-                    }
+            // Browser flow completes via hash/postMessage (state is the return URL, not the
+            // 6-char code), so we don't poll poll-auth with authCode here – that only
+            // spammed the backend with pending checks that could never succeed and hit
+            // the rate limit. Just wait for the token to appear via the hash listener.
+            // Hand the poller a getter so a popup re-opened from the wait screen is the
+            // one closed on success or failure.
+            DiscordAuth._PollForToken(oauthUrl, null, apiUrl, () => popupRef);
+        };
+
+        // Manual code verification. Shared by the Code method and the app flow's
+        // "Type a code instead" fallback. Resolves `{ status, message }` for the code
+        // screen's hint; success/cancel go through the active wait engine.
+        let lastSubmit = 0;
+        // status + key/fallback: the code screen translates the message with T()
+        // and keeps the key so a re-render (language switch) can refresh it.
+        const verdict = (status, key, fallback) => ({ status: status, key: key, fb: fallback, message: T(key, fallback) });
+        const verifyCode = async (raw) =>
+        {
+            if(Date.now() - lastSubmit < 1200) return verdict('info', 'auth.code.hint.wait', 'Wait a moment before trying again.');
+            lastSubmit = Date.now();
+            try
+            {
+                const res = await fetch(`${apiUrl}/discord/poll-auth?code=${encodeURIComponent(raw)}`);
+                const is429 = res.status === 429;
+                const data = await res.json().catch(() => ({}));
+                if(data.ok && data.status === 'success')
+                {
+                    if(window._resolveAuthPoll) window._resolveAuthPoll(data.token);
+                    return verdict('ok', 'auth.code.hint.accepted', 'Code accepted – signing you in…');
                 }
+                if(data.ok && data.status === 'error')
+                {
+                    if(window._resolveAuthPoll) { window._resolveAuthPoll(null, 'auth.error.cancelled.retrySub', 'You cancelled the Discord authorization. Try again.'); return { status: 'ok', message: '' }; }
+                    return verdict('error', 'auth.code.hint.cancelledShort', 'Login was cancelled.');
+                }
+                if(data.status === 'pending') return verdict('info', 'auth.code.hint.pending', 'Code not ready yet – finish authorizing in the other tab, then try again.');
+                if(data.status === 'rate_limited' || is429)
+                {
+                    if(typeof Notify !== 'undefined') Notify(T('auth.toast.tooManyShort', 'Too many attempts – wait a moment.'), 'warning', 3000);
+                    return verdict('info', 'auth.code.hint.rateLimited', 'Too many attempts – wait 30s and try again.');
+                }
+                if(data.status === 'expired')
+                {
+                    if(typeof Notify !== 'undefined') Notify(T('auth.toast.codeExpired', 'That code expired. Start login again.'), 'error', 3000);
+                    return verdict('error', 'auth.code.hint.expired', 'That code expired. Try again or use the browser.');
+                }
+                return verdict('error', 'auth.code.hint.invalid', 'Invalid code. Check and try again.');
+            }
+            catch(e) { return verdict('error', 'auth.error.network', 'Network error – try again.'); }
+        };
 
+        const renderCode = (initialHint) =>
+        {
+            LoginUI.code({
+                initialHint: initialHint || '',
+                verify: verifyCode,
+                onUseBrowser: () =>
+                {
+                    if(typeof window._discordStopPolling === 'function') window._discordStopPolling();
+                    startBrowserFlow();
+                }
+            });
+        };
+
+        // App flow: try the discord:// deep link, wait for the approval, and keep the
+        // typed-code fallback one tap away in case a browser tab shows the code instead.
+        const startAppFlow = () =>
+        {
+            const launchApp = () =>
+            {
                 const a = document.createElement('a');
                 a.href = discordAppUrl;
                 a.style.display = 'none';
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
+            };
 
-                DiscordAuth._PollForToken(oauthUrl, authCode, apiUrl);
-            }
-            else if(choice === 'browser')
+            LoginUI.wait({
+                headingKey: 'auth.wait.app.heading',
+                heading: 'Approve in the app.',
+                subKey: 'auth.wait.updates.sub',
+                sub: 'This screen updates on its own.',
+                actions: [
+                    { id: 'app-popup-retry', labelKey: 'auth.wait.app.reopen', label: 'Re-open app', variant: 'outline', onClick: launchApp },
+                    { id: 'app-type-code', labelKey: 'auth.wait.app.typeCode', label: 'Type a code instead', variant: 'ghost', onClick: () => renderCode() }
+                ],
+                links: [
+                    { id: 'app-use-browser', labelKey: 'auth.useBrowser', label: 'Use Browser', variant: 'ghost', onClick: () => {
+                        if(typeof window._discordStopPolling === 'function') window._discordStopPolling();
+                        startBrowserFlow();
+                    } }
+                ]
+            });
+            launchApp();
+            DiscordAuth._PollForToken(oauthUrl, authCode, apiUrl);
+        };
+
+        // The chooser picks exactly one method; this hands it to the matching flow once.
+        let started = false;
+        const begin = (choice) =>
+        {
+            if(started) return;
+            if(choice !== 'app' && choice !== 'browser' && choice !== 'code') return;
+            started = true;
+
+            // Local mode ("npm run local"): the backend has already marked this login code
+            // as done with the seeded local-owner session. Finish through the normal poll
+            // instead of launching discord:// or opening Discord – there is nothing to
+            // authorize, and the outbound token exchange is blocked by design.
+            if(localMode && authCode)
             {
-                const modal = document.querySelector('#discord-app-modal');
-                if(modal)
-                {
-                    modal.innerHTML = '<div style="width:42px;height:42px;margin:0 auto 14px;border:3px solid rgba(255,255,255,0.12);border-top-color:#5865F2;border-radius:50%;animation:discordSpin 0.7s linear infinite;"></div>' +
-                        '<h3 style="color:white;font-size:17px;margin:0 0 6px;">Waiting for Discord…</h3>' +
-                        '<p style="color:rgba(255,255,255,0.55);font-size:13px;margin:0 0 16px;">A popup should have opened. Authorize there and you’ll be signed in automatically.</p>' +
-                        '<div style="display:flex;gap:10px;justify-content:center;"><button id="browser-popup-retry" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:white;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;">Re-open popup</button><button id="browser-cancel" style="background:transparent;border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);border-radius:8px;padding:8px 14px;font-size:12px;cursor:pointer;">Cancel</button></div>' +
-                        '<p style="margin-top:14px;font-size:11px;color:rgba(255,255,255,0.35);">Keep this window open – you’ll be signed in automatically.</p>';
-                }
-                const retryBtn = document.getElementById('browser-popup-retry');
-                const cancelBtn = document.getElementById('browser-cancel');
-                let popupRef = null;
-
-                const openPopup = () => {
-                    const p = window.open(oauthUrl, 'sheldon_discord_auth', 'popup=1,width=480,height=700');
-                    if(!p)
-                    {
-                        // Popup blocked – fall back to navigating this tab, but warn first.
-                        if(typeof Notify !== 'undefined') Notify('Popup blocked – redirecting this tab to Discord.', 'warning', 4000);
-                        setTimeout(()=> { window.location.href = oauthUrl; }, 600);
-                        return null;
-                    }
-                    return p;
-                };
-                popupRef = openPopup();
-                if(retryBtn) retryBtn.onclick = () => { popupRef = openPopup(); if(popupRef) retryBtn.textContent='Popup opened'; setTimeout(()=> retryBtn.textContent='Re-open popup', 2000); };
-                if(cancelBtn) cancelBtn.onclick = () => {
-                    if(window._discordForceCloseOverlay) window._discordForceCloseOverlay();
-                    else { const o=document.querySelector('#discord-app-overlay'); if(o) o.remove(); window._discordLoginPopupOpen=false; }
-                };
-
-                // Browser flow completes via hash/postMessage (state is the return URL, not the
-                // 6-char code), so we don't poll poll-auth with authCode here – that only
-                // spammed the backend with pending checks that could never succeed and hit
-                // the rate limit. Just wait for the token to appear via the hash listener.
-                DiscordAuth._PollForToken(oauthUrl, null, apiUrl, popupRef);
+                LoginUI.wait({
+                    headingKey: 'auth.wait.local.heading',
+                    heading: 'Signing you in…',
+                    subKey: 'auth.wait.local.sub',
+                    sub: 'Local mode – no Discord authorization needed.'
+                });
+                try { DiscordAuth.DeleteSessionToken(); } catch(e) {}
+                DiscordAuth._PollForToken(oauthUrl, authCode, apiUrl);
+                return;
             }
-            else if(choice === null)
+
+            if(!configOk || !clientId)
+            {
+                LoginUI.error({
+                    titleKey: 'auth.error.loginUnavailable.title',
+                    title: 'Login unavailable.',
+                    subKey: 'auth.error.loginUnavailable.sub',
+                    sub: 'Could not reach the login server. Check your connection and try again.',
+                    primary: { id: 'cfg-retry', labelKey: 'auth.tryAgain', label: 'Try again', variant: 'primary', onClick: () => restart() },
+                    secondary: { id: 'cfg-close', labelKey: 'auth.close', label: 'Close', variant: 'outline', onClick: closeForRestart }
+                });
+                return;
+            }
+
+            if(choice === 'browser')
+            {
+                startBrowserFlow();
+                return;
+            }
+
+            if(!authCode)
+            {
+                // Without the server-issued nonce the app deep link and a typed code can
+                // never be verified. Say so and offer the browser flow, which may still work.
+                LoginUI.error({
+                    titleKey: 'auth.error.signinUnavailable.title',
+                    title: 'Sign-in unavailable.',
+                    subKey: 'auth.error.signinUnavailable.sub',
+                    sub: 'Could not reach the authentication server. The browser method may still work.',
+                    primary: { id: 'auth-unavailable-browser', labelKey: 'auth.useBrowser', label: 'Use Browser', variant: 'primary', onClick: () => startBrowserFlow() },
+                    secondary: { id: 'auth-unavailable-close', labelKey: 'auth.close', label: 'Close', variant: 'outline', onClick: closeForRestart }
+                });
+                return;
+            }
+
+            if(choice === 'code')
+            {
+                // Manual code entry launches nothing. The visitor already has a code from a
+                // Discord approval (for example the tab the desktop app opened). The wait
+                // engine runs without polling this popup's unused nonce, so a typed code
+                // still settles through the same verify + session checks.
+                DiscordAuth._PollForToken(oauthUrl, null, apiUrl);
+                renderCode();
+                return;
+            }
+
+            startAppFlow();
+        };
+
+        this._PromptDiscordApp(function (choice) {
+            if(choice === null)
             {
                 // User dismissed the chooser (ESC / click outside) – ensure flag is cleared.
                 window._discordLoginPopupOpen = false;
                 window._quickLoginCancelled = true;
                 if(window._discordOverlayCleanup) window._discordOverlayCleanup();
+                return;
             }
-        });
-
-        // /discord/init-auth failed (backend unreachable / challenged) – the code box will be
-        // missing from the modal. Tell the visitor instead of silently degrading.
-        if(!authCode)
-        {
-            setTimeout(() =>
-            {
-                const modal = document.querySelector('#discord-app-modal');
-                if(!modal) return;
-                const already = modal.querySelector('#init-auth-warning');
-                if(already) return;
-                const note = document.createElement('div');
-                note.id = 'init-auth-warning';
-                note.textContent = "Can't reach the authentication server. The browser popup may still work – try \"Use Browser\" or close and try again.";
-                note.style.cssText = 'margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.18);font-size:11px;color:rgba(255,255,255,0.75);';
-                modal.appendChild(note);
-            }, 80);
-        }
+            begin(choice);
+        }, { method: preferredMethod, autoStart: !!autoStart });
     },
 
     async _PollForToken(fallbackOauthUrl, authCode, apiUrl, popupRef)
@@ -604,44 +1160,67 @@ const DiscordAuth = {
             let fallbackTimer = null;
             let rateLimitedUntil = 0;
 
+            // popupRef may be a getter (the browser flow re-opens the popup), so resolve it
+            // at close time instead of trusting the reference captured at the start.
+            const currentPopup = () => { try { return typeof popupRef === 'function' ? popupRef() : popupRef; } catch(e) { return null; } };
+            const closePopup = () => { try { const p = currentPopup(); if(p && !p.closed) p.close(); } catch(e) {} };
+
             function cleanup()
             {
                 if(pollTimer) clearTimeout(pollTimer);
                 if(fallbackTimer) clearTimeout(fallbackTimer);
                 pollTimer = null; fallbackTimer = null;
                 window._resolveAuthPoll = null;
+                window._discordStopPolling = null;
             }
 
             function removeOverlay(delay)
             {
                 window._discordLoginPopupOpen = false;
-                if(window._discordOverlayCleanup) window._discordOverlayCleanup();
                 const o = document.querySelector('#discord-app-overlay');
-                if(!o) return;
-                if(delay > 0) { o.style.opacity = '0'; setTimeout(() => o.remove(), delay); }
-                else o.remove();
+                const finish = () =>
+                {
+                    if(window._discordOverlayCleanup) window._discordOverlayCleanup();
+                    if(!o) return;
+                    o.classList.remove('is-in');
+                    setTimeout(() => o.remove(), 200);
+                };
+                if(delay > 0) setTimeout(finish, delay);
+                else
+                {
+                    if(window._discordOverlayCleanup) window._discordOverlayCleanup();
+                    if(o) o.remove();
+                }
             }
 
-            // Not logged in: keep the overlay up with a retry/close so the user is never stuck.
-            function keepOpen(title, sub)
+            // Not logged in: keep the overlay up with retry + browser options so the user
+            // is never stuck (the X and Escape still close it). Copy is passed as
+            // key + English fallback so the error screen can re-translate on demand.
+            function keepOpen(titleKey, title, subKey, sub, eyebrowKey, eyebrow)
             {
                 if(settled) return;
                 cleanup();
                 // If polling was started from the browser popup, try to close that popup too.
-                try { if(popupRef && !popupRef.closed) popupRef.close(); } catch(e) {}
+                closePopup();
                 const modal = document.querySelector('#discord-app-modal');
                 if(!modal) { resolve(); return; }
-                modal.innerHTML =
-                    '<h3 style="color:#ef4444;font-size:18px;margin:0 0 8px;">' + title + '</h3>' +
-                    '<p style="color:rgba(255,255,255,0.6);font-size:13px;margin:0 0 20px;">' + sub + '</p>' +
-                    '<div style="display:flex;gap:12px;">' +
-                        '<button id="discord-retry-btn" style="flex:1;background:#5865F2;color:white;border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:bold;cursor:pointer;">Try Again</button>' +
-                        '<button id="discord-cancel-btn" style="flex:1;background:rgba(255,255,255,0.1);color:white;border:none;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;">Close</button>' +
-                    '</div>';
-                const retry = document.getElementById('discord-retry-btn');
-                const cancel = document.getElementById('discord-cancel-btn');
-                if(retry) retry.onclick = () => { removeOverlay(0); resolve(); DiscordAuth.LoginPopup(); };
-                if(cancel) cancel.onclick = () => { removeOverlay(0); resolve(); };
+
+                const restart = (method, auto) =>
+                {
+                    removeOverlay(0);
+                    resolve();
+                    DiscordAuth.LoginPopup(method, auto);
+                };
+                const spec = {
+                    titleKey: titleKey,
+                    title: title,
+                    subKey: subKey,
+                    sub: sub,
+                    primary: { id: 'discord-retry-btn', labelKey: 'auth.tryAgain', label: 'Try again', variant: 'primary', onClick: () => restart() },
+                    secondary: { id: 'discord-use-browser-btn', labelKey: 'auth.useBrowser', label: 'Use Browser', variant: 'outline', onClick: () => restart('browser', true) }
+                };
+                if(eyebrowKey || eyebrow) { spec.eyebrowKey = eyebrowKey || ''; spec.eyebrow = eyebrow || ''; }
+                LoginUI.error(spec);
             }
 
             // Confirm the session with /discord/me before closing. If it doesn't check out,
@@ -660,30 +1239,48 @@ const DiscordAuth = {
                     if(!loggedIn)
                     {
                         if(token) DiscordAuth.DeleteSessionToken();
-                        keepOpen('Login failed', 'We could not confirm your login. Please try again.');
+                        keepOpen('auth.error.loginFailed.title', 'Login failed', 'auth.error.loginFailed.sub', 'We could not confirm your login. Please try again.');
                         return;
                     }
 
                     settled = true;
                     cleanup();
-                    try { if(popupRef && !popupRef.closed) popupRef.close(); } catch(e) {}
+                    closePopup();
                     const modal = document.querySelector('#discord-app-modal');
                     if(modal)
                     {
-                        modal.innerHTML = '<h3 style="color:#22c55e;font-size:18px;margin:0 0 8px;">Login Successful!</h3>' +
-                            '<p style="color:rgba(255,255,255,0.6);font-size:13px;margin:0;">You are now logged in.</p>';
+                        const u = DiscordAuth.currentUser;
+                        LoginUI.success({
+                            name: (u && (u.globalName || u.username)) || '',
+                            onOpen: () =>
+                            {
+                                removeOverlay(0);
+                                resolve();
+                                try { window.location.href = '/dashboard/'; } catch(e) {}
+                            }
+                        });
                     }
-                    removeOverlay(700);
+                    removeOverlay(1100);
                     resolve();
                 }
                 finally { verifying = false; }
             }
 
-            // Resolver used by the manual code-entry Submit button.
-            window._resolveAuthPoll = function (token, error)
+            // Resolver used by the manual code-entry Submit button. A failure carries
+            // a key + English fallback so the error screen can relocalize itself.
+            window._resolveAuthPoll = function (token, errorKey, errorFb)
             {
                 if(token) tryFinish(token);
-                else keepOpen('Login Cancelled', error || 'You are not logged in yet. Try again.');
+                else keepOpen('auth.error.cancelled.title', 'Login cancelled', errorKey || 'auth.error.notLoggedIn.sub', errorFb || 'You are not logged in yet. Try again.');
+            };
+
+            // Lets an in-place view switch (app -> browser, code -> browser) abandon this
+            // wait without closing the overlay or clearing the "popup open" flag.
+            window._discordStopPolling = function ()
+            {
+                if(settled) return;
+                settled = true;
+                cleanup();
             };
 
             // Adaptive polling with backoff. Starts at ~1.2s and grows to 4s, so we don't
@@ -729,15 +1326,15 @@ const DiscordAuth = {
                         {
                             const d429 = await res.json().catch(()=>({}));
                             rateLimitedUntil = Date.now() + ((d429.retry_after || 30) * 1000);
-                            if(typeof Notify !== 'undefined') Notify('Too many checks – slowing down for a moment.', 'warning', 3000);
+                            if(typeof Notify !== 'undefined') Notify(T('auth.toast.tooManyChecks', 'Too many checks – slowing down for a moment.'), 'warning', 3000);
                             schedule(8000);
                             return;
                         }
                         const data = await res.json().catch(()=> ({}));
                         if(data.ok && data.status === 'success') { await tryFinish(data.token); return; }
-                        if(data.ok && data.status === 'error') { keepOpen('Login Cancelled', 'You cancelled the Discord authorization.'); return; }
-                        if(data.status === 'expired') { keepOpen('Code expired', 'That login code expired. Please try again.'); return; }
-                        if(data.status === 'rate_limited') { rateLimitedUntil = Date.now() + 30000; if(typeof Notify !== 'undefined') Notify('Too many attempts – wait a moment.', 'warning', 3000); schedule(8000); return; }
+                        if(data.ok && data.status === 'error') { keepOpen('auth.error.cancelled.title', 'Login cancelled', 'auth.error.cancelled.sub', 'You cancelled the Discord authorization.'); return; }
+                        if(data.status === 'expired') { keepOpen('auth.error.codeExpired.title', 'Code expired', 'auth.error.codeExpired.sub', 'That login code expired. Please try again.'); return; }
+                        if(data.status === 'rate_limited') { rateLimitedUntil = Date.now() + 30000; if(typeof Notify !== 'undefined') Notify(T('auth.toast.tooManyShort', 'Too many attempts – wait a moment.'), 'warning', 3000); schedule(8000); return; }
                         // pending => continue with backoff
                     } catch(e) {
                         // Network hiccup: don't treat as fatal, just back off and retry.
@@ -751,7 +1348,7 @@ const DiscordAuth = {
                     if(err)
                     {
                         localStorage.removeItem('discord_error');
-                        keepOpen('Login Cancelled', 'You cancelled the Discord authorization.');
+                        keepOpen('auth.error.cancelled.title', 'Login cancelled', 'auth.error.cancelled.sub', 'You cancelled the Discord authorization.');
                         return;
                     }
                 } catch(e) {}
@@ -768,7 +1365,7 @@ const DiscordAuth = {
                 pollTimer = setTimeout(doPoll, delay);
             }
 
-            // Kick off first poll after a short delay so the user sees the modal first.
+            // Kick off first poll after a short delay so the user sees the screen first.
             pollTimer = setTimeout(doPoll, 1100);
 
             // Also watch hash changes (popup redirect fallback may land here via hash).
@@ -777,7 +1374,12 @@ const DiscordAuth = {
                 const h = window.location.hash;
                 if(h.startsWith('#discord_token=')) {
                     const tok = decodeURIComponent(h.substring('#discord_token='.length));
-                    if(tok) tryFinish(tok);
+                    if(tok) {
+                        // Consume the token out of the URL so a reload can't re-plant it.
+                        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch(e) {}
+                        try { localStorage.removeItem('discord_login_pending'); } catch(e) {}
+                        tryFinish(tok);
+                    }
                 }
             };
             window.addEventListener('hashchange', onHash);
@@ -790,13 +1392,8 @@ const DiscordAuth = {
             // overlay with a retry. We deliberately do NOT redirect the user anywhere.
             fallbackTimer = setTimeout(() =>
             {
-                keepOpen('Still waiting…', 'Finish in Discord, or try again. The code expires after 5 minutes.');
+                keepOpen('auth.error.stillWaiting.title', 'Still waiting…', 'auth.error.stillWaiting.sub', 'Finish in Discord, or try again. The code expires after 5 minutes.', 'auth.error.stillWaiting.eyebrow', 'STILL WAITING');
             }, 300000);
-
-            // If the page is hidden (user switched tabs to Discord), throttle but keep polling.
-            document.addEventListener('visibilitychange', function vis(){
-                if(document.hidden) { /* throttled by schedule anyway */ }
-            });
         });
 
         CheckAuthStatus();
@@ -909,6 +1506,8 @@ const DiscordAuth = {
         const modal = document.querySelector('#discord-app-modal');
         if(!modal) { window._discordLoginPopupOpen = false; return; }
         modal.dataset.quick = '1';
+        // The overlay is now owned by the quick-login painter, not LoginUI._last.
+        LoginUI._last = null;
 
         const alive = () => !window._quickLoginCancelled
             && document.body.contains(modal)
@@ -925,6 +1524,7 @@ const DiscordAuth = {
         function closeAll()
         {
             stopTimers();
+            quickRetranslate = null;
             window._quickLoginCancelled = true;
             window._discordLoginPopupOpen = false;
             if(window._discordOverlayCleanup) window._discordOverlayCleanup();
@@ -940,64 +1540,77 @@ const DiscordAuth = {
             modal.appendChild(spin);
             const t = document.createElement('h3');
             t.style.cssText = 'color:white;font-size:17px;margin:0 0 6px;';
-            t.textContent = 'Preparing quick login…';
+            t.textContent = T('auth.quick.preparing', 'Preparing quick login…');
             modal.appendChild(t);
+            quickRetranslate = () => { t.textContent = T('auth.quick.preparing', 'Preparing quick login…'); };
         }
 
-        function paintError(msg)
+        function paintError(msgKey, msgFallback)
         {
             if(!alive()) return;
             stopTimers();
             modal.innerHTML = '';
             const t = document.createElement('h3');
             t.style.cssText = 'color:#ef4444;font-size:17px;margin:0 0 8px;';
-            t.textContent = 'Quick login unavailable';
+            t.textContent = T('auth.quick.unavailable', 'Quick login unavailable');
             modal.appendChild(t);
             const p = document.createElement('p');
             p.style.cssText = 'color:rgba(255,255,255,0.6);font-size:13px;margin:0 0 16px;';
-            p.textContent = msg;
+            p.textContent = T(msgKey, msgFallback);
             modal.appendChild(p);
             const row = document.createElement('div');
             row.style.cssText = 'display:flex;gap:10px;';
             modal.appendChild(row);
             const retry = document.createElement('button');
-            retry.textContent = 'Try Again';
+            retry.textContent = T('auth.quick.tryAgain', 'Try Again');
             retry.style.cssText = 'flex:1;background:#5865F2;color:white;border:none;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;';
             row.appendChild(retry);
             const close = document.createElement('button');
-            close.textContent = 'Close';
+            close.textContent = T('auth.close', 'Close');
             close.style.cssText = 'flex:1;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px;cursor:pointer;';
             row.appendChild(close);
             retry.onclick = () => { DiscordAuth._QuickLogin(apiUrl, linkMode); };
             close.onclick = () => closeAll();
+            quickRetranslate = () => {
+                t.textContent = T('auth.quick.unavailable', 'Quick login unavailable');
+                p.textContent = T(msgKey, msgFallback);
+                retry.textContent = T('auth.quick.tryAgain', 'Try Again');
+                close.textContent = T('auth.close', 'Close');
+            };
         }
 
-        function paintEnd(title, sub, ok)
+        function paintEnd(titleKey, titleFallback, subKey, subFallback, ok)
         {
             if(!alive()) return;
             stopTimers();
             modal.innerHTML = '';
             const t = document.createElement('h3');
             t.style.cssText = `color:${ok ? '#22c55e' : '#ef4444'};font-size:18px;margin:0 0 8px;`;
-            t.textContent = title;
+            t.textContent = T(titleKey, titleFallback);
             modal.appendChild(t);
             const p = document.createElement('p');
             p.style.cssText = 'color:rgba(255,255,255,0.6);font-size:13px;margin:0 0 20px;';
-            p.textContent = sub;
+            p.textContent = T(subKey, subFallback);
             modal.appendChild(p);
             const row = document.createElement('div');
             row.style.cssText = 'display:flex;gap:12px;';
             modal.appendChild(row);
             const retry = document.createElement('button');
-            retry.textContent = 'Try Again';
+            retry.textContent = T('auth.quick.tryAgain', 'Try Again');
             retry.style.cssText = 'flex:1;background:#5865F2;color:white;border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:bold;cursor:pointer;';
             row.appendChild(retry);
             const close = document.createElement('button');
-            close.textContent = 'Close';
+            close.textContent = T('auth.close', 'Close');
             close.style.cssText = 'flex:1;background:rgba(255,255,255,0.1);color:white;border:none;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;';
             row.appendChild(close);
             retry.onclick = () => { DiscordAuth._QuickLogin(apiUrl, linkMode); };
             close.onclick = () => closeAll();
+            quickRetranslate = () => {
+                t.textContent = T(titleKey, titleFallback);
+                p.textContent = T(subKey, subFallback);
+                retry.textContent = T('auth.quick.tryAgain', 'Try Again');
+                close.textContent = T('auth.close', 'Close');
+            };
         }
 
         paintLoading();
@@ -1007,31 +1620,37 @@ const DiscordAuth = {
         {
             const minted = await DiscordAuth.MintLinkRow(apiUrl, linkMode);
             start = minted.start;
-            if(minted.status === 429) { paintError('Too many quick logins – wait a while and try again.'); return; }
+            if(minted.status === 429) { paintError('auth.quick.tooMany', 'Too many quick logins – wait a while and try again.'); return; }
         }
         catch(e) { start = null; }
         if(!alive()) return;
         if(!start || !start.ok || typeof start.qr_url !== 'string' || typeof start.user_code !== 'string' || typeof start.device_token !== 'string')
         {
-            paintError('Could not reach the login server. Check your connection and try again.');
+            paintError('auth.quick.unreachable', 'Could not reach the login server. Check your connection and try again.');
             return;
         }
 
         modal.innerHTML = '';
         const title = document.createElement('h3');
         title.style.cssText = 'color:white;font-size:18px;margin:0 0 4px;';
-        title.textContent = linkMode ? 'Link new device' : 'Quick login';
+        const titleKey = linkMode ? 'auth.quick.linkTitle' : 'auth.quick.title';
+        const titleFb = linkMode ? 'Link new device' : 'Quick login';
+        title.textContent = T(titleKey, titleFb);
         modal.appendChild(title);
         const sub = document.createElement('p');
         sub.style.cssText = 'color:rgba(255,255,255,0.55);font-size:13px;margin:0 0 14px;';
         // The bound flag is server-authoritative: when the mint fell back to an
         // approval row (dead session), say so instead of promising a claim.
         const boundRow = !!start.bound;
-        sub.textContent = linkMode
+        const subKey = linkMode
+            ? (boundRow ? 'auth.quick.link.boundSub' : 'auth.quick.link.unboundSub')
+            : 'auth.quick.phoneSub';
+        const subFb = linkMode
             ? (boundRow
                 ? 'On the new device, scan the code – the PIN fills in by itself, one tap signs it in as you.'
                 : 'Session check failed – this code needs phone approval instead.')
             : 'Scan with your phone, then approve on it.';
+        sub.textContent = T(subKey, subFb);
         modal.appendChild(sub);
 
         const canvas = document.createElement('canvas');
@@ -1052,16 +1671,18 @@ const DiscordAuth = {
         modal.appendChild(code);
         const codeHint = document.createElement('p');
         codeHint.style.cssText = 'color:rgba(255,255,255,0.45);font-size:12px;margin:0 0 10px;';
-        codeHint.textContent = linkMode
+        const codeHintKey = linkMode ? 'auth.quick.link.codeHint' : 'auth.quick.codeHint';
+        const codeHintFb = linkMode
             ? 'Scan this on the new device – the PIN fills in by itself.'
             : 'Scan this with your phone – the PIN fills in by itself.';
+        codeHint.textContent = T(codeHintKey, codeHintFb);
         modal.appendChild(codeHint);
 
         const count = document.createElement('p');
         count.style.cssText = 'color:rgba(255,255,255,0.55);font-size:13px;margin:0 0 14px;font-variant-numeric:tabular-nums;';
         modal.appendChild(count);
         const cancel = document.createElement('button');
-        cancel.textContent = 'Cancel';
+        cancel.textContent = T('auth.cancel', 'Cancel');
         cancel.style.cssText = 'width:100%;background:transparent;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);border-radius:8px;padding:10px;font-size:13px;cursor:pointer;';
         modal.appendChild(cancel);
         cancel.onclick = () => closeAll();
@@ -1071,16 +1692,23 @@ const DiscordAuth = {
             const s = Math.max(0, Math.ceil((Number(start.expires_at) - Date.now()) / 1000));
             return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
         }
-        count.textContent = `Code expires in ${fmtLeft()}`;
+        quickRetranslate = () => {
+            title.textContent = T(titleKey, titleFb);
+            sub.textContent = T(subKey, subFb);
+            codeHint.textContent = T(codeHintKey, codeHintFb);
+            cancel.textContent = T('auth.cancel', 'Cancel');
+            count.textContent = T('auth.quick.expires', 'Code expires in {time}', { time: fmtLeft() });
+        };
+        count.textContent = T('auth.quick.expires', 'Code expires in {time}', { time: fmtLeft() });
         countTimer = setInterval(() =>
         {
             if(!alive()) { stopTimers(); return; }
             if(Date.now() >= Number(start.expires_at))
             {
-                paintEnd('Code expired', 'That login code expired. Start again for a fresh one.', false);
+                paintEnd('auth.quick.expired.title', 'Code expired', 'auth.quick.expired.sub', 'That login code expired. Start again for a fresh one.', false);
                 return;
             }
-            count.textContent = `Code expires in ${fmtLeft()}`;
+            count.textContent = T('auth.quick.expires', 'Code expires in {time}', { time: fmtLeft() });
         }, 1000);
 
         async function poll()
@@ -1102,13 +1730,17 @@ const DiscordAuth = {
                     modal.innerHTML = '';
                     const t = document.createElement('h3');
                     t.style.cssText = 'color:#22c55e;font-size:18px;margin:0 0 8px;';
-                    t.textContent = 'Login Successful!';
+                    t.textContent = T('auth.quick.success.title', 'Login Successful!');
                     modal.appendChild(t);
                     const p = document.createElement('p');
                     p.style.cssText = 'color:rgba(255,255,255,0.6);font-size:13px;margin:0;';
-                    p.textContent = 'You are now logged in.';
+                    p.textContent = T('auth.quick.success.sub', 'You are now logged in.');
                     modal.appendChild(p);
-                    if(typeof Notify !== 'undefined') Notify('Logged in – welcome back.', 'success', 2500);
+                    quickRetranslate = () => {
+                        t.textContent = T('auth.quick.success.title', 'Login Successful!');
+                        p.textContent = T('auth.quick.success.sub', 'You are now logged in.');
+                    };
+                    if(typeof Notify !== 'undefined') Notify(T('auth.toast.loggedIn', 'Logged in – welcome back.'), 'success', 2500);
                     setTimeout(() => { try { location.reload(); } catch(e) {} }, 700);
                     window._discordLoginPopupOpen = false;
                     if(window._discordOverlayCleanup) window._discordOverlayCleanup();
@@ -1116,7 +1748,8 @@ const DiscordAuth = {
                 }
                 if(data && data.ok && data.status === 'denied')
                 {
-                    paintEnd(linkMode ? 'Link declined' : 'Login declined', 'The approval was declined on your phone.', false);
+                    if(linkMode) paintEnd('auth.quick.declined.linkTitle', 'Link declined', 'auth.quick.declined.sub', 'The approval was declined on your phone.', false);
+                    else paintEnd('auth.quick.declined.loginTitle', 'Login declined', 'auth.quick.declined.sub', 'The approval was declined on your phone.', false);
                     return;
                 }
                 // Link mode ends here: the new device claimed the row, so the
@@ -1127,19 +1760,23 @@ const DiscordAuth = {
                     modal.innerHTML = '';
                     const t = document.createElement('h3');
                     t.style.cssText = 'color:#22c55e;font-size:18px;margin:0 0 8px;';
-                    t.textContent = 'Device linked';
+                    t.textContent = T('auth.quick.linked.title', 'Device linked');
                     modal.appendChild(t);
                     const p = document.createElement('p');
                     p.style.cssText = 'color:rgba(255,255,255,0.6);font-size:13px;margin:0;';
-                    p.textContent = 'The new device is now signed in as you.';
+                    p.textContent = T('auth.quick.linked.sub', 'The new device is now signed in as you.');
                     modal.appendChild(p);
-                    if(typeof Notify !== 'undefined') Notify('New device linked.', 'success', 2500);
+                    quickRetranslate = () => {
+                        t.textContent = T('auth.quick.linked.title', 'Device linked');
+                        p.textContent = T('auth.quick.linked.sub', 'The new device is now signed in as you.');
+                    };
+                    if(typeof Notify !== 'undefined') Notify(T('auth.toast.newDeviceLinked', 'New device linked.'), 'success', 2500);
                     setTimeout(() => closeAll(), 1600);
                     return;
                 }
                 if(data && data.ok && (data.status === 'expired' || data.status === 'consumed'))
                 {
-                    paintEnd('Code expired', 'That login code expired. Start again for a fresh one.', false);
+                    paintEnd('auth.quick.expired.title', 'Code expired', 'auth.quick.expired.sub', 'That login code expired. Start again for a fresh one.', false);
                     return;
                 }
             }
@@ -1192,10 +1829,45 @@ window.DiscordAuth = DiscordAuth;
         try { localStorage.removeItem('discord_login_pending'); } catch(e) {}
         setTimeout(() =>
         {
-            if(typeof Notify !== 'undefined') Notify('Login cancelled', 'warning', 3000);
+            if(typeof Notify !== 'undefined') Notify(T('auth.error.cancelled.title', 'Login cancelled'), 'warning', 3000);
             try { window.close(); } catch(e) {}
         }, 500);
     }
 })();
+
+// Keep JS-written header labels (balance, sign-in button) in sync with the
+// active language; data-i18n handles the static topbar copy.
+function refreshHeaderCopy()
+{
+    try
+    {
+        const discordBtn = document.getElementById('discord-login-btn');
+        if(discordBtn)
+        {
+            discordBtn.setAttribute('aria-label', T('nav.signin.aria', 'Sign in with Discord'));
+            const loginTxt = discordBtn.querySelector('#discord-login-txt');
+            if(loginTxt) loginTxt.textContent = T('nav.signin', 'Sign in');
+        }
+        const user = window.DiscordAuth && window.DiscordAuth.currentUser;
+        if(user)
+        {
+            const amount = Number(user.balance || 0).toFixed(1);
+            document.querySelectorAll('#user-profile-trigger .user-balance').forEach((el) =>
+            {
+                el.textContent = T('account.balance', 'Balance: {amount}', { amount: amount });
+            });
+        }
+    }
+    catch(e) {}
+}
+
+// Re-translate an open login overlay / quick-login sheet on language switches.
+window.addEventListener('sheldon:lang', function ()
+{
+    try { refreshHeaderCopy(); } catch(e) {}
+    try { if(LoginUI._last) LoginUI.rerender(); } catch(e) {}
+    try { if(typeof quickRetranslate === 'function') quickRetranslate(); } catch(e) {}
+    try { applyOverlayStrings(); } catch(e) {}
+});
 
 export { DiscordAuth, UpdateUI, DiscordUser };

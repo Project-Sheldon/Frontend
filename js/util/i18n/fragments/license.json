@@ -1,0 +1,22 @@
+{
+    "lic.title": "Thanks for using Sheldon",
+    "lic.subtitle": "Thanks for choosing Project Sheldon! You can manage your licenses on your <a href=\"/dashboard/\">dashboard</a>.",
+    "lic.empty": "No licenses found.",
+    "lic.licenseFallback": "License",
+    "lic.copyKey": "Copy Key",
+    "lic.loginFirst": "Please log in with Discord first to claim your free license.",
+    "lic.adblocker": "Turn off your ad blocker, then refresh this page to claim your reward.",
+    "lic.maxBalance": "Max balance of 3.0 reached. Spend some balance first!",
+    "lic.rateLimited.title": "Daily limit reached",
+    "lic.rateLimited.until": "until you can earn again",
+    "lic.rateLimited.default": "You have reached your daily balance limit. Come back later.",
+    "lic.time.hm": "{h}h {m}m",
+    "lic.time.ms": "{m}m {s}s",
+    "lic.time.s": "{s}s",
+    "lic.usage.title": "Weekly usage",
+    "lic.usage.progress": "{hours} / {total} hours",
+    "lic.usage.rewarded": "Free key claimed. Counter reset – use Sheldon another {hours} hours this week for the next.",
+    "lic.usage.remaining": "Use Sheldon {hours} more hour this week to earn a free key without watching an ad.",
+    "lic.usage.remainingPlural": "Use Sheldon {hours} more hours this week to earn a free key without watching an ad.",
+    "lic.usage.met": "Threshold met! Claim it free from your dashboard or checkout – no ad needed."
+}

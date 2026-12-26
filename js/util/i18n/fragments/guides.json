@@ -1,0 +1,14 @@
+{
+    "guides.lb.preview": "Image preview",
+    "guides.lb.close": "Close preview",
+    "guides.lb.zoomOut": "Zoom out",
+    "guides.lb.zoomIn": "Zoom in",
+    "guides.lb.fit": "Fit",
+    "guides.lb.original": "Show at original size",
+    "guides.callout.note": "Note",
+    "guides.callout.tip": "Tip",
+    "guides.callout.warning": "Warning",
+    "guides.callout.important": "Important",
+    "guides.callout.caution": "Caution",
+    "guides.docTitle": "{title} – Sheldon Guides"
+}

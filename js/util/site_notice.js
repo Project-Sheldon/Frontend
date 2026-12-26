@@ -5,6 +5,12 @@
 // so the "View Licenses" menu can re-open the prompt and read the consent status.
 import Api from './backend.js';
 
+function T(key, fallback, vars)
+{
+    try { return window.SheldonLang && window.SheldonLang.tf ? window.SheldonLang.tf(key, vars, fallback) : fallback; }
+    catch(e) { return fallback; }
+}
+
 // Device identity is loaded LAZILY via dynamic import (never a static import):
 // adblockers block fingerprinting scripts, and a blocked static import would
 // abort this entire module – and every module that imports it (login button,
@@ -133,12 +139,12 @@ export async function RecordChoice(choice)
             writeCachedConsent(consentStatus);
             hidePrompt();
             window.dispatchEvent(new CustomEvent('sheldon-consent', { detail: { consent: consentStatus } }));
-            if(consentStatus === choice) notifyToast('Choice saved.', 'success', 3000);
-            else notifyToast('Your earlier choice is final \u2013 it can\'t be changed.', 'info', 6000);
+            if(consentStatus === choice) notifyToast(T('notice.toast.saved', 'Choice saved.'), 'success', 3000);
+            else notifyToast(T('notice.toast.final', "Your earlier choice is final – it can't be changed."), 'info', 6000);
             return true;
         }
     } catch(e) {}
-    notifyToast('Could not save your choice – check your connection and try again.', 'warning', 6000);
+    notifyToast(T('notice.toast.saveFailed', 'Could not save your choice – check your connection and try again.'), 'warning', 6000);
     return false;
 }
 
@@ -155,12 +161,14 @@ function buildBanner()
     wrap.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:10002;width:min(360px,calc(100vw - 40px));background:rgba(18,18,18,0.97);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:18px 18px 16px;box-shadow:0 14px 50px rgba(0,0,0,0.6);font-family:Inter,sans-serif;color:#fff;';
 
     const text = document.createElement('div');
-    text.textContent = BANNER_TEXT;
+    text.setAttribute('data-i18n', 'notice.banner');
+    text.textContent = T('notice.banner', BANNER_TEXT);
     text.style.cssText = 'font-size:12.5px;line-height:1.55;color:rgba(255,255,255,0.75);margin-bottom:14px;padding-right:14px;';
 
     const closeBtn = document.createElement('button');
     closeBtn.textContent = '\u00d7';
-    closeBtn.title = 'Dismiss (you will be asked again)';
+    closeBtn.setAttribute('data-i18n-title', 'notice.dismissTitle');
+    closeBtn.title = T('notice.dismissTitle', 'Dismiss (you will be asked again)');
     closeBtn.style.cssText = 'position:absolute;top:10px;right:12px;background:none;border:none;color:rgba(255,255,255,0.4);font-size:18px;cursor:pointer;line-height:1;padding:4px;';
     closeBtn.addEventListener('click', hidePrompt);
 
@@ -168,14 +176,16 @@ function buildBanner()
     row.style.cssText = 'display:flex;gap:8px;';
 
     const sureBtn = document.createElement('button');
-    sureBtn.textContent = 'Sure';
+    sureBtn.setAttribute('data-i18n', 'notice.sure');
+    sureBtn.textContent = T('notice.sure', 'Sure');
     sureBtn.style.cssText = 'flex:1;padding:9px 0;border-radius:10px;border:none;background:#c7b18f;color:#050505;font-size:12px;font-weight:800;letter-spacing:0.06em;cursor:pointer;transition:background .2s;';
     sureBtn.addEventListener('mouseenter', () => { sureBtn.style.background = '#d9c29e'; });
     sureBtn.addEventListener('mouseleave', () => { sureBtn.style.background = '#c7b18f'; });
     sureBtn.addEventListener('click', () => askConfirm('accepted'));
 
     const noBtn = document.createElement('button');
-    noBtn.textContent = 'No';
+    noBtn.setAttribute('data-i18n', 'notice.no');
+    noBtn.textContent = T('notice.no', 'No');
     noBtn.style.cssText = 'flex:1;padding:9px 0;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.8);font-size:12px;font-weight:700;letter-spacing:0.06em;cursor:pointer;transition:background .2s;';
     noBtn.addEventListener('mouseenter', () => { noBtn.style.background = 'rgba(255,255,255,0.09)'; });
     noBtn.addEventListener('mouseleave', () => { noBtn.style.background = 'rgba(255,255,255,0.04)'; });
@@ -195,7 +205,11 @@ function askConfirm(choice)
 
 function buildConfirmModal(choice)
 {
-    const label = choice === 'accepted' ? 'accept cookies' : 'decline cookies';
+    const accepted = choice === 'accepted';
+    const bodyKey = accepted ? 'notice.confirm.acceptBody' : 'notice.confirm.declineBody';
+    const bodyFb = accepted
+        ? "You're about to accept cookies. This choice is saved on our server and is final – it can't be changed later."
+        : "You're about to decline cookies. This choice is saved on our server and is final – it can't be changed later.";
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10003;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
     overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
@@ -204,23 +218,27 @@ function buildConfirmModal(choice)
     box.style.cssText = 'background:#151515;border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:24px;width:min(380px,calc(100vw - 40px));text-align:center;';
 
     const title = document.createElement('div');
-    title.textContent = 'Are you sure?';
+    title.setAttribute('data-i18n', 'notice.confirm.title');
+    title.textContent = T('notice.confirm.title', 'Are you sure?');
     title.style.cssText = 'font-size:16px;font-weight:800;color:#fff;margin-bottom:8px;';
 
     const body = document.createElement('div');
-    body.textContent = `You're about to ${label}. This choice is saved on our server and is final – it can't be changed later.`;
+    body.setAttribute('data-i18n', bodyKey);
+    body.textContent = T(bodyKey, bodyFb);
     body.style.cssText = 'font-size:13px;line-height:1.5;color:rgba(255,255,255,0.65);margin-bottom:18px;';
 
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;gap:8px;';
 
     const cancelBtn = document.createElement('button');
-    cancelBtn.textContent = 'Cancel';
+    cancelBtn.setAttribute('data-i18n', 'notice.confirm.cancel');
+    cancelBtn.textContent = T('notice.confirm.cancel', 'Cancel');
     cancelBtn.style.cssText = 'flex:1;padding:9px 0;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.75);font-size:12px;font-weight:700;cursor:pointer;';
     cancelBtn.addEventListener('click', () => overlay.remove());
 
     const confirmBtn = document.createElement('button');
-    confirmBtn.textContent = choice === 'accepted' ? "Yes, I'm sure" : 'Yes, decline';
+    confirmBtn.setAttribute('data-i18n', accepted ? 'notice.confirm.yesAccept' : 'notice.confirm.yesDecline');
+    confirmBtn.textContent = accepted ? T('notice.confirm.yesAccept', "Yes, I'm sure") : T('notice.confirm.yesDecline', 'Yes, decline');
     confirmBtn.style.cssText = 'flex:1;padding:9px 0;border-radius:10px;border:none;background:#c7b18f;color:#050505;font-size:12px;font-weight:800;cursor:pointer;';
     confirmBtn.addEventListener('click', async () =>
     {

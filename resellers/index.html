@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Sheldon - Resellers</title>
-    <link rel="icon" href="../favicon/favicon.ico?v=halloween-2026r3" type="image/x-icon">
-    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=halloween-2026r3">
+    <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
     <meta name="description" content="Become an authorized Sheldon reseller.">
     <meta name="theme-color" content="#c7b18f">
     <link rel="canonical" href="https://www.projectsheldon.me/resellers/">
@@ -668,29 +668,29 @@
     <div style="position: relative; min-height: 100vh; padding-top: 80px;">
         <div id="loading-state" class="loading-container">
             <div class="loading-spinner"></div>
-            <p class="text-neutral-500">Loading...</p>
+            <p class="text-neutral-500" data-i18n="reseller.loading">Loading...</p>
         </div>
 
         <div id="login-state" class="centered-card hidden">
             <div class="centered-content">
-                <h2 class="card-title">Reseller Access</h2>
-                <p class="card-desc">Log in with Discord to check your reseller status.</p>
+                <h2 class="card-title" data-i18n="reseller.access.title">Reseller Access</h2>
+                <p class="card-desc" data-i18n="reseller.access.desc">Log in with Discord to check your reseller status.</p>
                 <button id="login-btn" class="btn-discord px-8 py-4 rounded-xl text-sm font-bold uppercase inline-flex items-center gap-3">
                     <svg class="w-5 h-5" viewBox="0 0 127.14 96.36" fill="#ffffff">
                         <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a.41.41,0,0,0-.43.2,72.48,72.48,0,0,0-3.17,6.52,97.26,97.26,0,0,0-29,0,72.84,72.84,0,0,0-3.19-6.52.4.4,0,0,0-.43-.2A105.09,105.09,0,0,0,19.44,8.07a.44.44,0,0,0-.2.07C2.12,34,1.15,59.39,3.46,84.41a.48.48,0,0,0,.19.34A105.77,105.77,0,0,0,35.77,96.36a.42.42,0,0,0,.46-.22,74.22,74.22,0,0,0,6.42-10.38.4.4,0,0,0-.22-.56,68.7,68.7,0,0,1-10-4.76.41.41,0,0,1,0-.69c.83-.62,1.67-1.28,2.46-1.95a.39.39,0,0,1,.41-.05,73.4,73.4,0,0,0,57.48,0,.39.39,0,0,1,.41.05c.79.67,1.63,1.33,2.46,1.95a.41.41,0,0,1,0,.69,68.61,68.61,0,0,1-10,4.76.41.41,0,0,0-.22.56,74.8,74.8,0,0,0,6.43,10.38.42.42,0,0,0,.46.22,105.48,105.48,0,0,0,32.11-11.61.45.45,0,0,0,.19-.34c2.72-28.53-4.67-53.59-20-76.27A.39.39,0,0,0,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.07,65.69,84.69,65.69Z" />
                     </svg>
-                    Login with Discord
+                    <span data-i18n="reseller.access.login">Login with Discord</span>
                 </button>
             </div>
         </div>
 
         <div id="reseller-login-state" class="centered-card hidden">
             <div class="centered-content">
-                <h2 class="card-title">Login</h2>
-                <p class="card-desc">Enter your reseller password to continue.</p>
+                <h2 class="card-title" data-i18n="reseller.login.title">Login</h2>
+                <p class="card-desc" data-i18n="reseller.login.desc">Enter your reseller password to continue.</p>
                 <form id="reseller-login-form" class="flex flex-col gap-3 mt-4">
                     <div class="relative">
-                        <input type="password" id="reseller-password-input" placeholder="Enter your password" 
+                        <input type="password" id="reseller-password-input" placeholder="Enter your password" data-i18n-ph="reseller.password.enter" 
                             class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-white/20 w-full pr-12">
                         <button type="button" onclick="togglePasswordVisibility('reseller-password-input', 'login-eye', 'login-eye-off')" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors">
                             <svg id="login-eye" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -702,41 +702,41 @@
                             </svg>
                         </button>
                     </div>
-                    <button type="submit" class="btn-primary card-btn">Login</button>
+                    <button type="submit" class="btn-primary card-btn" data-i18n="reseller.login.submit">Login</button>
                 </form>
             </div>
         </div>
 
         <div id="not-verified-state" class="centered-card hidden">
             <div class="centered-content">
-                <h2 class="card-title">Not Verified Yet</h2>
-                <p class="card-desc">Your reseller application is pending review. An administrator will verify your account soon.</p>
-                <button id="delete-request-btn" class="btn-red card-btn" style="background: #dc2626; color: white; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 0.75rem; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.1em; transition: all 0.3s; border: none; cursor: pointer;">Delete Request</button>
+                <h2 class="card-title" data-i18n="reseller.pending.title">Not Verified Yet</h2>
+                <p class="card-desc" data-i18n="reseller.pending.desc">Your reseller application is pending review. An administrator will verify your account soon.</p>
+                <button id="delete-request-btn" class="btn-red card-btn" data-i18n="reseller.pending.deleteBtn" style="background: #dc2626; color: white; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 0.75rem; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.1em; transition: all 0.3s; border: none; cursor: pointer;">Delete Request</button>
             </div>
         </div>
 
         <div id="deleted-state" class="centered-card hidden">
             <div class="centered-content">
-                <h2 class="card-title">Request Deleted</h2>
-                <p id="deleted-message" class="card-desc">Your reseller request has been removed.</p>
-                <p id="cooldown-message" class="text-neutral-500 text-sm mb-4 hidden">Wait <span id="cooldown-time-display">3 days</span> before reapplying</p>
-                <button id="reapply-btn" class="btn-primary card-btn">Continue</button>
+                <h2 class="card-title" data-i18n="reseller.deleted.title">Request Deleted</h2>
+                <p id="deleted-message" class="card-desc" data-i18n="reseller.deleted.desc">Your reseller request has been removed.</p>
+                <p id="cooldown-message" class="text-neutral-500 text-sm mb-4 hidden"><span data-i18n="reseller.deleted.wait">Wait</span> <span id="cooldown-time-display">3 days</span> <span data-i18n="reseller.deleted.beforeReapply">before reapplying</span></p>
+                <button id="reapply-btn" class="btn-primary card-btn" data-i18n="reseller.continue">Continue</button>
             </div>
         </div>
 
         <div id="signup-state" class="centered-card hidden">
             <div class="centered-content">
-                <h2 class="card-title">Become a Reseller</h2>
-                <p id="signup-desc" class="card-desc">Create your password to get started.</p>
+                <h2 class="card-title" data-i18n="reseller.signup.title">Become a Reseller</h2>
+                <p id="signup-desc" class="card-desc" data-i18n="reseller.signup.desc">Create your password to get started.</p>
                 <div id="membership-notice" class="hidden mb-4 p-4 rounded-xl bg-red-950/50 border border-red-800/50">
-                    <p class="text-red-400 font-bold text-sm">⚠️ Not a Member</p>
+                    <p class="text-red-400 font-bold text-sm" data-i18n="reseller.signup.notMember">⚠️ Not a Member</p>
                     <p id="membership-notice-text" class="text-red-300/70 text-xs mt-1"></p>
-                    <a id="join-server-link" href="#" target="_blank" class="mt-2 inline-block px-4 py-2 bg-[#5865F2] text-white text-xs font-bold uppercase rounded-lg">Join Discord Server</a>
+                    <a id="join-server-link" href="#" target="_blank" class="mt-2 inline-block px-4 py-2 bg-[#5865F2] text-white text-xs font-bold uppercase rounded-lg" data-i18n="reseller.signup.joinDiscord">Join Discord Server</a>
                 </div>
                 <form id="signup-form" class="flex flex-col gap-3 mt-4">
                     <div id="password-section">
                         <div class="relative">
-                            <input type="password" id="signup-password" placeholder="Create password" 
+                            <input type="password" id="signup-password" placeholder="Create password" data-i18n-ph="reseller.signup.passwordPh" 
                                 class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-white/20 w-full pr-12">
                             <button type="button" onclick="togglePasswordVisibility('signup-password', 'signup-eye', 'signup-eye-off')" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors">
                                 <svg id="signup-eye" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -753,35 +753,35 @@
                         </div>
                         <div class="password-requirements">
                             <div id="req-number" class="password-requirement">
-                                <span class="req-icon">✗</span> At least 1 number
+                                <span class="req-icon">✗</span> <span data-i18n="reseller.signup.req.number">At least 1 number</span>
                             </div>
                             <div id="req-special" class="password-requirement">
-                                <span class="req-icon">✗</span> At least 1 special character
+                                <span class="req-icon">✗</span> <span data-i18n="reseller.signup.req.special">At least 1 special character</span>
                             </div>
                             <div id="req-letters" class="password-requirement">
-                                <span class="req-icon">✗</span> At least 5 letters
+                                <span class="req-icon">✗</span> <span data-i18n="reseller.signup.req.letters">At least 5 letters</span>
                             </div>
                             <div id="req-capital" class="password-requirement">
-                                <span class="req-icon">✗</span> At least 1 capital letter
+                                <span class="req-icon">✗</span> <span data-i18n="reseller.signup.req.capital">At least 1 capital letter</span>
                             </div>
                         </div>
                     </div>
                     <div id="confirm-section" class="hidden">
-                        <input type="password" id="signup-confirm" placeholder="Repeat your password" 
+                        <input type="password" id="signup-confirm" placeholder="Repeat your password" data-i18n-ph="reseller.signup.confirmPh" 
                             class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-white/20 w-full">
                         <p id="signup-error" class="text-red-400 text-sm text-center mt-2 hidden"></p>
                     </div>
-                    <button type="button" id="signup-continue" class="btn-primary mt-2">Continue</button>
+                    <button type="button" id="signup-continue" class="btn-primary mt-2" data-i18n="reseller.continue">Continue</button>
                     <div id="info-section" class="hidden flex flex-col gap-3">
-                        <p class="text-neutral-500 text-xs text-center">Now fill in your contact and store info.</p>
-                        <input type="text" id="signup-discord" placeholder="Discord contact (username, server invite, etc.)" 
+                        <p class="text-neutral-500 text-xs text-center" data-i18n="reseller.signup.infoHint">Now fill in your contact and store info.</p>
+                        <input type="text" id="signup-discord" placeholder="Discord contact (username, server invite, etc.)" data-i18n-ph="reseller.signup.discordPh" 
                             class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-white/20 w-full">
-                        <p id="discord-error" class="text-red-400 text-xs mt-1 hidden">Please enter your Discord contact info</p>
-                        <input type="text" id="signup-website" placeholder="Website URL (https://your-store.com)" 
+                        <p id="discord-error" class="text-red-400 text-xs mt-1 hidden" data-i18n="reseller.signup.err.discord">Please enter your Discord contact info</p>
+                        <input type="text" id="signup-website" placeholder="Website URL (https://your-store.com)" data-i18n-ph="reseller.signup.websitePh" 
                             class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-white/20 w-full">
-                        <p id="website-error" class="text-red-400 text-xs mt-1 hidden">Please enter a valid website URL</p>
+                        <p id="website-error" class="text-red-400 text-xs mt-1 hidden" data-i18n="reseller.signup.err.website">Please enter a valid website URL</p>
                         <p id="signup-info-error" class="text-red-400 text-sm text-center mt-2 hidden"></p>
-                        <button type="button" id="signup-submit-btn" class="btn-primary mt-2">Submit Application</button>
+                        <button type="button" id="signup-submit-btn" class="btn-primary mt-2" data-i18n="reseller.signup.submit">Submit Application</button>
                     </div>
                 </form>
             </div>
@@ -795,29 +795,29 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2">Confirm Your Application</h3>
-                <p class="text-neutral-400 text-sm mb-4">By submitting this application you agree that:</p>
+                <h3 class="text-xl font-bold text-white mb-2" data-i18n="reseller.confirm.title">Confirm Your Application</h3>
+                <p class="text-neutral-400 text-sm mb-4" data-i18n="reseller.confirm.intro">By submitting this application you agree that:</p>
                 <ul class="text-left text-neutral-400 text-xs space-y-2 mb-6">
-                    <li class="flex gap-2">• The provided information is accurate and will be kept up to date</li>
-                    <li class="flex gap-2">• You will follow the reseller terms and conditions</li>
-                    <li class="flex gap-2">• Your application may be rejected without explanation</li>
-                    <li class="flex gap-2">• You may request deletion of your application at any time</li>
+                    <li class="flex gap-2" data-i18n="reseller.confirm.li1">• The provided information is accurate and will be kept up to date</li>
+                    <li class="flex gap-2" data-i18n="reseller.confirm.li2">• You will follow the reseller terms and conditions</li>
+                    <li class="flex gap-2" data-i18n="reseller.confirm.li3">• Your application may be rejected without explanation</li>
+                    <li class="flex gap-2" data-i18n="reseller.confirm.li4">• You may request deletion of your application at any time</li>
                 </ul>
                 <div class="flex gap-3 justify-center">
-                    <button id="signup-confirm-cancel" class="btn-secondary">Cancel</button>
-                    <button id="signup-confirm-proceed" class="btn-primary" disabled style="opacity: 0.5;">Continue (<span id="signup-confirm-countdown">5</span>)</button>
+                    <button id="signup-confirm-cancel" class="btn-secondary" data-i18n="reseller.cancel">Cancel</button>
+                    <button id="signup-confirm-proceed" class="btn-primary" disabled style="opacity: 0.5;"><span data-i18n="reseller.continue">Continue</span> (<span id="signup-confirm-countdown">5</span>)</button>
                 </div>
             </div>
         </div>
 
         <div id="delete-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center">
             <div class="p-6 rounded-2xl max-w-md mx-4 text-center" style="background: rgba(15, 15, 15, 0.95); border: 1px solid rgba(255, 255, 255, 0.1);">
-                <h3 class="text-xl font-bold text-white mb-4">Delete Request?</h3>
-                <p class="text-neutral-400 mb-2">Are you sure you want to delete your reseller request?</p>
-                <p class="text-red-400 text-sm mb-6">You will not be able to reapply for <span id="cooldown-days">3</span> days.</p>
+                <h3 class="text-xl font-bold text-white mb-4" data-i18n="reseller.deleteRequest.title">Delete Request?</h3>
+                <p class="text-neutral-400 mb-2" data-i18n="reseller.deleteRequest.desc">Are you sure you want to delete your reseller request?</p>
+                <p class="text-red-400 text-sm mb-6"><span data-i18n="reseller.deleteRequest.cooldownPre">You will not be able to reapply for</span> <span id="cooldown-days">3</span> <span data-i18n="reseller.deleteRequest.cooldownPost">days.</span></p>
                 <div class="flex gap-3 justify-center">
-                    <button id="cancel-delete" class="btn-secondary">Cancel</button>
-                    <button id="confirm-delete" class="btn-red" style="background: #dc2626; color: white; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 0.75rem; border: none; cursor: pointer;">Delete</button>
+                    <button id="cancel-delete" class="btn-secondary" data-i18n="reseller.cancel">Cancel</button>
+                    <button id="confirm-delete" class="btn-red" data-i18n="reseller.deleteRequest.deleteBtn" style="background: #dc2626; color: white; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 0.75rem; border: none; cursor: pointer;">Delete</button>
                 </div>
             </div>
         </div>
@@ -829,11 +829,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2">Delete Your Account?</h3>
-                <p class="text-red-400 text-sm mb-6">Warning: This will permanently delete your account and all associated data. This action cannot be undone.</p>
+                <h3 class="text-xl font-bold text-white mb-2" data-i18n="reseller.deleteAccount.title">Delete Your Account?</h3>
+                <p class="text-red-400 text-sm mb-6" data-i18n="reseller.deleteAccount.warning">Warning: This will permanently delete your account and all associated data. This action cannot be undone.</p>
                 <form id="delete-account-form" class="space-y-4">
                     <div class="relative">
-                        <input type="password" id="delete-account-password" placeholder="Enter your password" 
+                        <input type="password" id="delete-account-password" placeholder="Enter your password" data-i18n-ph="reseller.password.enter" 
                             class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-red-500/50 w-full pr-12">
                         <button type="button" id="toggle-password-visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors">
                             <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -847,8 +847,8 @@
                     </div>
                     <p id="delete-account-error" class="text-red-400 text-sm hidden"></p>
                     <div class="flex gap-3 justify-center pt-2">
-                        <button type="button" id="cancel-delete-account" class="btn-secondary">Cancel</button>
-                        <button type="submit" id="confirm-delete-account" class="btn-red" disabled style="background: #dc2626; color: white; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 0.75rem; border: none; cursor: pointer; opacity: 0.5;">Delete Account</button>
+                        <button type="button" id="cancel-delete-account" class="btn-secondary" data-i18n="reseller.cancel">Cancel</button>
+                        <button type="submit" id="confirm-delete-account" class="btn-red" data-i18n="reseller.deleteAccount.action" disabled style="background: #dc2626; color: white; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 0.75rem; border: none; cursor: pointer; opacity: 0.5;">Delete Account</button>
                     </div>
                 </form>
             </div>
@@ -861,16 +861,16 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2">Assign License</h3>
-                <p class="text-neutral-400 text-sm mb-4">Enter the Discord User ID to assign this license to:</p>
+                <h3 class="text-xl font-bold text-white mb-2" data-i18n="reseller.assign.title">Assign License</h3>
+                <p class="text-neutral-400 text-sm mb-4" data-i18n="reseller.assign.desc">Enter the Discord User ID to assign this license to:</p>
                 <p id="assign-license-key" class="text-[#c7b18f] font-mono text-sm mb-4"></p>
                 <form id="assign-form" class="space-y-4">
-                    <input type="text" id="assign-discord-id" placeholder="Discord User ID" 
+                    <input type="text" id="assign-discord-id" placeholder="Discord User ID" data-i18n-ph="reseller.assign.userIdPh" 
                         class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-green-500/50 w-full">
                     <p id="assign-error" class="text-red-400 text-sm hidden"></p>
                     <div class="flex gap-3 justify-center pt-2">
-                        <button type="button" id="cancel-assign" class="btn-secondary">Cancel</button>
-                        <button type="submit" class="btn-primary">Next</button>
+                        <button type="button" id="cancel-assign" class="btn-secondary" data-i18n="reseller.cancel">Cancel</button>
+                        <button type="submit" class="btn-primary" data-i18n="reseller.assign.next">Next</button>
                     </div>
                 </form>
             </div>
@@ -878,8 +878,8 @@
 
         <div id="assign-confirm-modal" class="fixed inset-0 bg-black/80 z-[60] hidden flex items-center justify-center">
             <div class="p-8 rounded-2xl max-w-md mx-4 text-center" style="background: rgba(15, 15, 15, 0.98); border: 1px solid rgba(255, 255, 255, 0.1);">
-                <h3 class="text-xl font-bold text-white mb-2">Confirm Assignment</h3>
-                <p class="text-neutral-400 text-sm mb-4">You are about to assign this license to:</p>
+                <h3 class="text-xl font-bold text-white mb-2" data-i18n="reseller.assignConfirm.title">Confirm Assignment</h3>
+                <p class="text-neutral-400 text-sm mb-4" data-i18n="reseller.assignConfirm.desc">You are about to assign this license to:</p>
                 <div class="flex items-center justify-center gap-4 mb-6 p-4 bg-white/5 rounded-xl">
                     <img id="assign-user-avatar" src="" alt="" class="w-16 h-16 rounded-full">
                     <div class="text-left">
@@ -888,13 +888,13 @@
                     </div>
                 </div>
                 <div class="space-y-4">
-                    <input type="password" id="assign-password" placeholder="Enter your reseller password" 
+                    <input type="password" id="assign-password" placeholder="Enter your reseller password" data-i18n-ph="reseller.assignConfirm.passwordPh" 
                         class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-green-500/50 w-full">
                     <p id="assign-password-error" class="text-red-400 text-sm hidden"></p>
                 </div>
                 <div class="flex gap-3 justify-center pt-6">
-                    <button type="button" id="cancel-assign-confirm" class="btn-secondary">Cancel</button>
-                    <button type="button" id="confirm-assign-btn" class="btn-primary" disabled style="opacity: 0.5;">Confirm</button>
+                    <button type="button" id="cancel-assign-confirm" class="btn-secondary" data-i18n="reseller.cancel">Cancel</button>
+                    <button type="button" id="confirm-assign-btn" class="btn-primary" data-i18n="reseller.assignConfirm.confirmBtn" disabled style="opacity: 0.5;">Confirm</button>
                 </div>
             </div>
         </div>
@@ -907,16 +907,16 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2">Generate API Key</h3>
-                <p class="text-neutral-400 text-sm mb-4">Your old key will be invalidated immediately. Store it securely - it will not be shown again.</p>
+                <h3 class="text-xl font-bold text-white mb-2" data-i18n="reseller.apiKey.generateTitle">Generate API Key</h3>
+                <p class="text-neutral-400 text-sm mb-4" data-i18n="reseller.apiKey.generateDesc">Your old key will be invalidated immediately. Store it securely - it will not be shown again.</p>
                 <div class="space-y-4">
-                    <input type="password" id="api-key-password" placeholder="Enter your password" 
+                    <input type="password" id="api-key-password" placeholder="Enter your password" data-i18n-ph="reseller.password.enter" 
                         class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#c7b18f]/50 w-full">
                     <p id="api-key-generate-error" class="text-red-400 text-sm hidden"></p>
                 </div>
                 <div class="flex gap-3 justify-center pt-6">
-                    <button type="button" id="cancel-generate-api-key" class="btn-secondary">Cancel</button>
-                    <button type="button" id="confirm-generate-api-key-btn" class="btn-primary">Generate</button>
+                    <button type="button" id="cancel-generate-api-key" class="btn-secondary" data-i18n="reseller.cancel">Cancel</button>
+                    <button type="button" id="confirm-generate-api-key-btn" class="btn-primary" data-i18n="reseller.apiKey.generateBtn">Generate</button>
                 </div>
             </div>
         </div>
@@ -929,13 +929,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2">API Key Generated</h3>
-                <p class="text-red-400 text-sm mb-4">Copy this now. It will not be shown again!</p>
+                <h3 class="text-xl font-bold text-white mb-2" data-i18n="reseller.apiKey.generatedTitle">API Key Generated</h3>
+                <p class="text-red-400 text-sm mb-4" data-i18n="reseller.apiKey.generatedDesc">Copy this now. It will not be shown again!</p>
                 <div class="bg-white/5 border border-white/10 rounded-lg p-4 mb-4">
                     <code id="api-key-display-generated" class="text-[#c7b18f] text-sm font-mono break-all"></code>
                 </div>
                 <div class="flex gap-3 justify-center pt-2">
-                    <button type="button" id="copy-api-key-btn" class="btn-primary">Copy to Clipboard</button>
+                    <button type="button" id="copy-api-key-btn" class="btn-primary" data-i18n="reseller.apiKey.copyBtn">Copy to Clipboard</button>
                 </div>
             </div>
         </div>
@@ -948,16 +948,16 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2">Revoke API Key</h3>
-                <p class="text-neutral-400 text-sm mb-4">Enter your password to confirm. Your API key will be permanently deleted.</p>
+                <h3 class="text-xl font-bold text-white mb-2" data-i18n="reseller.apiKey.revokeTitle">Revoke API Key</h3>
+                <p class="text-neutral-400 text-sm mb-4" data-i18n="reseller.apiKey.revokeDesc">Enter your password to confirm. Your API key will be permanently deleted.</p>
                 <div class="space-y-4">
-                    <input type="password" id="revoke-api-key-password" placeholder="Enter your password" 
+                    <input type="password" id="revoke-api-key-password" placeholder="Enter your password" data-i18n-ph="reseller.password.enter" 
                         class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-red-500/50 w-full">
                     <p id="api-key-revoke-error" class="text-red-400 text-sm hidden"></p>
                 </div>
                 <div class="flex gap-3 justify-center pt-6">
-                    <button type="button" id="cancel-revoke-api-key" class="btn-secondary">Cancel</button>
-                    <button type="button" id="confirm-revoke-api-key-btn" class="btn-primary" style="background: #ef4444;">Revoke</button>
+                    <button type="button" id="cancel-revoke-api-key" class="btn-secondary" data-i18n="reseller.cancel">Cancel</button>
+                    <button type="button" id="confirm-revoke-api-key-btn" class="btn-primary" data-i18n="reseller.apiKey.revokeBtn" style="background: #ef4444;">Revoke</button>
                 </div>
             </div>
         </div>
@@ -968,10 +968,10 @@
                 <div id="pending-deletion-banner" class="hidden mb-6 p-4 rounded-xl bg-red-950/50 border border-red-800/50">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-red-400 font-bold text-sm">⚠️ Your account is scheduled for deletion</p>
-                            <p class="text-red-300/70 text-xs mt-1">Deletion date: <span id="deletion-date"></span></p>
+                            <p class="text-red-400 font-bold text-sm" data-i18n="reseller.pendingDeletion.banner">⚠️ Your account is scheduled for deletion</p>
+                            <p class="text-red-300/70 text-xs mt-1"><span data-i18n="reseller.pendingDeletion.date">Deletion date:</span> <span id="deletion-date"></span></p>
                         </div>
-                        <button id="cancel-deletion-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all">
+                        <button id="cancel-deletion-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all" data-i18n="reseller.pendingDeletion.cancelBtn">
                             Cancel Deletion
                         </button>
                     </div>
@@ -979,16 +979,16 @@
 
                 <!-- Tabs -->
                 <div class="flex gap-8 mb-6" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-                    <button id="tab-licenses" class="dashboard-tab active pb-3 text-base font-medium transition-all" onclick="switchDashboardTab('licenses')" style="color: #c7b18f; border-bottom: 2px solid #c7b18f; margin-bottom: -1px;">
+                    <button id="tab-licenses" class="dashboard-tab active pb-3 text-base font-medium transition-all" onclick="switchDashboardTab('licenses')" style="color: #c7b18f; border-bottom: 2px solid #c7b18f; margin-bottom: -1px;" data-i18n="reseller.tab.available">
                         Available
                     </button>
-                    <a href="../api-docs/" class="dashboard-tab pb-3 text-base font-medium transition-all" style="color: #737373; text-decoration: none;">
+                    <a href="../api-docs/" class="dashboard-tab pb-3 text-base font-medium transition-all" style="color: #737373; text-decoration: none;" data-i18n="reseller.tab.apiDocs">
                         API Docs
                     </a>
-                    <button id="tab-settings" class="dashboard-tab pb-3 text-base font-medium transition-all" onclick="switchDashboardTab('settings')" style="color: #737373;">
+                    <button id="tab-settings" class="dashboard-tab pb-3 text-base font-medium transition-all" onclick="switchDashboardTab('settings')" style="color: #737373;" data-i18n="reseller.tab.settings">
                         Settings
                     </button>
-                    <button id="tab-orders" class="dashboard-tab pb-3 text-base font-medium transition-all" onclick="switchDashboardTab('orders')" style="color: #737373;">
+                    <button id="tab-orders" class="dashboard-tab pb-3 text-base font-medium transition-all" onclick="switchDashboardTab('orders')" style="color: #737373;" data-i18n="reseller.tab.orders">
                         Orders
                     </button>
                 </div>
@@ -1002,7 +1002,7 @@
                         </div>
                         <div id="licenses-list" class="p-0"></div>
                         <div id="licenses-empty" class="hidden text-center py-12">
-                            <p class="text-neutral-500">No licenses available for resale</p>
+                            <p class="text-neutral-500" data-i18n="reseller.licenses.empty">No licenses available for resale</p>
                         </div>
                     </div>
 
@@ -1010,29 +1010,29 @@
                     <div id="tab-content-settings" class="hidden p-6">
                         <div class="space-y-6">
                             <div>
-                                <h3 class="text-white font-bold text-lg mb-2">Account Settings</h3>
-                                <p class="text-neutral-500 text-sm">Manage your reseller account preferences.</p>
+                                <h3 class="text-white font-bold text-lg mb-2" data-i18n="reseller.settings.title">Account Settings</h3>
+                                <p class="text-neutral-500 text-sm" data-i18n="reseller.settings.desc">Manage your reseller account preferences.</p>
                             </div>
 
                             <!-- Plan Selection -->
                             <div class="border-t border-white/5 pt-6">
-                                <h4 class="text-white font-bold text-sm mb-3">Plan</h4>
+                                <h4 class="text-white font-bold text-sm mb-3" data-i18n="reseller.settings.plan.title">Plan</h4>
                                 <div class="bg-white/5 border border-white/10 rounded-xl p-4">
-                                    <p class="text-neutral-500 text-xs mb-4">Choose how you buy licenses. You can switch at any time.</p>
+                                    <p class="text-neutral-500 text-xs mb-4" data-i18n="reseller.settings.plan.desc">Choose how you buy licenses. You can switch at any time.</p>
                                     <div class="plan-toggle" id="plan-toggle">
                                         <div class="plan-toggle-slider" id="plan-toggle-slider"></div>
                                         <button type="button" class="plan-toggle-option" id="plan-option-stock" onclick="setResellerPlan('stock')">
                                             <span class="plan-toggle-icon">📦</span>
                                             <div class="plan-toggle-text">
-                                                <span class="plan-toggle-name">Plan A</span>
-                                                <span class="plan-toggle-desc">Buy stock in bulk &amp; resell later</span>
+                                                <span class="plan-toggle-name" data-i18n="reseller.settings.plan.a.name">Plan A</span>
+                                                <span class="plan-toggle-desc" data-i18n="reseller.settings.plan.a.desc">Buy stock in bulk &amp; resell later</span>
                                             </div>
                                         </button>
                                         <button type="button" class="plan-toggle-option" id="plan-option-ondemand" onclick="setResellerPlan('ondemand')">
                                             <span class="plan-toggle-icon">🛒</span>
                                             <div class="plan-toggle-text">
-                                                <span class="plan-toggle-name">Plan B</span>
-                                                <span class="plan-toggle-desc">Buy on demand with crypto, pay per order</span>
+                                                <span class="plan-toggle-name" data-i18n="reseller.settings.plan.b.name">Plan B</span>
+                                                <span class="plan-toggle-desc" data-i18n="reseller.settings.plan.b.desc">Buy on demand with crypto, pay per order</span>
                                             </div>
                                         </button>
                                     </div>
@@ -1042,15 +1042,15 @@
                             
                             <!-- API Key Section -->
                             <div class="border-t border-white/5 pt-6">
-                                <h4 class="text-white font-bold text-sm mb-3">API Key</h4>
+                                <h4 class="text-white font-bold text-sm mb-3" data-i18n="reseller.settings.apiKey.title">API Key</h4>
                                 <div class="bg-white/5 border border-white/10 rounded-xl p-4">
-                                    <p class="text-neutral-500 text-xs mb-4">Use the API to programmatically manage your licenses.</p>
+                                    <p class="text-neutral-500 text-xs mb-4" data-i18n="reseller.settings.apiKey.desc">Use the API to programmatically manage your licenses.</p>
                                     <div class="flex items-center gap-4">
                                         <input type="text" id="api-key-display" class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-neutral-400 font-mono" value="••••••••••••••••••••••••" disabled>
-                                        <button id="generate-api-key-btn" class="px-4 py-2 bg-[#c7b18f] hover:bg-[#b59f7d] text-black text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap">
+                                        <button id="generate-api-key-btn" class="px-4 py-2 bg-[#c7b18f] hover:bg-[#b59f7d] text-black text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap" data-i18n="reseller.apiKey.createKey">
                                             Generate Key
                                         </button>
-                                        <button id="revoke-api-key-btn" class="hidden px-4 py-2 bg-red-600/80 hover:bg-red-600 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap">
+                                        <button id="revoke-api-key-btn" class="hidden px-4 py-2 bg-red-600/80 hover:bg-red-600 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap" data-i18n="reseller.apiKey.revokeBtn">
                                             Revoke
                                         </button>
                                     </div>
@@ -1059,32 +1059,32 @@
 
                             <!-- Sale Webhook Section -->
                             <div class="border-t border-white/5 pt-6">
-                                <h4 class="text-white font-bold text-sm mb-3">Sale Webhook <span class="text-[#c7b18f] text-xs font-medium">– automatic delivery</span></h4>
+                                <h4 class="text-white font-bold text-sm mb-3"><span data-i18n="reseller.settings.webhook.title">Sale Webhook</span> <span class="text-[#c7b18f] text-xs font-medium" data-i18n="reseller.settings.webhook.badge">– automatic delivery</span></h4>
                                 <div class="bg-white/5 border border-white/10 rounded-xl p-4">
-                                    <p class="text-neutral-500 text-xs mb-4">One-time setup, then zero typing. Paste the URL into your shop (Sellix / SellApp / Shopify webhooks) or your DM bot – every paid sale is reported automatically, and when your customer's payment <span class="text-neutral-300">and</span> your wholesale payment both verify, Plan B keys land <span class="text-green-400 font-bold">instantly</span>. No shop? Just type your buyer's Discord at checkout instead.</p>
-                                    <label class="text-neutral-500 text-xs block mb-1">Webhook URL</label>
+                                    <p class="text-neutral-500 text-xs mb-4"><span data-i18n="reseller.settings.webhook.desc.lead">One-time setup, then zero typing. Paste the URL into your shop (Sellix / SellApp / Shopify webhooks) or your DM bot – every paid sale is reported automatically, and when your customer's payment</span> <span class="text-neutral-300" data-i18n="reseller.settings.webhook.desc.and">and</span> <span data-i18n="reseller.settings.webhook.desc.mid">your wholesale payment both verify, Plan B keys land</span> <span class="text-green-400 font-bold" data-i18n="reseller.settings.webhook.desc.instantly">instantly</span><span data-i18n="reseller.settings.webhook.desc.tail">. No shop? Just type your buyer's Discord at checkout instead.</span></p>
+                                    <label class="text-neutral-500 text-xs block mb-1" data-i18n="reseller.settings.webhook.urlLabel">Webhook URL</label>
                                     <div class="flex items-center gap-2 mb-3">
                                         <input type="text" id="webhook-url-display" class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-neutral-300 font-mono" value="Loading…" readonly>
-                                        <button id="webhook-copy-url-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap">
+                                        <button id="webhook-copy-url-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap" data-i18n="reseller.settings.webhook.copy">
                                             Copy
                                         </button>
                                     </div>
-                                    <label class="text-neutral-500 text-xs block mb-1">Secret <span class="text-neutral-600">(proves sales come from your shop – never share it)</span></label>
+                                    <label class="text-neutral-500 text-xs block mb-1"><span data-i18n="reseller.settings.webhook.secretLabel">Secret</span> <span class="text-neutral-600" data-i18n="reseller.settings.webhook.secretHint">(proves sales come from your shop – never share it)</span></label>
                                     <div class="flex items-center gap-2 mb-3">
                                         <input type="text" id="webhook-secret-display" class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-neutral-400 font-mono" value="••••••••••••••••" readonly>
-                                        <button id="webhook-reveal-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap">
+                                        <button id="webhook-reveal-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap" data-i18n="reseller.settings.webhook.reveal">
                                             Reveal
                                         </button>
-                                        <button id="webhook-copy-secret-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap">
+                                        <button id="webhook-copy-secret-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap" data-i18n="reseller.settings.webhook.copy">
                                             Copy
                                         </button>
-                                        <button id="webhook-rotate-btn" class="px-4 py-2 bg-red-600/60 hover:bg-red-600 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap" title="Old secret stops working immediately – update your shop at the same time">
+                                        <button id="webhook-rotate-btn" class="px-4 py-2 bg-red-600/60 hover:bg-red-600 text-white text-xs font-bold uppercase rounded-lg transition-all whitespace-nowrap" title="Old secret stops working immediately – update your shop at the same time" data-i18n-title="reseller.settings.webhook.rotateTitle" data-i18n="reseller.settings.webhook.rotate">
                                             Rotate
                                         </button>
                                     </div>
                                     <p id="webhook-status" class="text-neutral-500 text-xs mb-3"></p>
                                     <details class="mb-3">
-                                        <summary class="text-[#c7b18f] text-xs font-bold cursor-pointer">What my shop must send (payload + signature)</summary>
+                                        <summary class="text-[#c7b18f] text-xs font-bold cursor-pointer" data-i18n="reseller.settings.webhook.detailsSummary">What my shop must send (payload + signature)</summary>
                                         <pre class="bg-black/40 border border-white/10 rounded-lg p-3 mt-2 text-[11px] text-neutral-300 font-mono overflow-x-auto">POST {webhook_url}
 Content-Type: application/json
 
@@ -1100,21 +1100,21 @@ Content-Type: application/json
   "timestamp": 1730000000000,
   "signature": "HMAC_SHA256_hex(secret, sale_id.provider_tx_id.amount)"
 }</pre>
-                                        <p class="text-neutral-600 text-[11px] mt-2">Signature examples – Python: <code class="font-mono">hmac.new(secret.encode(), f"{sale_id}.{tx}.{amount}".encode(), hashlib.sha256).hexdigest()</code> · Node: <code class="font-mono">crypto.createHmac("sha256", secret).update(`${sale_id}.${tx}.${amount}`).digest("hex")</code></p>
+                                        <p class="text-neutral-600 text-[11px] mt-2"><span data-i18n="reseller.settings.webhook.sigExamples">Signature examples – Python:</span> <code class="font-mono">hmac.new(secret.encode(), f"{sale_id}.{tx}.{amount}".encode(), hashlib.sha256).hexdigest()</code> · Node: <code class="font-mono">crypto.createHmac("sha256", secret).update(`${sale_id}.${tx}.${amount}`).digest("hex")</code></p>
                                     </details>
                                     <div id="webhook-sales-list" class="text-xs"></div>
                                 </div>
                             </div>
                             
                             <div class="border-t border-white/5 pt-6">
-                                <h4 class="text-red-400 font-bold text-sm mb-3">Danger Zone</h4>
+                                <h4 class="text-red-400 font-bold text-sm mb-3" data-i18n="reseller.settings.danger.title">Danger Zone</h4>
                                 <div class="bg-red-950/20 border border-red-900/30 rounded-xl p-4">
                                     <div class="flex items-center justify-between">
                                         <div>
-                                            <p class="text-white font-bold text-sm">Delete Account</p>
-                                            <p class="text-neutral-500 text-xs mt-1">Permanently delete your reseller account and all data.</p>
+                                            <p class="text-white font-bold text-sm" data-i18n="reseller.deleteAccount.action">Delete Account</p>
+                                            <p class="text-neutral-500 text-xs mt-1" data-i18n="reseller.settings.danger.desc">Permanently delete your reseller account and all data.</p>
                                         </div>
-                                        <button id="delete-account-btn" class="px-4 py-2 bg-red-600/80 hover:bg-red-600 text-white text-xs font-bold uppercase rounded-lg transition-all">
+                                        <button id="delete-account-btn" class="px-4 py-2 bg-red-600/80 hover:bg-red-600 text-white text-xs font-bold uppercase rounded-lg transition-all" data-i18n="reseller.deleteAccount.action">
                                             Delete Account
                                         </button>
                                     </div>
@@ -1127,15 +1127,15 @@ Content-Type: application/json
                     <div id="tab-content-orders" class="hidden p-6">
                         <div class="space-y-6">
                             <div>
-                                <h3 class="text-white font-bold text-lg mb-2">Plan B Orders</h3>
-                                <p class="text-neutral-500 text-sm">Track your on-demand purchase orders.</p>
+                                <h3 class="text-white font-bold text-lg mb-2" data-i18n="reseller.orders.title">Plan B Orders</h3>
+                                <p class="text-neutral-500 text-sm" data-i18n="reseller.orders.desc">Track your on-demand purchase orders.</p>
                             </div>
                             <div id="orders-loading" class="text-center py-12">
                                 <div class="inline-block w-8 h-8 border-2 border-white/20 border-t-[#c7b18f] rounded-full animate-spin"></div>
                             </div>
                             <div id="orders-list" class="p-0"></div>
                             <div id="orders-empty" class="hidden text-center py-12">
-                                <p class="text-neutral-500">No Plan B orders yet. Switch to Plan B and buy on demand.</p>
+                                <p class="text-neutral-500" data-i18n="reseller.orders.empty">No Plan B orders yet. Switch to Plan B and buy on demand.</p>
                             </div>
                         </div>
                     </div>
@@ -1170,6 +1170,42 @@ Content-Type: application/json
             return `https://cdn.discordapp.com/embed/avatars/0.png?size=64`;
         }
 
+        function T(key, fallback, vars) {
+            try { return window.SheldonLang && SheldonLang.tf ? SheldonLang.tf(key, vars, fallback) : fallback; }
+            catch (e) { return fallback; }
+        }
+
+        // JS-written strings are tracked in slots so a language switch can re-apply
+        // them in place – form input, open tabs and modals stay untouched.
+        const i18nSlots = new Map();
+        function applySlot(el, slot) {
+            const val = T(slot.key, slot.fallback, slot.vars);
+            if (slot.prop) el[slot.prop] = val;
+            else if (slot.attr) el.setAttribute(slot.attr, val);
+            else el.textContent = val;
+        }
+        function setSlot(el, slot) {
+            if (!el) return;
+            i18nSlots.set(el, slot);
+            applySlot(el, slot);
+        }
+        function text(el, key, fallback, vars) { setSlot(el, { key, fallback, vars }); }
+        function rawText(el, value) {
+            if (!el) return;
+            i18nSlots.delete(el);
+            el.textContent = value;
+        }
+        function showMessage(el, key, fallback) {
+            if (!el) return;
+            text(el, key, fallback);
+            el.classList.remove('hidden');
+        }
+        function showServerMessage(el, message, key, fallback) {
+            if (!el) return;
+            if (message) rawText(el, message); else text(el, key, fallback);
+            el.classList.remove('hidden');
+        }
+
         const SESSION_KEY = 'reseller_ok';
 
         async function getApiUrl() {
@@ -1201,6 +1237,42 @@ Content-Type: application/json
             if (s.dashboard) s.dashboard.classList.toggle('hidden', state !== 'dashboard');
         }
 
+        let resellerRetryTimer = null;
+        function scheduleResellerRetry(fn) {
+            if (resellerRetryTimer) return;
+            resellerRetryTimer = setTimeout(() => {
+                resellerRetryTimer = null;
+                try { fn(); } catch (e) {}
+            }, 6000);
+        }
+
+        async function verifyDiscordAndLoad() {
+            const token = DiscordAuth.GetSessionToken();
+            if (!token) {
+                showState('login');
+                return;
+            }
+            try {
+                const apiUrl = await getApiUrl();
+                const response = await fetch(`${apiUrl}/discord/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error('Discord auth check failed');
+                const data = await response.json();
+                if (data.success && data.loggedIn) {
+                    loadResellers();
+                } else {
+                    DiscordAuth.DeleteSessionToken();
+                    showState('login');
+                }
+            } catch (e) {
+                // Dropped connection: keep the token and the current screen, retry shortly.
+                scheduleResellerRetry(verifyDiscordAndLoad);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', verifyDiscordAndLoad);
+
         window.addEventListener('beforeunload', () => {
             sessionStorage.removeItem(SESSION_KEY);
         });
@@ -1226,6 +1298,7 @@ Content-Type: application/json
                 const verifyRes = await fetch(`${apiUrl}/discord/me`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
+                if (!verifyRes.ok) throw new Error('Discord auth check failed');
                 const verifyData = await verifyRes.json();
 
                 if (!verifyData.loggedIn) {
@@ -1234,8 +1307,8 @@ Content-Type: application/json
                     return;
                 }
             } catch (err) {
-                DiscordAuth.DeleteSessionToken();
-                showState('login');
+                // Network drop: keep the session token and whatever screen is showing.
+                scheduleResellerRetry(loadResellers);
                 return;
             }
             
@@ -1309,8 +1382,9 @@ Content-Type: application/json
                 checkMembership();
                 return;
             } catch (err) {
+                // Keep the current reseller screen through a connection drop and retry.
                 stopVerificationCheck();
-                showState('login');
+                scheduleResellerRetry(loadResellers);
             }
         }
 
@@ -1339,6 +1413,33 @@ Content-Type: application/json
             }
         }
 
+        let verifiedState = null;
+
+        function renderVerifiedResellers() {
+            const tbody = document.getElementById('verified-tbody');
+            if (!tbody || !verifiedState) return;
+
+            if (verifiedState.error) {
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center py-8 text-red-400">${esc(T('reseller.loadFailed', 'Failed to load'))}</td></tr>`;
+                return;
+            }
+            if (!verifiedState.resellers.length) {
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center py-8 text-neutral-500">${esc(T('reseller.verified.empty', 'No verified resellers'))}</td></tr>`;
+                return;
+            }
+
+            const avatarAlt = esc(T('reseller.avatarAlt', 'Avatar'));
+            const unknown = T('reseller.unknown', 'Unknown');
+            const na = esc(T('reseller.na', 'N/A'));
+            tbody.innerHTML = verifiedState.resellers.map(r => `
+                <tr>
+                    <td><img src="${esc(getDiscordAvatar(r.discord_id, r.discord_avatar))}" alt="${avatarAlt}" class="w-10 h-10 rounded-full object-cover"></td>
+                    <td class="text-white">${esc(r.discord_username || unknown)}</td>
+                    <td class="text-neutral-400">${r.verified_at ? esc(new Date(r.verified_at).toLocaleDateString()) : na}</td>
+                </tr>
+            `).join('');
+        }
+
         async function loadVerifiedResellers(apiUrl) {
             const tbody = document.getElementById('verified-tbody');
             if (!tbody) return;
@@ -1352,22 +1453,11 @@ Content-Type: application/json
                     }
                 });
                 const data = await response.json();
-                
-                if (!data.ok || !data.resellers || data.resellers.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="3" class="text-center py-8 text-neutral-500">No verified resellers</td></tr>';
-                    return;
-                }
-                
-                tbody.innerHTML = data.resellers.map(r => `
-                    <tr>
-                        <td><img src="${esc(getDiscordAvatar(r.discord_id, r.discord_avatar))}" alt="Avatar" class="w-10 h-10 rounded-full object-cover"></td>
-                        <td class="text-white">${esc(r.discord_username || 'Unknown')}</td>
-                        <td class="text-neutral-400">${r.verified_at ? esc(new Date(r.verified_at).toLocaleDateString()) : 'N/A'}</td>
-                    </tr>
-                `).join('');
+                verifiedState = { resellers: (data.ok && data.resellers) ? data.resellers : [] };
             } catch (err) {
-                tbody.innerHTML = '<tr><td colspan="3" class="text-center py-8 text-red-400">Failed to load</td></tr>';
+                verifiedState = { resellers: [], error: true };
             }
+            renderVerifiedResellers();
         }
 
         window.switchDashboardTab = function(tab) {
@@ -1410,6 +1500,78 @@ Content-Type: application/json
             }
         };
 
+        let licensesState = null;
+
+        function renderLicenses() {
+            const listEl = document.getElementById('licenses-list');
+            if (!listEl || !licensesState) return;
+
+            if (licensesState.status === 'error') {
+                listEl.innerHTML = `<div class="p-4 text-center text-red-400 text-sm">${esc(T('reseller.loadFailed', 'Failed to load'))}</div>`;
+                return;
+            }
+            if (licensesState.status !== 'ok') {
+                listEl.innerHTML = '';
+                return;
+            }
+
+            // Build via DOM API rather than string-interpolation into innerHTML so a
+            // license key or product name containing `'`, `<`, or HTML entities can't
+            // break out of the onclick= attribute (the &#x27;-decode XSS class).
+            const colActions = esc(T('reseller.licenses.col.actions', 'Actions'));
+            const copyAllLabel = esc(T('reseller.licenses.copyAll', 'Copy All'));
+            const copyAllTitle = esc(T('reseller.licenses.copyAllTitle', 'Copy all as key : product'));
+            listEl.innerHTML = `
+                <table class="licenses-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">${esc(T('reseller.licenses.col.key', 'License Key'))}</th>
+                            <th style="width: 20%;">${esc(T('reseller.licenses.col.product', 'Product'))}</th>
+                            <th style="width: 20%;">${esc(T('reseller.licenses.col.created', 'Created'))}</th>
+                            <th style="width: 20%;">${colActions} <button onclick="copyAllLicenses()" class="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-white transition ml-2" title="${copyAllTitle}">${copyAllLabel}</button></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            `;
+            const tbody = listEl.querySelector('tbody');
+            const iconCopy = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>';
+            const iconAssign = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>';
+            const copyTitle = T('reseller.licenses.copyTitle', 'Copy');
+            const assignTitle = T('reseller.licenses.assignTitle', 'Assign');
+            licensesState.licenses.forEach(lic => {
+                const tr = document.createElement('tr');
+                const tdKey = document.createElement('td');
+                tdKey.textContent = lic.key;
+                const tdProduct = document.createElement('td');
+                tdProduct.className = 'capitalize';
+                tdProduct.textContent = lic.product;
+                const tdDate = document.createElement('td');
+                tdDate.textContent = new Date(lic.created_at).toLocaleDateString();
+                const tdActions = document.createElement('td');
+                const wrap = document.createElement('div');
+                wrap.className = 'flex gap-2';
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.title = copyTitle;
+                copyBtn.innerHTML = iconCopy;
+                copyBtn.addEventListener('click', function() { copyLicense(lic.key, lic.product, this); });
+                const assignBtn = document.createElement('button');
+                assignBtn.className = 'copy-btn';
+                assignBtn.title = assignTitle;
+                assignBtn.innerHTML = iconAssign;
+                assignBtn.addEventListener('click', function() { showAssignModal(lic.key); });
+                wrap.appendChild(copyBtn);
+                wrap.appendChild(assignBtn);
+                tdActions.appendChild(wrap);
+                tr.appendChild(tdKey);
+                tr.appendChild(tdProduct);
+                tr.appendChild(tdDate);
+                tr.appendChild(tdActions);
+                tbody.appendChild(tr);
+            });
+        }
+
         async function loadAvailableLicenses() {
             const apiUrl = await getApiUrl();
             const token = DiscordAuth.GetSessionToken();
@@ -1431,67 +1593,17 @@ Content-Type: application/json
                 if (loadingEl) loadingEl.classList.add('hidden');
                 
                 if (data.ok && data.licenses && data.licenses.length > 0) {
-                    if (listEl) {
-                        // Build via DOM API rather than string-interpolation into innerHTML so a
-                        // license key or product name containing `'`, `<`, or HTML entities can't
-                        // break out of the onclick= attribute (the &#x27;-decode XSS class).
-                        listEl.innerHTML = `
-                            <table class="licenses-table">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 40%;">License Key</th>
-                                        <th style="width: 20%;">Product</th>
-                                        <th style="width: 20%;">Created</th>
-                                        <th style="width: 20%;">Actions <button onclick="copyAllLicenses()" class="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-white transition ml-2" title="Copy all as key : product">Copy All</button></th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        `;
-                        const tbody = listEl.querySelector('tbody');
-                        const iconCopy = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>';
-                        const iconAssign = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>';
-                        data.licenses.forEach(lic => {
-                            const tr = document.createElement('tr');
-                            const tdKey = document.createElement('td');
-                            tdKey.textContent = lic.key;
-                            const tdProduct = document.createElement('td');
-                            tdProduct.className = 'capitalize';
-                            tdProduct.textContent = lic.product;
-                            const tdDate = document.createElement('td');
-                            tdDate.textContent = new Date(lic.created_at).toLocaleDateString();
-                            const tdActions = document.createElement('td');
-                            const wrap = document.createElement('div');
-                            wrap.className = 'flex gap-2';
-                            const copyBtn = document.createElement('button');
-                            copyBtn.className = 'copy-btn';
-                            copyBtn.title = 'Copy';
-                            copyBtn.innerHTML = iconCopy;
-                            copyBtn.addEventListener('click', function() { copyLicense(lic.key, lic.product, this); });
-                            const assignBtn = document.createElement('button');
-                            assignBtn.className = 'copy-btn';
-                            assignBtn.title = 'Assign';
-                            assignBtn.innerHTML = iconAssign;
-                            assignBtn.addEventListener('click', function() { showAssignModal(lic.key); });
-                            wrap.appendChild(copyBtn);
-                            wrap.appendChild(assignBtn);
-                            tdActions.appendChild(wrap);
-                            tr.appendChild(tdKey);
-                            tr.appendChild(tdProduct);
-                            tr.appendChild(tdDate);
-                            tr.appendChild(tdActions);
-                            tbody.appendChild(tr);
-                        });
-                    }
+                    licensesState = { status: 'ok', licenses: data.licenses };
                 } else {
+                    licensesState = { status: 'empty', licenses: [] };
                     if (emptyEl) emptyEl.classList.remove('hidden');
+                    return;
                 }
             } catch (err) {
                 if (loadingEl) loadingEl.classList.add('hidden');
-                if (listEl) {
-                    listEl.innerHTML = '<div class="p-4 text-center text-red-400 text-sm">Failed to load</div>';
-                }
+                licensesState = { status: 'error', licenses: [] };
             }
+            renderLicenses();
         }
 
         window.copyAllLicenses = function() {
@@ -1506,9 +1618,8 @@ Content-Type: application/json
             navigator.clipboard.writeText(text).then(() => {
                 const btn = document.querySelector('button[onclick="copyAllLicenses()"]');
                 if (btn) {
-                    const orig = btn.textContent;
-                    btn.textContent = 'Copied!';
-                    setTimeout(() => btn.textContent = orig, 1500);
+                    btn.textContent = T('reseller.licenses.copied', 'Copied!');
+                    setTimeout(() => { btn.textContent = T('reseller.licenses.copyAll', 'Copy All'); }, 1500);
                 }
             }).catch(() => {});
         };
@@ -1579,21 +1690,18 @@ Content-Type: application/json
             const errorEl = document.getElementById('assign-error');
             
             if (!discordId) {
-                errorEl.textContent = 'Please enter a Discord User ID';
-                errorEl.classList.remove('hidden');
+                showMessage(errorEl, 'reseller.assign.err.noId', 'Please enter a Discord User ID');
                 return;
             }
             
             if (!/^\d+$/.test(discordId)) {
-                errorEl.textContent = 'Invalid Discord ID format';
-                errorEl.classList.remove('hidden');
+                showMessage(errorEl, 'reseller.assign.err.invalidId', 'Invalid Discord ID format');
                 return;
             }
             
             const currentUser = await DiscordAuth.GetUser();
             if (currentUser && currentUser.id === discordId) {
-                errorEl.textContent = 'Cannot assign license to yourself';
-                errorEl.classList.remove('hidden');
+                showMessage(errorEl, 'reseller.assign.err.self', 'Cannot assign license to yourself');
                 return;
             }
             
@@ -1608,8 +1716,7 @@ Content-Type: application/json
                 const userData = await fetchDiscordUser(discordId);
                 
                 if (!userData.ok || !userData.user) {
-                    errorEl.textContent = 'Discord user not found';
-                    errorEl.classList.remove('hidden');
+                    showMessage(errorEl, 'reseller.assign.err.notFound', 'Discord user not found');
                     nextBtn.innerHTML = originalBtnText;
                     nextBtn.disabled = false;
                     return;
@@ -1627,8 +1734,7 @@ Content-Type: application/json
                 document.getElementById('assign-password').focus();
                 
             } catch (err) {
-                errorEl.textContent = 'Failed to verify user';
-                errorEl.classList.remove('hidden');
+                showMessage(errorEl, 'reseller.assign.err.verifyFailed', 'Failed to verify user');
             } finally {
                 nextBtn.innerHTML = originalBtnText;
                 nextBtn.disabled = false;
@@ -1642,8 +1748,7 @@ Content-Type: application/json
             const originalBtnText = confirmBtn.innerHTML;
             
             if (!password) {
-                errorEl.textContent = 'Please enter your password';
-                errorEl.classList.remove('hidden');
+                showMessage(errorEl, 'reseller.err.passwordRequired', 'Please enter your password');
                 return;
             }
             
@@ -1671,17 +1776,15 @@ Content-Type: application/json
                 if (data.ok) {
                     hideAssignModal();
                     hideAssignConfirmModal();
-                    window.Notify?.(data.message || 'License assigned successfully', 'success');
+                    window.Notify?.(data.message || T('reseller.assign.success', 'License assigned successfully'), 'success');
                     loadAvailableLicenses();
                 } else {
-                    errorEl.textContent = data.message || 'Failed to assign license';
-                    errorEl.classList.remove('hidden');
+                    showServerMessage(errorEl, data.message, 'reseller.assignConfirm.failed', 'Failed to assign license');
                     confirmBtn.innerHTML = originalBtnText;
                     confirmBtn.disabled = false;
                 }
             } catch (err) {
-                errorEl.textContent = 'Connection error';
-                errorEl.classList.remove('hidden');
+                showMessage(errorEl, 'reseller.err.connection', 'Connection error');
                 confirmBtn.innerHTML = originalBtnText;
                 confirmBtn.disabled = false;
             }
@@ -1703,7 +1806,8 @@ Content-Type: application/json
                 });
                 const data = await res.json();
                 if (!data.inGuild) {
-                    textEl.textContent = data.message || 'You must be a member of the Discord server to apply.';
+                    if (data.message) rawText(textEl, data.message);
+                    else text(textEl, 'reseller.signup.memberRequired', 'You must be a member of the Discord server to apply.');
                     if (data.ok === false) {
                         linkEl.style.display = 'none';
                     } else {
@@ -1767,7 +1871,7 @@ Content-Type: application/json
             document.getElementById('confirm-section').classList.add('hidden');
             document.getElementById('signup-continue').classList.add('hidden');
             document.getElementById('info-section').classList.remove('hidden');
-            document.getElementById('signup-desc').textContent = 'Fill in your details to submit your application.';
+            text(document.getElementById('signup-desc'), 'reseller.signup.descInfo', 'Fill in your details to submit your application.');
             document.getElementById('signup-discord').focus();
         }
 
@@ -1818,14 +1922,10 @@ Content-Type: application/json
                 if (data.ok) {
                     showState('notVerified');
                 } else {
-                    const errorEl = document.getElementById('signup-info-error');
-                    errorEl.textContent = data.message || 'Failed to submit application';
-                    errorEl.classList.remove('hidden');
+                    showServerMessage(document.getElementById('signup-info-error'), data.message, 'reseller.signup.err.submitFailed', 'Failed to submit application');
                 }
             } catch (err) {
-                const errorEl = document.getElementById('signup-info-error');
-                errorEl.textContent = 'Connection error. Please try again.';
-                errorEl.classList.remove('hidden');
+                showMessage(document.getElementById('signup-info-error'), 'reseller.signup.err.connection', 'Connection error. Please try again.');
             }
         }
 
@@ -1863,7 +1963,7 @@ Content-Type: application/json
                     showState('deleted');
                 }
             } catch (err) {
-                window.Notify?.('Error deleting request', 'error');
+                window.Notify?.(T('reseller.deleted.errorDelete', 'Error deleting request'), 'error');
             }
         }
 
@@ -1998,10 +2098,7 @@ Content-Type: application/json
             const password = passwordInput?.value;
             
             if (!password) {
-                if (errorEl) {
-                    errorEl.textContent = 'Please enter your password';
-                    errorEl.classList.remove('hidden');
-                }
+                showMessage(errorEl, 'reseller.err.passwordRequired', 'Please enter your password');
                 return;
             }
             
@@ -2024,18 +2121,12 @@ Content-Type: application/json
                     if (data.deletionTime) {
                         showPendingDeletionBanner(data.deletionTime, Date.now());
                     }
-                    window.Notify?.(data.message || 'Account deletion scheduled', 'success');
+                    window.Notify?.(data.message || T('reseller.deleteAccount.scheduled', 'Account deletion scheduled'), 'success');
                 } else {
-                    if (errorEl) {
-                        errorEl.textContent = data.message || 'Failed to delete account';
-                        errorEl.classList.remove('hidden');
-                    }
+                    showServerMessage(errorEl, data.message, 'reseller.deleteAccount.failed', 'Failed to delete account');
                 }
             } catch (err) {
-                if (errorEl) {
-                    errorEl.textContent = 'Connection error. Please try again.';
-                    errorEl.classList.remove('hidden');
-                }
+                showMessage(errorEl, 'reseller.signup.err.connection', 'Connection error. Please try again.');
             }
         }
 
@@ -2055,12 +2146,12 @@ Content-Type: application/json
                 if (data.ok) {
                     const banner = document.getElementById('pending-deletion-banner');
                     if (banner) banner.classList.add('hidden');
-                    window.Notify?.(data.message || 'Deletion cancelled', 'success');
+                    window.Notify?.(data.message || T('reseller.pendingDeletion.cancelled', 'Deletion cancelled'), 'success');
                 } else {
-                    window.Notify?.(data.message || 'Failed to cancel deletion', 'error');
+                    window.Notify?.(data.message || T('reseller.pendingDeletion.cancelFailed', 'Failed to cancel deletion'), 'error');
                 }
             } catch (err) {
-                window.Notify?.('Connection error', 'error');
+                window.Notify?.(T('reseller.err.connection', 'Connection error'), 'error');
             }
         }
 
@@ -2166,13 +2257,16 @@ Content-Type: application/json
                 const revokeBtn = document.getElementById('revoke-api-key-btn');
                 
                 if (data.ok && data.hasKey) {
-                    if (displayEl) displayEl.value = '••••••••••••••••••••••••';
+                    if (displayEl) {
+                        i18nSlots.delete(displayEl);
+                        displayEl.value = '••••••••••••••••••••••••';
+                    }
                     if (revokeBtn) revokeBtn.classList.remove('hidden');
-                    if (generateBtn) generateBtn.textContent = 'Regenerate';
+                    setSlot(generateBtn, { key: 'reseller.apiKey.regenerate', fallback: 'Regenerate' });
                 } else {
-                    if (displayEl) displayEl.value = 'No API key generated';
+                    setSlot(displayEl, { prop: 'value', key: 'reseller.apiKey.none', fallback: 'No API key generated' });
                     if (revokeBtn) revokeBtn.classList.add('hidden');
-                    if (generateBtn) generateBtn.textContent = 'Generate Key';
+                    setSlot(generateBtn, { key: 'reseller.apiKey.createKey', fallback: 'Generate Key' });
                 }
             } catch (e) {
                 console.error('Failed to load API key status:', e);
@@ -2182,6 +2276,29 @@ Content-Type: application/json
         // Sale webhook (automatic delivery) functions
         let cachedWebhookSecret = null;
         let webhookSecretRevealed = false;
+        let webhookUrlReady = false;
+        let webhookProofs = null;
+
+        function renderWebhookSales() {
+            const salesEl = document.getElementById('webhook-sales-list');
+            if (!salesEl || webhookProofs === null) return;
+
+            const proofs = webhookProofs;
+            if (proofs.length === 0) {
+                salesEl.innerHTML = `<p class="text-neutral-600">${esc(T('reseller.settings.webhook.salesEmpty', 'No reported sales yet – your shop reports will appear here.'))}</p>`;
+                return;
+            }
+            const badge = (v) => v === 'valid'
+                ? `<span class="text-green-400 font-bold">${esc(T('reseller.settings.webhook.valid', 'valid ✅'))}</span>`
+                : v === 'invalid'
+                ? `<span class="text-red-400 font-bold">${esc(T('reseller.settings.webhook.invalid', 'invalid ❌'))}</span>`
+                : `<span class="text-yellow-400 font-bold">${esc(T('reseller.settings.webhook.manual', 'manual check ⚠️'))}</span>`;
+            salesEl.innerHTML = `<p class="text-neutral-500 mb-2 font-bold">${esc(T('reseller.settings.webhook.salesRecent', 'Recent reported sales:'))}</p>` + proofs.map(p =>
+                `<div class="flex items-center justify-between py-1 border-t border-white/5">` +
+                `<span class="text-neutral-300 font-mono">${esc(p.sale_id)} <span class="text-neutral-600">· ${esc(p.product_key || '')} ×${esc(p.quantity || 1)} · ${esc(p.provider || '')}</span></span>` +
+                `<span>${badge(p.verification)}</span></div>`
+            ).join('');
+        }
 
         async function loadSaleWebhook() {
             const apiUrl = await getApiUrl();
@@ -2193,42 +2310,36 @@ Content-Type: application/json
             const statusEl = document.getElementById('webhook-status');
             const salesEl = document.getElementById('webhook-sales-list');
 
+            webhookUrlReady = false;
+            setSlot(urlEl, { prop: 'value', key: 'reseller.settings.webhook.loading', fallback: 'Loading…' });
+            webhookProofs = null;
+            if (salesEl) salesEl.innerHTML = '';
+
             try {
                 const response = await fetch(`${apiUrl}/resellers/plan-b/webhook-info`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const data = await response.json();
                 if (!data.ok) {
-                    if (statusEl) statusEl.textContent = data.message || 'Webhook unavailable.';
+                    if (data.message) rawText(statusEl, data.message);
+                    else text(statusEl, 'reseller.settings.webhook.unavailable', 'Webhook unavailable.');
                     return;
                 }
-                if (urlEl) urlEl.value = `${apiUrl}${data.webhook_url}`;
+                if (urlEl) {
+                    i18nSlots.delete(urlEl);
+                    urlEl.value = `${apiUrl}${data.webhook_url}`;
+                }
+                webhookUrlReady = true;
                 cachedWebhookSecret = null;
                 webhookSecretRevealed = false;
                 if (secretEl) secretEl.value = data.secret_preview || '••••••••••••••••';
-                const revealBtn = document.getElementById('webhook-reveal-btn');
-                if (revealBtn) revealBtn.textContent = 'Reveal';
-                if (statusEl) statusEl.textContent = 'One sale_id per customer payment. Reused sales are rejected automatically.';
-                if (salesEl) {
-                    const proofs = data.recent_proofs || [];
-                    if (proofs.length === 0) {
-                        salesEl.innerHTML = '<p class="text-neutral-600">No reported sales yet – your shop reports will appear here.</p>';
-                    } else {
-                        const badge = (v) => v === 'valid'
-                            ? '<span class="text-green-400 font-bold">valid ✅</span>'
-                            : v === 'invalid'
-                            ? '<span class="text-red-400 font-bold">invalid ❌</span>'
-                            : '<span class="text-yellow-400 font-bold">manual check ⚠️</span>';
-                        salesEl.innerHTML = '<p class="text-neutral-500 mb-2 font-bold">Recent reported sales:</p>' + proofs.map(p =>
-                            `<div class="flex items-center justify-between py-1 border-t border-white/5">` +
-                            `<span class="text-neutral-300 font-mono">${esc(p.sale_id)} <span class="text-neutral-600">· ${esc(p.product_key || '')} ×${p.quantity || 1} · ${esc(p.provider || '')}</span></span>` +
-                            `<span>${badge(p.verification)}</span></div>`
-                        ).join('');
-                    }
-                }
+                setSlot(document.getElementById('webhook-reveal-btn'), { key: 'reseller.settings.webhook.reveal', fallback: 'Reveal' });
+                text(statusEl, 'reseller.settings.webhook.statusReady', 'One sale_id per customer payment. Reused sales are rejected automatically.');
+                webhookProofs = data.recent_proofs || [];
+                renderWebhookSales();
             } catch (e) {
                 console.error('Failed to load sale webhook:', e);
-                if (statusEl) statusEl.textContent = 'Failed to load webhook info.';
+                text(statusEl, 'reseller.settings.webhook.loadFailed', 'Failed to load webhook info.');
             }
         }
 
@@ -2242,7 +2353,7 @@ Content-Type: application/json
             if (webhookSecretRevealed) {
                 webhookSecretRevealed = false;
                 if (secretEl) secretEl.value = '••••••••••••••••';
-                if (revealBtn) revealBtn.textContent = 'Reveal';
+                setSlot(revealBtn, { key: 'reseller.settings.webhook.reveal', fallback: 'Reveal' });
                 return;
             }
             try {
@@ -2254,7 +2365,7 @@ Content-Type: application/json
                     cachedWebhookSecret = data.secret;
                     webhookSecretRevealed = true;
                     if (secretEl) secretEl.value = data.secret;
-                    if (revealBtn) revealBtn.textContent = 'Hide';
+                    setSlot(revealBtn, { key: 'reseller.settings.webhook.hide', fallback: 'Hide' });
                 }
             } catch (e) {
                 console.error('Failed to reveal secret:', e);
@@ -2265,7 +2376,7 @@ Content-Type: application/json
             const apiUrl = await getApiUrl();
             const token = DiscordAuth.GetSessionToken();
             if (!token) return;
-            if (!confirm('Rotate webhook secret? The old secret stops working immediately – update your shop at the same time.')) return;
+            if (!confirm(T('reseller.settings.webhook.rotateConfirm', 'Rotate webhook secret? The old secret stops working immediately – update your shop at the same time.'))) return;
 
             const statusEl = document.getElementById('webhook-status');
             try {
@@ -2283,21 +2394,23 @@ Content-Type: application/json
                     webhookSecretRevealed = true;
                     const secretEl = document.getElementById('webhook-secret-display');
                     if (secretEl) secretEl.value = data.secret;
-                    const revealBtn = document.getElementById('webhook-reveal-btn');
-                    if (revealBtn) revealBtn.textContent = 'Hide';
-                    if (statusEl) statusEl.textContent = 'New secret generated – update your shop now.';
-                } else if (statusEl) {
-                    statusEl.textContent = data.message || 'Rotate failed.';
+                    setSlot(document.getElementById('webhook-reveal-btn'), { key: 'reseller.settings.webhook.hide', fallback: 'Hide' });
+                    text(statusEl, 'reseller.settings.webhook.rotated', 'New secret generated – update your shop now.');
+                } else if (data.message) {
+                    rawText(statusEl, data.message);
+                } else {
+                    text(statusEl, 'reseller.settings.webhook.rotateFailed', 'Rotate failed.');
                 }
             } catch (e) {
                 console.error('Failed to rotate secret:', e);
-                if (statusEl) statusEl.textContent = 'Rotate failed. Try again.';
+                text(statusEl, 'reseller.settings.webhook.rotateFailedRetry', 'Rotate failed. Try again.');
             }
         }
 
         function copyWebhookField(elId) {
             const el = document.getElementById(elId);
-            if (!el || !el.value || el.value.includes('•') || el.value === 'Loading…') return;
+            if (!el || !el.value || el.value.includes('•')) return;
+            if (elId === 'webhook-url-display' && !webhookUrlReady) return;
             navigator.clipboard?.writeText(el.value).catch(() => {});
             el.select?.();
             try { document.execCommand('copy'); } catch (e) {}
@@ -2329,11 +2442,11 @@ Content-Type: application/json
 
                 if (statusEl) {
                     if (!enabled) {
-                        statusEl.textContent = 'Plan B is temporarily unavailable.';
+                        text(statusEl, 'reseller.settings.plan.unavailable', 'Plan B is temporarily unavailable.');
                     } else if (isPlanB) {
-                        statusEl.textContent = 'You are on Plan B – buy on demand with crypto at checkout.';
+                        text(statusEl, 'reseller.settings.plan.onB', 'You are on Plan B – buy on demand with crypto at checkout.');
                     } else {
-                        statusEl.textContent = 'You are on Plan A – buy stock in bulk and resell.';
+                        text(statusEl, 'reseller.settings.plan.onA', 'You are on Plan A – buy stock in bulk and resell.');
                     }
                 }
             } catch (e) {
@@ -2371,27 +2484,67 @@ Content-Type: application/json
                 const data = await response.json();
 
                 if (data.ok && statusEl) {
-                    statusEl.textContent = plan === 'ondemand'
-                        ? 'Switched to Plan B. Your next purchase at checkout will use crypto payment.'
-                        : 'Switched to Plan A. Buy stock in bulk as usual.';
+                    if (plan === 'ondemand') text(statusEl, 'reseller.settings.plan.switchedB', 'Switched to Plan B. Your next purchase at checkout will use crypto payment.');
+                    else text(statusEl, 'reseller.settings.plan.switchedA', 'Switched to Plan A. Buy stock in bulk as usual.');
                 } else {
                     apply(plan !== 'ondemand');
-                    if (statusEl) statusEl.textContent = data.message || 'Failed to switch plan.';
+                    if (data.message) rawText(statusEl, data.message);
+                    else text(statusEl, 'reseller.settings.plan.switchFailed', 'Failed to switch plan.');
                 }
             } catch (e) {
                 apply(plan !== 'ondemand');
-                if (statusEl) statusEl.textContent = 'Failed to switch plan. Please try again.';
+                text(statusEl, 'reseller.settings.plan.switchFailedRetry', 'Failed to switch plan. Please try again.');
             }
         };
 
         // Plan B orders
         const PLAN_B_STATUS = {
-            pending_payment: { label: 'Pending Payment', cls: 'text-yellow-400' },
-            processing: { label: 'Processing', cls: 'text-blue-400' },
-            fulfilled: { label: 'Fulfilled', cls: 'text-green-400' },
-            delivered: { label: 'Delivered', cls: 'text-green-400' },
-            declined: { label: 'Declined', cls: 'text-red-400' }
+            pending_payment: { key: 'reseller.orderStatus.pendingPayment', label: 'Pending Payment', cls: 'text-yellow-400' },
+            processing: { key: 'reseller.orderStatus.processing', label: 'Processing', cls: 'text-blue-400' },
+            fulfilled: { key: 'reseller.orderStatus.fulfilled', label: 'Fulfilled', cls: 'text-green-400' },
+            delivered: { key: 'reseller.orderStatus.delivered', label: 'Delivered', cls: 'text-green-400' },
+            declined: { key: 'reseller.orderStatus.declined', label: 'Declined', cls: 'text-red-400' }
         };
+
+        let ordersState = null;
+
+        function renderPlanOrders() {
+            const listEl = document.getElementById('orders-list');
+            if (!listEl || !ordersState) return;
+
+            if (ordersState.status !== 'ok') {
+                listEl.innerHTML = '';
+                return;
+            }
+
+            listEl.innerHTML = `
+                <table class="licenses-table">
+                    <thead>
+                        <tr>
+                            <th>${esc(T('reseller.orders.col.order', 'Order'))}</th>
+                            <th>${esc(T('reseller.licenses.col.product', 'Product'))}</th>
+                            <th>${esc(T('reseller.orders.col.qty', 'Qty'))}</th>
+                            <th>${esc(T('reseller.orders.col.amount', 'Amount'))}</th>
+                            <th>${esc(T('reseller.orders.col.status', 'Status'))}</th>
+                            <th>${esc(T('reseller.orders.col.date', 'Date'))}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ordersState.orders.map(o => {
+                            const st = PLAN_B_STATUS[o.status] || { label: o.status, cls: 'text-neutral-400' };
+                            const stLabel = st.key ? T(st.key, st.label) : st.label;
+                            return `<tr>
+                                <td class="text-white font-mono text-xs">${esc(o.order_id)}</td>
+                                <td class="text-white">${esc(o.product_name)}</td>
+                                <td class="text-neutral-400">${esc(String(o.quantity))}</td>
+                                <td class="text-neutral-400">€${esc(Number(o.wholesale_total || 0).toFixed(2))} <span class="text-neutral-600 text-xs">(${esc(o.coin || '')})</span></td>
+                                <td><span class="${st.cls}">${esc(stLabel)}</span></td>
+                                <td class="text-neutral-400">${esc(o.created_at ? new Date(o.created_at).toLocaleDateString() : '')}</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>`;
+        }
 
         async function loadPlanOrders() {
             const apiUrl = await getApiUrl();
@@ -2401,10 +2554,12 @@ Content-Type: application/json
             const loadingEl = document.getElementById('orders-loading');
             const listEl = document.getElementById('orders-list');
             const emptyEl = document.getElementById('orders-empty');
+            const emptyP = emptyEl ? emptyEl.querySelector('p') : null;
 
             if (loadingEl) loadingEl.classList.remove('hidden');
             if (listEl) listEl.innerHTML = '';
             if (emptyEl) emptyEl.classList.add('hidden');
+            text(emptyP, 'reseller.orders.empty', 'No Plan B orders yet. Switch to Plan B and buy on demand.');
 
             try {
                 const response = await fetch(`${apiUrl}/resellers/plan-b/orders`, {
@@ -2415,46 +2570,23 @@ Content-Type: application/json
                 if (loadingEl) loadingEl.classList.add('hidden');
 
                 if (data.ok && data.orders && data.orders.length > 0) {
-                    if (listEl) {
-                        listEl.innerHTML = `
-                            <table class="licenses-table">
-                                <thead>
-                                    <tr>
-                                        <th>Order</th>
-                                        <th>Product</th>
-                                        <th>Qty</th>
-                                        <th>Amount</th>
-                                        <th>Status</th>
-                                        <th>Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${data.orders.map(o => {
-                                        const st = PLAN_B_STATUS[o.status] || { label: o.status, cls: 'text-neutral-400' };
-                                        return `<tr>
-                                            <td class="text-white font-mono text-xs">${esc(o.order_id)}</td>
-                                            <td class="text-white">${esc(o.product_name)}</td>
-                                            <td class="text-neutral-400">${esc(String(o.quantity))}</td>
-                                            <td class="text-neutral-400">€${esc(Number(o.wholesale_total || 0).toFixed(2))} <span class="text-neutral-600 text-xs">(${esc(o.coin || '')})</span></td>
-                                            <td><span class="${st.cls}">${st.label}</span></td>
-                                            <td class="text-neutral-400">${esc(o.created_at ? new Date(o.created_at).toLocaleDateString() : '')}</td>
-                                        </tr>`;
-                                    }).join('')}
-                                </tbody>
-                            </table>`;
-                    }
+                    ordersState = { status: 'ok', orders: data.orders };
                 } else {
-                    if (listEl) listEl.innerHTML = '';
+                    ordersState = { status: 'empty', orders: [] };
                     if (emptyEl) emptyEl.classList.remove('hidden');
+                    return;
                 }
             } catch (e) {
                 console.error('Failed to load orders:', e);
                 if (loadingEl) loadingEl.classList.add('hidden');
+                ordersState = { status: 'error', orders: [] };
                 if (emptyEl) {
                     emptyEl.classList.remove('hidden');
-                    emptyEl.querySelector('p').textContent = 'Failed to load orders.';
+                    text(emptyP, 'reseller.orders.loadFailed', 'Failed to load orders.');
                 }
+                return;
             }
+            renderPlanOrders();
         }
         
         function showGenerateApiKeyModal() {
@@ -2490,13 +2622,11 @@ Content-Type: application/json
         async function generateApiKey() {
             const password = document.getElementById('api-key-password').value;
             if (!password) {
-                document.getElementById('api-key-generate-error').textContent = 'Please enter your password';
-                document.getElementById('api-key-generate-error').classList.remove('hidden');
+                showMessage(document.getElementById('api-key-generate-error'), 'reseller.err.passwordRequired', 'Please enter your password');
                 return;
             }
             
             const btn = document.getElementById('confirm-generate-api-key-btn');
-            const originalText = btn.textContent;
             btn.innerHTML = '<div class="loading-spinner-sm"></div>';
             btn.disabled = true;
             
@@ -2518,14 +2648,12 @@ Content-Type: application/json
                     hideGenerateApiKeyModal();
                     showShowApiKeyModal(data.apiKey);
                 } else {
-                    document.getElementById('api-key-generate-error').textContent = data.message || 'Failed to generate API key';
-                    document.getElementById('api-key-generate-error').classList.remove('hidden');
+                    showServerMessage(document.getElementById('api-key-generate-error'), data.message, 'reseller.apiKey.generateFailed', 'Failed to generate API key');
                 }
             } catch (e) {
-                document.getElementById('api-key-generate-error').textContent = 'Connection error';
-                document.getElementById('api-key-generate-error').classList.remove('hidden');
+                showMessage(document.getElementById('api-key-generate-error'), 'reseller.err.connection', 'Connection error');
             } finally {
-                btn.textContent = originalText;
+                btn.textContent = T('reseller.apiKey.generateBtn', 'Generate');
                 btn.disabled = false;
             }
         }
@@ -2533,13 +2661,11 @@ Content-Type: application/json
         async function revokeApiKey() {
             const password = document.getElementById('revoke-api-key-password').value;
             if (!password) {
-                document.getElementById('api-key-revoke-error').textContent = 'Please enter your password';
-                document.getElementById('api-key-revoke-error').classList.remove('hidden');
+                showMessage(document.getElementById('api-key-revoke-error'), 'reseller.err.passwordRequired', 'Please enter your password');
                 return;
             }
             
             const btn = document.getElementById('confirm-revoke-api-key-btn');
-            const originalText = btn.textContent;
             btn.innerHTML = '<div class="loading-spinner-sm"></div>';
             btn.disabled = true;
             
@@ -2559,17 +2685,15 @@ Content-Type: application/json
                 
                 if (data.ok) {
                     hideRevokeApiKeyModal();
-                    window.Notify?.('API key revoked', 'success');
+                    window.Notify?.(T('reseller.apiKey.revoked', 'API key revoked'), 'success');
                     loadApiKeyStatus();
                 } else {
-                    document.getElementById('api-key-revoke-error').textContent = data.message || 'Failed to revoke API key';
-                    document.getElementById('api-key-revoke-error').classList.remove('hidden');
+                    showServerMessage(document.getElementById('api-key-revoke-error'), data.message, 'reseller.apiKey.revokeFailed', 'Failed to revoke API key');
                 }
             } catch (e) {
-                document.getElementById('api-key-revoke-error').textContent = 'Connection error';
-                document.getElementById('api-key-revoke-error').classList.remove('hidden');
+                showMessage(document.getElementById('api-key-revoke-error'), 'reseller.err.connection', 'Connection error');
             } finally {
-                btn.textContent = originalText;
+                btn.textContent = T('reseller.apiKey.revokeBtn', 'Revoke');
                 btn.disabled = false;
             }
         }
@@ -2601,7 +2725,7 @@ Content-Type: application/json
         document.getElementById('copy-api-key-btn')?.addEventListener('click', () => {
             const key = document.getElementById('api-key-display-generated').textContent;
             navigator.clipboard.writeText(key).then(() => {
-                window.Notify?.('Copied to clipboard!', 'success');
+                window.Notify?.(T('reseller.apiKey.copied', 'Copied to clipboard!'), 'success');
                 hideShowApiKeyModal();
             });
         });
@@ -2630,15 +2754,14 @@ Content-Type: application/json
                 const hasCapital = /[A-Z]/.test(password);
 
                 if (!hasNumber || !hasSpecial || !hasLetters || !hasCapital) {
-                    errorEl.textContent = 'Password does not meet all requirements';
-                    errorEl.classList.remove('hidden');
+                    showMessage(errorEl, 'reseller.signup.err.requirements', 'Password does not meet all requirements');
                     return;
                 }
 
                 signupPhase = 'confirm';
                 document.getElementById('password-section').classList.add('hidden');
                 document.getElementById('confirm-section').classList.remove('hidden');
-                document.getElementById('signup-desc').textContent = 'Repeat your password to confirm.';
+                text(document.getElementById('signup-desc'), 'reseller.signup.descConfirm', 'Repeat your password to confirm.');
                 document.getElementById('signup-confirm').focus();
                 return;
             }
@@ -2648,37 +2771,32 @@ Content-Type: application/json
                 const confirm = document.getElementById('signup-confirm')?.value;
 
                 if (password !== confirm) {
-                    errorEl.textContent = 'Passwords do not match';
-                    errorEl.classList.remove('hidden');
+                    showMessage(errorEl, 'reseller.signup.err.mismatch', 'Passwords do not match');
                     return;
                 }
 
                 signupPhase = 'done';
                 document.getElementById('confirm-section').classList.add('hidden');
                 document.getElementById('signup-continue').classList.add('hidden');
-                document.getElementById('signup-desc').textContent = 'Almost there...';
+                text(document.getElementById('signup-desc'), 'reseller.signup.descAlmost', 'Almost there...');
                 showConfirmModal();
                 return;
             }
         });
-        
-        // Confirmation modal (5s delay, no fields)
-        document.getElementById('signup-confirm-cancel')?.addEventListener('click', () => {
+
+        function resetSignupToPasswordPhase() {
             hideConfirmModal();
             signupPhase = 'password';
             document.getElementById('password-section').classList.remove('hidden');
             document.getElementById('signup-continue').classList.remove('hidden');
-            document.getElementById('signup-desc').textContent = 'Create your password to get started.';
-        });
+            text(document.getElementById('signup-desc'), 'reseller.signup.desc', 'Create your password to get started.');
+        }
+        
+        // Confirmation modal (5s delay, no fields)
+        document.getElementById('signup-confirm-cancel')?.addEventListener('click', resetSignupToPasswordPhase);
         document.getElementById('signup-confirm-proceed')?.addEventListener('click', onConfirmProceed);
         document.getElementById('signup-confirm-modal')?.addEventListener('click', (e) => {
-            if (e.target.id === 'signup-confirm-modal') {
-                hideConfirmModal();
-                signupPhase = 'password';
-                document.getElementById('password-section').classList.remove('hidden');
-                document.getElementById('signup-continue').classList.remove('hidden');
-                document.getElementById('signup-desc').textContent = 'Create your password to get started.';
-            }
+            if (e.target.id === 'signup-confirm-modal') resetSignupToPasswordPhase();
         });
         
         // Submit application button (shown after popup)
@@ -2687,31 +2805,6 @@ Content-Type: application/json
         // Close modal on background click
         document.getElementById('delete-modal')?.addEventListener('click', (e) => {
             if (e.target.id === 'delete-modal') hideDeleteModal();
-        });
-
-        // Check auth on load
-        document.addEventListener('DOMContentLoaded', async () => {
-            const token = DiscordAuth.GetSessionToken();
-            
-            if (token) {
-                try {
-                    let apiUrl = await getApiUrl();
-                    const response = await fetch(`${apiUrl}/discord/me`, {
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
-                    const data = await response.json();
-                    if (data.success && data.loggedIn) {
-                        loadResellers();
-                    } else {
-                        DiscordAuth.DeleteSessionToken();
-                        showState('login');
-                    }
-                } catch (e) {
-                    showState('login');
-                }
-            } else {
-                showState('login');
-            }
         });
 
         // Listen for Discord OAuth callback from popup
@@ -2790,35 +2883,10 @@ Content-Type: application/json
                 }
             } else {
                 passwordInput.value = '';
-                passwordInput.placeholder = 'Invalid password';
+                passwordInput.placeholder = T('reseller.login.invalid', 'Invalid password');
                 setTimeout(() => {
-                    passwordInput.placeholder = 'Enter your password';
+                    passwordInput.placeholder = T('reseller.password.enter', 'Enter your password');
                 }, 2000);
-            }
-        });
-
-        // Check auth on load
-        document.addEventListener('DOMContentLoaded', async () => {
-            const token = DiscordAuth.GetSessionToken();
-            
-            if (token) {
-                try {
-                    let apiUrl = await getApiUrl();
-                    const response = await fetch(`${apiUrl}/discord/me`, {
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
-                    const data = await response.json();
-                    if (data.success && data.loggedIn) {
-                        loadResellers();
-                    } else {
-                        DiscordAuth.DeleteSessionToken();
-                        showState('login');
-                    }
-                } catch (e) {
-                    showState('login');
-                }
-            } else {
-                showState('login');
             }
         });
 
@@ -2844,6 +2912,26 @@ Content-Type: application/json
             const top = (screen.height - height) / 2;
             window.open(oauthUrl, 'Discord Login', `width=${width},height=${height},left=${left},top=${top}`);
         });
+
+        // ---- i18n: re-apply JS-rendered text in place when the language changes ----
+        function applyI18nSlots() {
+            i18nSlots.forEach((slot, el) => {
+                if (el.isConnected) applySlot(el, slot);
+            });
+        }
+
+        window.addEventListener('sheldon:lang', () => {
+            applyI18nSlots();
+            renderLicenses();
+            renderPlanOrders();
+            renderWebhookSales();
+            renderVerifiedResellers();
+            document.title = T('reseller.pageTitle', 'Project Sheldon - Resellers');
+        });
+
+        // Seed the values JS owns before any fetch resolves.
+        setSlot(document.getElementById('webhook-url-display'), { prop: 'value', key: 'reseller.settings.webhook.loading', fallback: 'Loading…' });
+        document.title = T('reseller.pageTitle', 'Project Sheldon - Resellers');
     </script>
     <script src="/js/html/topbar.js"></script>
 <div id="shared-footer"></div>
