@@ -5,7 +5,7 @@ import Api from "../../util/backend.js";
 
 const HUNT_LOOK = {
     halloween: { emoji: "🎃", title: "Halloween", color: "#ff8a2a" },
-    christmas: { emoji: "🎁", title: "Christmas", color: "#e5484d" },
+    christmas: { emoji: "🎁", title: "Christmas", color: "#e5484d", video: "./ui/hunt/present.webm", poster: "./ui/hunt/present-poster.webp" },
     easter:    { emoji: "🥚", title: "Easter",    color: "#b48ce8" },
     summer:    { emoji: "🐚", title: "Summer",    color: "#f5b942" }
 };
@@ -15,6 +15,8 @@ const HUNT_CSS = `
 .hunt-pill:hover{transform:translateY(-1px)}
 @keyframes huntPillIn{from{opacity:0;transform:translateY(-10px) scale(.97)}}
 .hunt-pill .hp-emoji{flex:none;font-size:1.05rem;line-height:1;filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--hc) 55%,transparent))}
+.hunt-pill .hp-emoji.has-vid{display:flex;align-items:center;justify-content:center;width:1.55rem;height:1.55rem;filter:none}
+.hunt-pill .hp-emoji video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .hunt-pill .hp-text{min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.35}
 .hunt-pill .hp-text b{color:#fff;font-weight:700}
 /* Each phrase is one unbreakable unit; lines may only break at the "·" separators. */
@@ -36,6 +38,8 @@ const HUNT_CSS = `
 .hunt-card .hc-emoji{display:block;font-size:1.9rem;line-height:1;margin-bottom:.55rem}
 .hunt-card .hc-kicker{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#c7b18f;margin-bottom:.5rem}
 .hunt-card h3{position:relative;z-index:1;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:1.6rem;font-weight:600;letter-spacing:-.025em;line-height:1.12;color:#fff;margin:0 0 .5rem}
+.hunt-card h3 .hc-anim{display:inline-block;height:1.42em;width:1.42em;margin:0 .08em;vertical-align:-.3em;line-height:0}
+.hunt-card h3 .hc-anim video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .hunt-card .hc-lead{position:relative;z-index:1;font-size:.9rem;color:#9c9386;line-height:1.55;margin-bottom:0}
 .hunt-card .hc-lead b{color:#fff}
 .hunt-card .hc-body{padding:0 1.5rem 1.4rem}
@@ -125,6 +129,26 @@ function huntEnds(ts)
     return new Date(ts - 1).toLocaleDateString(huntLocale(), { month: "long", day: "numeric" });
 }
 
+// Seasonal art for the pill and modal: emoji, or the animated 3D present loop.
+// Reduced-motion visitors get the poster frame instead of an autoplaying video.
+function huntArt(look)
+{
+    if(!look.video) return look.emoji;
+    let rm = false;
+    try { rm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
+    return `<video src="${look.video}" poster="${look.poster}" width="256" height="256"${rm ? "" : " autoplay"} muted loop playsinline preload="auto" aria-hidden="true"></video>`;
+}
+
+// Inline animated present for running text (the modal headline). The word stays
+// available to screen readers through aria-label; reduced motion keeps the poster.
+function huntInlineArt(look, label)
+{
+    if(!look.video) return escHtml(label);
+    let rm = false;
+    try { rm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
+    return `<span class="hc-anim" role="img" aria-label="${escHtml(label)}"><video src="${look.video}" poster="${look.poster}"${rm ? "" : " autoplay"} muted loop playsinline preload="auto" aria-hidden="true"></video></span>`;
+}
+
 function huntModalInner(info, look)
 {
     const ends = huntEnds(info.endsAt);
@@ -132,11 +156,12 @@ function huntModalInner(info, look)
     const reward = huntDuration(info.rewardHours);
     const giftAdj = huntAdj(info.giftHours);
     const items = huntItems(info);
+    const titleItems = look.video ? huntInlineArt(look, items) : items;
     return `
             <div class="hc-hero">
-                <div class="hc-emoji">${look.emoji}</div>
+                ${look.video ? "" : `<div class="hc-emoji">${look.emoji}</div>`}
                 <div class="hc-kicker">${T("home.hunt.kicker", "{season} hunt · ends {date}", { season, date: ends })}</div>
-                <h3 id="hunt-card-title">${T("home.hunt.modal.title", "{n} {items} are hidden in the Loader.", { n: info.total, items })}</h3>
+                <h3 id="hunt-card-title">${T("home.hunt.modal.title", "{n} {items} are hidden in the Loader.", { n: info.total, items: titleItems })}</h3>
                 <p class="hc-lead">${T("home.hunt.modal.lead", "Find every one before <b>{date}</b> and the reward is yours. Miss one and the hunt resets for you next session – no second chances on the same run.", { date: ends })}</p>
             </div>
             <div class="hc-body">
@@ -203,7 +228,7 @@ function renderPill(pill, info, look)
     // A no-break space glues the "·" to the phrase before it, the plain space
     // after it is the only break opportunity – so a wrap never splits a phrase.
     const sep = `<span class="hp-sep">&nbsp;· </span>`;
-    pill.innerHTML = `<span class="hp-emoji">${look.emoji}</span>` +
+    pill.innerHTML = `<span class="hp-emoji${look.video ? " has-vid" : ""}">${huntArt(look)}</span>` +
         `<span class="hp-text"><b class="hp-seg">${T("home.hunt.pill.season", "{season} hunt", { season: huntSeason(info, look) })}</b>${sep}<span class="hp-seg">${T("home.hunt.pill.win", "win {duration} free", { duration: huntDuration(info.rewardHours) })}</span>${sep}<span class="hp-seg hp-left">${huntLeft(info.endsAt)}</span></span>` +
         `<span class="hp-go">${T("home.hunt.pill.how", "How it works →")}</span>`;
 }
