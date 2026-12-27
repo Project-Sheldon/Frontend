@@ -291,13 +291,15 @@ export function showAdblockModal(featureLabel, opts)
     };
     applyCopy();
 
+    const onKey = (e) => { if(e.key === 'Escape') close(); };
     const close = () =>
     {
-        try { overlay.remove(); } catch(e) {}
+        try { document.removeEventListener('keydown', onKey); overlay.remove(); } catch(e) {}
         if(modalEl === overlay) modalEl = null;
     };
     overlay.addEventListener('click', (e) => { if(e.target === overlay) close(); });
     closeBtn.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
     retryBtn.addEventListener('click', async () =>
     {
         retryBtn.disabled = true;

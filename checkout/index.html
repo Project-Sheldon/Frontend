@@ -21,14 +21,15 @@
     <meta name="twitter:title" content="Sheldon – undetected, feature-rich and built for every game genre">
     <meta name="twitter:description" content="A feature-rich, actively maintained developer tool for Roblox.">
     <meta name="twitter:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
-    <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='../tailwind-fallback.css';document.head.appendChild(f)"></script>
+    <link rel="stylesheet" href="../tailwind.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <script src="https://js.stripe.com/v3/"></script>
+    <script defer src="https://js.stripe.com/v3/"></script>
     <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
     <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"></noscript>
     <meta http-equiv="Permissions-Policy" content="compute-pressure=()">
     <script>
         window.selectedCurrency = 'EUR';
@@ -317,17 +318,6 @@ if (window.couponCode && window.currentPricing) {
             filter: blur(80px);
             opacity: 0.15;
             z-index: -1;
-            animation: float 20s infinite alternate;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translate(0, 0);
-            }
-
-            100% {
-                transform: translate(50px, 50px);
-            }
         }
 
         .glass-nav {
@@ -857,23 +847,6 @@ if (window.couponCode && window.currentPricing) {
             color: white;
         }
 
-        .modal-close {
-            background: none;
-            border: none;
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 22px;
-            line-height: 1;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 8px;
-            transition: all 0.2s;
-        }
-
-        .modal-close:hover {
-            color: white;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
         .modal-checkbox-label {
             display: flex;
             align-items: flex-start;
@@ -1070,7 +1043,7 @@ if (window.couponCode && window.currentPricing) {
     <script src="../js/discord/auth_loading.js"></script>
     <div class="bg-mesh"></div>
     <div class="orb w-[30rem] h-[30rem] bg-[#c7b18f]" style="top: -10%; left: -15%;"></div>
-    <div class="orb w-[35rem] h-[35rem] bg-[#1a1a1a]" style="bottom: -20%; right: -10%; animation-delay: -7s;"></div>
+    <div class="orb w-[35rem] h-[35rem] bg-[#1a1a1a]" style="bottom: -20%; right: -10%;"></div>
 
     <div id="shared-topbar"></div>
 
@@ -1265,7 +1238,6 @@ if (window.couponCode && window.currentPricing) {
         <div class="modal-card">
             <div class="modal-header">
                 <h3 data-i18n="checkout.ticket.title">Create Purchase Ticket</h3>
-                <button id="ticket-modal-close" class="modal-close" aria-label="Close" data-i18n-aria="checkout.close">×</button>
             </div>
             <label class="modal-checkbox-label">
                 <input type="checkbox" id="ticket-confirm-checkbox" class="modal-checkbox">

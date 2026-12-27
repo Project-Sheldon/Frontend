@@ -459,9 +459,15 @@ function showRewardKey(key, product) {
     box.append(title, sub, wrap, closeBtn);
     overlay.append(box);
     document.body.appendChild(overlay);
-    const close = () => { overlay.remove(); if (rewardModalSync === syncRewardTexts) rewardModalSync = null; };
+    const onKey = (e) => { if(e.key === 'Escape' && overlay.isConnected) close(); };
+    const close = () => {
+        document.removeEventListener('keydown', onKey);
+        overlay.remove();
+        if (rewardModalSync === syncRewardTexts) rewardModalSync = null;
+    };
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     closeBtn.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
     copyBtn.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(String(key)); copied = true; syncRewardTexts(); } catch (e) {}
     });

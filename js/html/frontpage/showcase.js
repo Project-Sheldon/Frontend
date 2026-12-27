@@ -75,6 +75,17 @@
             if (strip._scrubTimer) clearTimeout(strip._scrubTimer);
             strip._scrubTimer = setTimeout(() => strip.classList.remove('is-scrubbing'), 900);
         }, { passive: true });
+
+        // The marquee only runs while the strip is near the viewport. Off screen
+        // the CSS keeps the track paused (see .showcase-track in index.html).
+        if (!reduceMotion && 'IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                const entry = entries[entries.length - 1];
+                strip.classList.toggle('is-inview', !!(entry && entry.isIntersecting));
+            }, { rootMargin: '150px 0px' }).observe(strip);
+        } else {
+            strip.classList.add('is-inview');
+        }
     });
 
     function videoTitle(item) {

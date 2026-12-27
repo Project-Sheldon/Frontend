@@ -458,7 +458,6 @@ function SetupTicketModal() {
     const modal = document.getElementById('ticket-modal');
     const checkbox = document.getElementById('ticket-confirm-checkbox');
     const confirmBtn = document.getElementById('ticket-confirm-btn');
-    const closeBtn = document.getElementById('ticket-modal-close');
     if (!modal || !checkbox || !confirmBtn) return;
 
     const FILL_DURATION = 3000;
@@ -510,9 +509,14 @@ function SetupTicketModal() {
         CreatePurchaseTicket();
     });
 
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', function(e) {
         if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            e.preventDefault();
+            closeModal();
+        }
     });
 }
 
@@ -724,18 +728,13 @@ function openAdProviderModal(opts)
     card.style.cssText = 'background:#141414;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:22px 30px 30px;width:min(520px,calc(100vw - 40px));max-height:calc(100vh - 60px);overflow-y:auto;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,0.65);';
 
     const header = document.createElement('div');
-    header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;';
+    header.style.cssText = 'display:flex;align-items:center;justify-content:center;margin-bottom:6px;';
 
     const title = document.createElement('div');
     title.textContent = T('checkout.ads.title', 'Watch Ads');
     title.style.cssText = 'font-size:15px;font-weight:800;color:#fff;';
 
-    const closeBtn = document.createElement('button');
-    closeBtn.textContent = '×';
-    closeBtn.setAttribute('aria-label', T('checkout.close', 'Close'));
-    closeBtn.style.cssText = 'background:none;border:none;color:rgba(255,255,255,0.4);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px;';
-
-    // No subtitle – title only per design feedback.
+    // No subtitle and no close glyph – title only; Escape or the backdrop closes.
 
     const providers = document.createElement('div');
     providers.id = 'ad-provider-providers';
@@ -747,7 +746,7 @@ function openAdProviderModal(opts)
         'color:#c7b18f;', 'wi');
 
     providers.append(wiBtn);
-    header.append(title, closeBtn);
+    header.append(title);
     card.append(header, providers);
     overlay.append(card);
     document.body.appendChild(overlay);
@@ -756,7 +755,6 @@ function openAdProviderModal(opts)
 
     const close = () => closeAdProviderModal();
     overlay.addEventListener('click', (e) => { if(e.target === overlay) close(); });
-    closeBtn.addEventListener('click', close);
     adModalEscapeHandler = (e) => { if(e.key === 'Escape') close(); };
     document.addEventListener('keydown', adModalEscapeHandler);
 

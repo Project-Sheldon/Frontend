@@ -9,12 +9,15 @@ function T(key, fallback, vars) {
     catch (e) { return fallback; }
 }
 
-// Lumen download popup: warm glass card, Windows badge, three-step strip,
-// progress track and clear recovery actions. Same install flow as before.
+// Flat download popup: one quiet card – a live three-step rail (Sign in,
+// Download, Run), title, progress and clear recovery actions. The rail mirrors
+// the real stage instead of explaining it: labels only, no descriptions or boxes.
+// No close glyph: Escape or a backdrop click dismisses it. No platform logos
+// and no mono labels: product UI type only (Inter / Space Grotesk).
 const MODAL_CSS = `
 #install-modal {
     position: fixed; inset: 0; z-index: 9999;
-    background: radial-gradient(80% 80% at 80% 0%, rgba(230,200,146,.12), transparent 60%), rgba(6,5,4,.78);
+    background: rgba(4,4,5,.72);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     display: none; align-items: center; justify-content: center; padding: 18px;
     font-family: 'Inter', system-ui, -apple-system, sans-serif; box-sizing: border-box;
@@ -22,124 +25,104 @@ const MODAL_CSS = `
 #install-modal *, #install-modal *::before, #install-modal *::after { box-sizing: border-box; }
 #install-modal.show { display: flex; }
 #install-modal .modal-box {
-    position: relative; width: min(560px, 100%); max-height: calc(100vh - 36px); overflow-y: auto;
-    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
-    background-color: #13110e;
-    border: 1px solid rgba(255,255,255,.1);
-    border-radius: 30px; padding: 22px 24px 18px;
-    box-shadow: 0 34px 80px rgba(0,0,0,.6), 0 0 60px rgba(199,157,97,.1), inset 0 1px 0 rgba(255,255,255,.08);
-    color: #f4efe7; text-align: left;
-    animation: imIn .38s cubic-bezier(.22,1,.36,1) both;
+    width: min(500px, 100%); max-height: calc(100vh - 36px); overflow-y: auto;
+    background: #101010; border: 1px solid rgba(255,255,255,.09);
+    border-radius: 20px; padding: 24px 26px 22px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+    color: #f4f2ee; text-align: left;
+    animation: imIn .28s cubic-bezier(.22,1,.36,1) both;
 }
-@keyframes imIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
-#install-modal .im-x {
-    position: absolute; right: 16px; top: 16px; width: 32px; height: 32px; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: #b8ad9c;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
-    transition: background .2s, color .2s;
+@keyframes imIn { from { opacity: 0; transform: translateY(10px); } }
+#install-modal .im-rail { display: flex; align-items: center; gap: 9px; }
+#install-modal .im-st { display: inline-flex; align-items: center; gap: 7px; flex: none; }
+#install-modal .im-dot {
+    width: 22px; height: 22px; border-radius: 999px; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; font-weight: 700; line-height: 1;
 }
-#install-modal .im-x:hover { background: rgba(255,255,255,.1); color: #fff; }
-#install-modal .im-x svg { width: 13px; height: 13px; }
-#install-modal .im-head { display: flex; align-items: center; gap: 14px; padding-right: 38px; }
-#install-modal .im-win {
-    width: 56px; height: 56px; flex: none; border-radius: 16px; background: #f5f8fc;
-    border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 12px 26px rgba(0,0,0,.35); overflow: hidden;
-}
-#install-modal .im-win img { width: 40px; height: 40px; object-fit: contain; display: block; }
+#install-modal .im-st.on .im-dot { background: #c7b18f; color: #0d0b08; }
+#install-modal .im-st.done .im-dot { background: rgba(199,177,143,.16); border: 1px solid rgba(199,177,143,.45); color: #c7b18f; }
+#install-modal .im-st.off .im-dot { border: 1px solid rgba(255,255,255,.18); color: #8a8276; }
+#install-modal .im-st-label { font-size: 12px; font-weight: 600; letter-spacing: -.005em; color: #8a8276; }
+#install-modal .im-st.on .im-st-label, #install-modal .im-st.done .im-st-label { color: #f4f2ee; }
+#install-modal .im-link { flex: 1; height: 1px; background: rgba(255,255,255,.1); }
+#install-modal .im-link.done { background: rgba(199,177,143,.4); }
+#install-modal .im-head { display: flex; flex-direction: column; align-items: flex-start; margin-top: 18px; }
 #install-modal .modal-title {
     font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 23px; font-weight: 600;
-    letter-spacing: -.025em; line-height: 1.1; color: #fbf6ee; margin: 0;
+    letter-spacing: -.025em; line-height: 1.15; color: #f7f6f3; margin: 0;
 }
-#install-modal .modal-sub { font-size: 12px; color: #9b9182; margin-top: 4px; }
-#install-modal .im-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
-#install-modal .im-step {
-    border-radius: 18px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07);
-    padding: 11px 12px; min-width: 0;
-}
-#install-modal .im-step b {
-    display: block; font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 11px; font-weight: 600;
-    color: #f0d7a8; letter-spacing: .01em;
-}
-#install-modal .im-step span { display: block; font-size: 11px; color: #b8ad9c; margin-top: 3px; line-height: 1.4; }
+#install-modal .modal-sub { font-size: 12.5px; line-height: 1.5; color: #938c81; margin-top: 6px; }
 #install-modal .loader {
-    border: 3px solid rgba(255,255,255,.06); border-top-color: #c7b18f;
-    border-radius: 50%; width: 28px; height: 28px;
-    animation: modalSpin .8s linear infinite; margin: 16px auto 2px; display: none;
+    border: 2px solid rgba(255,255,255,.08); border-top-color: #c7b18f;
+    border-radius: 50%; width: 26px; height: 26px;
+    animation: modalSpin .8s linear infinite; margin: 20px auto 4px; display: none;
 }
 @keyframes modalSpin { to { transform: rotate(360deg); } }
 #install-modal #im-progress-wrap {
-    display: none; margin-top: 14px; border-radius: 18px; background: rgba(0,0,0,.28);
-    border: 1px solid rgba(255,255,255,.06); padding: 12px 14px;
+    display: none; margin-top: 20px; border-radius: 14px; background: #141414;
+    border: 1px solid rgba(255,255,255,.07); padding: 14px 15px;
 }
-#install-modal .im-prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-#install-modal #im-progress-label { font-size: 11.5px; color: #d9d0c2; font-weight: 500; }
-#install-modal .im-pct { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: #f0d7a8; }
-#install-modal .im-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+#install-modal .im-prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+#install-modal #im-progress-label { font-size: 12px; color: #d8d2c8; font-weight: 500; }
+#install-modal .im-pct {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 12.5px; font-weight: 600;
+    letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #c7b18f;
+}
+#install-modal .im-track { height: 6px; border-radius: 999px; background: #202020; overflow: hidden; }
 #install-modal #im-progress-bar {
     height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg,#c79d61,#f5e2bd); transition: width .2s ease;
+    background: #c7b18f; transition: width .2s ease;
 }
 #install-modal #im-actions, #install-modal #im-error-actions {
-    display: none; gap: 10px; align-items: center; margin-top: 16px;
+    display: none; gap: 10px; align-items: center; margin-top: 18px;
 }
 #install-modal .im-btn {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
     height: 46px; padding: 0 16px; border-radius: 999px; cursor: pointer;
     font-family: inherit; font-size: 12.5px; font-weight: 600;
-    border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.03); color: #e2d9cb;
-    transition: transform .2s ease, filter .2s ease, background .2s ease;
+    border: 1px solid rgba(255,255,255,.16); background: transparent; color: #e7e3dc;
+    transition: transform .2s ease, background .2s ease, border-color .2s ease;
 }
-#install-modal .im-btn:hover { background: rgba(255,255,255,.07); transform: translateY(-1px); }
+#install-modal .im-btn:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.26); transform: translateY(-1px); }
 #install-modal .im-btn.primary {
-    border: 0; font-size: 13.5px; font-weight: 700; color: #1a1208;
-    background: linear-gradient(120deg,#f5e2bd,#c79d61);
-    box-shadow: 0 12px 26px rgba(230,200,146,.2);
+    border: 0; font-size: 13px; font-weight: 700; color: #0a0a0a;
+    background: #f5f5f5;
 }
-#install-modal .im-btn.primary:hover { filter: brightness(1.05); }
-#install-modal .im-btn-win {
-    width: 22px; height: 22px; border-radius: 7px; background: #fff; flex: none;
-    display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
-}
-#install-modal .im-btn-win img { width: 15px; height: 15px; object-fit: contain; display: block; }
+#install-modal .im-btn.primary:hover { background: #fff; }
 #install-modal .error-msg {
-    display: none; margin-top: 14px; padding: 12px 14px; border-radius: 16px;
-    background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.28);
-    color: #ffb1a3; font-size: 12.5px; line-height: 1.45; font-weight: 500;
+    display: none; margin-top: 18px; padding: 13px 14px; border-radius: 12px;
+    background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.22);
+    color: #f2b1a7; font-size: 12.5px; line-height: 1.5; font-weight: 500;
 }
-#install-modal .im-foot { margin: 12px 0 0; text-align: center; font-size: 10.5px; color: #8a7f70; line-height: 1.45; }
+#install-modal .im-foot { margin: 16px 0 0; text-align: center; font-size: 11px; color: #7d7467; line-height: 1.5; }
 @media (max-width: 520px) {
-    #install-modal .modal-box { padding: 20px 18px 16px; border-radius: 24px; }
-    #install-modal .im-steps { grid-template-columns: 1fr; gap: 6px; }
-    #install-modal .im-step { display: flex; align-items: baseline; gap: 8px; padding: 9px 12px; }
-    #install-modal .im-step span { margin-top: 0; }
+    #install-modal .modal-box { padding: 22px 18px 18px; border-radius: 18px; }
     #install-modal .modal-title { font-size: 20px; }
+    #install-modal #im-actions, #install-modal #im-error-actions { flex-direction: column; align-items: stretch; }
+    /* In a column flex the buttons' flex:1 would collapse them to content height. */
+    #install-modal #im-actions .im-btn, #install-modal #im-error-actions .im-btn { flex: none; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
     #install-modal .modal-box { animation: none; }
-    #install-modal .loader { animation-duration: 2s; }
+    #install-modal .loader { animation: none; }
+    #install-modal #im-progress-bar, #install-modal .im-btn { transition: none; }
 }
 `;
-
-const WIN_IMG_SMALL = '<img src="/ui/windows-logo.png" alt="" width="15" height="15">';
 
 const MODAL_HTML = `
 <div id="install-modal">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="im-title">
-        <button type="button" class="im-x" id="im-x" aria-label="Close download popup" data-i18n-aria="home.install.closeAria">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
-        </button>
-        <div class="im-head">
-            <span class="im-win"><img src="/ui/windows-logo.png" alt="Windows logo" data-i18n-alt="home.install.winAlt" width="40" height="40"></span>
-            <div>
-                <div class="modal-title" id="im-title">You're two clicks from Sheldon.</div>
-                <div class="modal-sub" id="im-sub">Windows 10 / 11 · 64-bit</div>
-            </div>
+        <div class="im-rail" aria-hidden="true">
+            <span class="im-st done"><span class="im-dot">1</span><span class="im-st-label">Sign in</span></span>
+            <span class="im-link"></span>
+            <span class="im-st on"><span class="im-dot">2</span><span class="im-st-label">Download</span></span>
+            <span class="im-link"></span>
+            <span class="im-st off"><span class="im-dot">3</span><span class="im-st-label">Run</span></span>
         </div>
-        <div class="im-steps">
-            <div class="im-step"><b data-i18n="home.install.step1.title">01 · Download</b><span data-i18n="home.install.step1.desc">Save the installer or .7z archive.</span></div>
-            <div class="im-step"><b data-i18n="home.install.step2.title">02 · Run it</b><span data-i18n="home.install.step2.desc">The Loader opens and checks updates.</span></div>
-            <div class="im-step"><b data-i18n="home.install.step3.title">03 · Sign in</b><span data-i18n="home.install.step3.desc">Log in with Discord and you're in.</span></div>
+        <div class="im-head">
+            <div class="modal-title" id="im-title">Preparing your download</div>
+            <div class="modal-sub" id="im-sub">Starting a secure transfer…</div>
         </div>
         <div id="im-loader" class="loader"></div>
         <div id="im-progress-wrap">
@@ -148,11 +131,11 @@ const MODAL_HTML = `
         </div>
         <div id="im-error" class="error-msg" role="alert"></div>
         <div id="im-actions">
-            <button type="button" class="im-btn primary" id="im-save-again"><span class="im-btn-win">${WIN_IMG_SMALL}</span><span data-i18n="home.install.saveAgain">Save file again</span></button>
+            <button type="button" class="im-btn primary" id="im-save-again"><span data-i18n="home.install.saveAgain">Save file again</span></button>
             <button type="button" class="im-btn" id="im-close-modal" data-i18n="home.install.close">Close</button>
         </div>
         <div id="im-error-actions">
-            <button type="button" class="im-btn primary" id="im-fallback"><span class="im-btn-win">${WIN_IMG_SMALL}</span><span data-i18n="home.install.fallback">Get the .7z archive</span></button>
+            <button type="button" class="im-btn primary" id="im-fallback"><span data-i18n="home.install.fallback">Get the .7z archive</span></button>
             <button type="button" class="im-btn" id="im-close-error" data-i18n="home.install.close">Close</button>
         </div>
         <p class="im-foot" id="im-foot">Saved to your device – if it didn't start, tap Save file. Help is one ticket away in Discord.</p>
@@ -163,9 +146,42 @@ const MODAL_HTML = `
 let _inited = false;
 let _lastDeliverable = null;
 let _installing = false;
+// Dismissing the popup mid-flight abandons the current run: its fetch is
+// aborted and a run token makes sure late progress, errors or completion can
+// neither reopen the modal nor clobber a fresh attempt.
+let _dismissed = false;
+let _dlAbort = null;
+let _runId = 0;
 
-let imModal, imLoader, imTitle, imSub, imProgressWrap, imProgressBar,
+let imModal, imLoader, imRail, imTitle, imSub, imProgressWrap, imProgressBar,
     imProgressLabel, imPct, imActions, imError, imErrorActions, imFoot;
+
+const STEP_CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4"/></svg>';
+const STEP_LABELS = [
+    ['home.install.step.signin', 'Sign in'],
+    ['home.install.step.download', 'Download'],
+    ['home.install.step.run', 'Run']
+];
+
+// Sign in is always complete here (the popup only opens for a signed-in
+// session). The rail reflects the stage after that: Download active while
+// fetching or retrying, then Download done + Run active once the file is saved.
+function imRenderStepper(kind) {
+    if (!imRail) return;
+    const states = kind === 'done' ? ['done', 'done', 'on'] : ['done', 'on', 'off'];
+    const steps = imRail.querySelectorAll('.im-st');
+    steps.forEach((st, i) => {
+        const status = states[i] || 'off';
+        st.className = 'im-st ' + status;
+        const dot = st.querySelector('.im-dot');
+        if (dot) dot.innerHTML = status === 'done' ? STEP_CHECK : String(i + 1);
+        const label = st.querySelector('.im-st-label');
+        if (label) label.textContent = T(STEP_LABELS[i][0], STEP_LABELS[i][1]);
+    });
+    imRail.querySelectorAll('.im-link').forEach((ln, i) => {
+        ln.classList.toggle('done', states[i] === 'done');
+    });
+}
 
 function ensureModal() {
     if (_inited) return;
@@ -182,6 +198,7 @@ function ensureModal() {
     try { if (window.SheldonLang && typeof SheldonLang.applyStrings === 'function') SheldonLang.applyStrings(); } catch (e) {}
 
     imModal = document.getElementById('install-modal');
+    imRail = imModal.querySelector('.im-rail');
     imLoader = document.getElementById('im-loader');
     imTitle = document.getElementById('im-title');
     imSub = document.getElementById('im-sub');
@@ -194,16 +211,21 @@ function ensureModal() {
     imErrorActions = document.getElementById('im-error-actions');
     imFoot = document.getElementById('im-foot');
 
-    const imX = document.getElementById('im-x');
     const imSaveAgain = document.getElementById('im-save-again');
     const imClose = document.getElementById('im-close-modal');
     const imFallback = document.getElementById('im-fallback');
     const imCloseError = document.getElementById('im-close-error');
 
-    const closeModal = () => imModal.classList.remove('show');
+    const closeModal = () => {
+        _dismissed = true;
+        _runId++;
+        _installing = false;
+        try { if (_dlAbort) _dlAbort.abort(); } catch (e) {}
+        _dlAbort = null;
+        imModal.classList.remove('show');
+    };
     imClose?.addEventListener('click', closeModal);
     imCloseError?.addEventListener('click', closeModal);
-    imX?.addEventListener('click', closeModal);
     imModal.addEventListener('click', (e) => { if (e.target === imModal) closeModal(); });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && imModal.classList.contains('show')) closeModal();
@@ -253,9 +275,10 @@ function imClearState() {
 }
 
 function imRenderState() {
-    if (!imState || !imModal) return;
+    if (!imState || !imModal || _dismissed) return;
     imClearState();
     imModal.classList.add('show');
+    imRenderStepper(imState.kind);
     imTitle.style.display = 'block';
     imSub.style.display = 'block';
 
@@ -270,17 +293,17 @@ function imRenderState() {
     if (imState.kind === 'progress') {
         const n = imState.pct;
         imTitle.textContent = T('home.install.preparing', 'Preparing your download');
-        imSub.textContent = T('home.install.sub', 'Windows 10 / 11 · 64-bit');
+        imSub.style.display = 'none';
         if (imProgressWrap) imProgressWrap.style.display = 'block';
         if (imProgressLabel) imProgressLabel.textContent = n >= 100 ? T('home.install.finishing', 'Finishing up') : T('home.install.downloading', 'Downloading the installer');
         if (imPct) imPct.textContent = n + '%';
         if (imProgressBar) imProgressBar.style.width = n + '%';
-        if (imFoot) { imFoot.style.display = 'block'; imFoot.textContent = T('home.install.footSaved', 'Saved to your device – if it didn\'t start, tap Save file. Help is one ticket away in Discord.'); }
+        if (imFoot) { imFoot.style.display = 'block'; imFoot.textContent = T('home.install.footHold', 'Hold tight – this only takes a moment.'); }
         return;
     }
 
     if (imState.kind === 'done') {
-        imTitle.textContent = T('home.install.doneTitle', 'Installer ready ✓');
+        imTitle.textContent = T('home.install.doneTitle', 'Installer ready');
         imSub.textContent = T('home.install.doneSub', 'Saved "{name}" to your device. If it didn\'t start, tap Save file again.', { name: imState.name });
         if (imActions) imActions.style.display = 'flex';
         if (imFoot) { imFoot.style.display = 'block'; imFoot.textContent = T('home.install.footSaved', 'Saved to your device – if it didn\'t start, tap Save file. Help is one ticket away in Discord.'); }
@@ -357,7 +380,12 @@ export async function runInstall() {
     ensureModal();
     if (_installing) return;
     _installing = true;
+    const myRun = ++_runId;
     _lastDeliverable = null;
+    _dismissed = false;
+    const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    _dlAbort = ac;
+    const stale = () => myRun !== _runId || _dismissed;
 
     imShowLoading('home.install.preparing', 'Preparing your download', 'home.install.starting', 'Starting a secure transfer…');
 
@@ -365,21 +393,26 @@ export async function runInstall() {
     {
         const token = window.DiscordAuth?.GetSessionToken?.();
         const apiUrl = await Api.GetApiUrl();
+        if (stale()) return;
 
         const res = await fetch(`${apiUrl}/download/bytes`, {
             mode: 'cors',
             credentials: 'include',
-            headers: token ? { Authorization: `Bearer ${token}` } : undefined
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            signal: ac ? ac.signal : undefined
         });
+        if (stale()) return;
 
         if (res.status === 401) throw imErr('home.install.errSession', 'Your Discord session expired. Log in again and retry.');
         if (res.status === 403) throw imErr('home.install.errForbidden', 'This account can\'t download right now. Open a ticket in Discord if you think that\'s wrong.');
         if (!res.ok) throw imErr('home.install.errServer', 'The download server didn\'t answer. Try again in a moment.');
 
-        const bytes = await readWithProgress(res, imSetProgress);
+        const bytes = await readWithProgress(res, pct => { if (!stale()) imSetProgress(pct); });
+        if (stale()) return;
 
         imShowLoading('home.install.unpackingTitle', 'Unpacking the installer', 'home.install.unpackingSub', 'Almost there – putting the pieces together…');
         const files = await extractArchive(bytes);
+        if (stale()) return;
 
         const deliverable = buildDeliverable(files);
         _lastDeliverable = deliverable;
@@ -389,10 +422,15 @@ export async function runInstall() {
     }
     catch (err)
     {
+        if (stale() || (err && err.name === 'AbortError')) return;
         imShowError(err);
     }
     finally
     {
-        _installing = false;
+        if (myRun === _runId)
+        {
+            _installing = false;
+            _dlAbort = null;
+        }
     }
 }

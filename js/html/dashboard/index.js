@@ -2291,7 +2291,6 @@ if (linkPinBtn) {
     const msg = el('lic-modal-msg');
     const confirmBtn = el('lic-modal-confirm');
     const cancelBtn = el('lic-modal-cancel');
-    const closeBtn = el('lic-modal-close');
 
     let mode = 'reset';
     let key = '';
@@ -2491,7 +2490,6 @@ if (linkPinBtn) {
     });
 
     cancelBtn?.addEventListener('click', closeModal);
-    closeBtn?.addEventListener('click', closeModal);
     overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !overlay.hidden) { e.stopPropagation(); closeModal(); }

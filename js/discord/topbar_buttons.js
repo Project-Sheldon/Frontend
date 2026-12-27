@@ -226,13 +226,14 @@ function ToggleAccountMenu(show, opts)
 {
     const menu = CreateAccountMenu();
     opts = opts || {};
+    const trigger = document.getElementById('user-profile-trigger');
+    const setExpanded = open => { if(trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false'); };
 
     if(show)
     {
         if(acctMenuCloseTimer) { clearTimeout(acctMenuCloseTimer); acctMenuCloseTimer = 0; }
         acctMenuClosing = false;
         try { acctLastFocus = document.activeElement || null; } catch(e) { acctLastFocus = null; }
-        const trigger = document.getElementById('user-profile-trigger');
         if(trigger)
         {
             const rect = trigger.getBoundingClientRect();
@@ -242,6 +243,7 @@ function ToggleAccountMenu(show, opts)
             menu.style.right = 'auto';
         }
         menu.style.display = 'block';
+        setExpanded(true);
         menu.classList.remove('closing');
         // Force reflow so the open transition plays.
         void menu.offsetWidth;
@@ -268,6 +270,7 @@ function ToggleAccountMenu(show, opts)
             menu.classList.remove('open', 'closing');
             acctMenuClosing = false;
             acctMenuCloseTimer = 0;
+            setExpanded(false);
             // Focus retention: return focus to the trigger / prior element.
             try
             {

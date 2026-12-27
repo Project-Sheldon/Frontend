@@ -5,32 +5,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>404 – Project Sheldon</title>
+    <title>404 â€“ Project Sheldon</title>
     <meta name="description" content="That page does not exist.">
     <meta name="theme-color" content="#c7b18f">
     <meta name="robots" content="noindex">
     <link rel="canonical" href="https://www.projectsheldon.me/404.html">
-    <!-- Open Graph – same block as the rest of the site. -->
+    <!-- Open Graph â€“ same block as the rest of the site. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Project Sheldon">
-    <meta property="og:title" content="Sheldon – undetected, feature-rich and built for every game genre">
+    <meta property="og:title" content="Sheldon â€“ undetected, feature-rich and built for every game genre">
     <meta property="og:description" content="A feature-rich, actively maintained developer tool for Roblox.">
     <meta property="og:url" content="https://www.projectsheldon.me/404.html">
     <meta property="og:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Sheldon – undetected, feature-rich and built for every game genre">
+    <meta property="og:image:alt" content="Sheldon â€“ undetected, feature-rich and built for every game genre">
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Sheldon – undetected, feature-rich and built for every game genre">
+    <meta name="twitter:title" content="Sheldon â€“ undetected, feature-rich and built for every game genre">
     <meta name="twitter:description" content="A feature-rich, actively maintained developer tool for Roblox.">
     <meta name="twitter:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
-    <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='./tailwind-fallback.css';document.head.appendChild(f)"></script>
+    <link rel="stylesheet" href="tailwind.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="icon" href="./favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
     <link rel="apple-touch-icon" href="./favicon/apple-touch-icon.png?v=christmas-2026r3">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800;900&display=swap"></noscript>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -56,12 +58,6 @@
             filter: blur(80px);
             opacity: 0.12;
             z-index: -1;
-            animation: orbFloat 20s infinite alternate ease-in-out;
-        }
-
-        @keyframes orbFloat {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(60px, 40px); }
         }
 
         @keyframes fadeInUp {
@@ -223,7 +219,7 @@
         }
         .logo-box:hover { transform: rotate(10deg) scale(1.05); }
 
-        /* Language selector – compact glass pill that matches the nav. */
+        /* Language selector â€“ compact glass pill that matches the nav. */
         .nf-lang {
             display: inline-flex; align-items: center; justify-content: center; gap: 7px;
             height: 36px; min-width: 40px; padding: 0 11px;
@@ -255,8 +251,8 @@
 <body>
     <div class="bg-mesh"></div>
     <div class="orb w-[32rem] h-[32rem] bg-[#c7b18f]" style="top: -15%; left: -8%;"></div>
-    <div class="orb w-[38rem] h-[38rem] bg-[#2a2a2a]" style="bottom: -22%; right: -12%; animation-delay: -8s;"></div>
-    <div class="orb w-[20rem] h-[20rem] bg-[#5865F2]" style="top: 50%; right: 20%; animation-delay: -4s; opacity: 0.06;"></div>
+    <div class="orb w-[38rem] h-[38rem] bg-[#2a2a2a]" style="bottom: -22%; right: -12%;"></div>
+    <div class="orb w-[20rem] h-[20rem] bg-[#5865F2]" style="top: 50%; right: 20%; opacity: 0.06;"></div>
     <div class="scanline"></div>
     <canvas id="particle-canvas"></canvas>
 
@@ -322,7 +318,7 @@
         </div>
     </div>
 
-    <script src="./js/util/language.js"></script>
+    <script id="sheldon-lang-script" src="./js/util/language.js"></script>
     <script>
         const canvas = document.getElementById('particle-canvas');
         let ctx = null;

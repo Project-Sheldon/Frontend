@@ -24,9 +24,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
     <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
     <!-- The shared footer is written in Tailwind utilities, so this page needs the same runtime as the rest of the site. -->
-    <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='../tailwind-fallback.css';document.head.appendChild(f)"></script>
+    <link rel="stylesheet" href="../tailwind.css">
     <style>
         :root {
             --tos-bg: #0b0a09;
@@ -155,7 +157,7 @@
                         <span class="mono num">1</span>
                         <div>
                             <h2 data-i18n="terms.s1.title">Agreement</h2>
-                            <p data-i18n="terms.s1.p1">Using Sheldon – the website, dashboard, Loader, External menu or Discord login – means you accept these terms. If you don't agree, don't use it.</p>
+                            <p data-i18n="terms.s1.p1">Using Sheldon â€“ the website, dashboard, Loader, External menu or Discord login â€“ means you accept these terms. If you don't agree, don't use it.</p>
                             <p data-i18n="terms.s1.p2">Sheldon is a third-party tool for Roblox; using it can get your Roblox account actioned, and that risk is yours (more in section 4).</p>
                         </div>
                     </section>
@@ -165,7 +167,7 @@
                         <div>
                             <h2 data-i18n="terms.s2.title">Licenses &amp; devices</h2>
                             <ul>
-                                <li data-i18n-html="terms.s2.li1"><strong>One key, one person, one device at a time.</strong> A key locks to the first device that runs it – don't share it, post it, or let someone else use it.</li>
+                                <li data-i18n-html="terms.s2.li1"><strong>One key, one person, one device at a time.</strong> A key locks to the first device that runs it â€“ don't share it, post it, or let someone else use it.</li>
                                 <li data-i18n-html="terms.s2.li2"><strong>HWID resets:</strong> you can reset your HWID once every 15 days per Discord account from the dashboard if you change PCs. Lending or passing a key to someone else is not supported.</li>
                                 <li data-i18n-html="terms.s2.li3"><strong>Countdowns start at activation, not purchase.</strong> Unclaimed keys stay paused.</li>
                                 <li data-i18n-html="terms.s2.li4"><strong>Lifetime means the lifetime of the project.</strong> If Sheldon ever shuts down, lifetime ends with it.</li>
@@ -178,7 +180,7 @@
                         <span class="mono num">3</span>
                         <div>
                             <h2 data-i18n="terms.s3.title">Fair use</h2>
-                            <p data-i18n="terms.s3.p1">Play fair. Don't mess with Sheldon itself, and don't try to cheat the free rewards – one person ruining it ruins it for everyone.</p>
+                            <p data-i18n="terms.s3.p1">Play fair. Don't mess with Sheldon itself, and don't try to cheat the free rewards â€“ one person ruining it ruins it for everyone.</p>
                             <ul>
                                 <li data-i18n-html="terms.s3.li1"><strong>Don't tamper with the app:</strong> no patching, cracking, reverse-engineering or bypassing Sheldon, the Loader or the licensing system.</li>
                                 <li data-i18n-html="terms.s3.li2"><strong>No farming rewards:</strong> one person, one reward. No alt accounts, VPNs or scripted claims to get around daily or weekly limits.</li>
@@ -192,7 +194,7 @@
                         <div>
                             <h2 data-i18n="terms.s4.title">Your risk</h2>
                             <p data-i18n="terms.s4.p1">Sheldon is provided "as is", with no warranty of any kind. You use it entirely at your own risk.</p>
-                            <p data-i18n="terms.s4.p2">Warnings, bans, suspensions, lost items or other action taken against your Roblox account are your responsibility. Undetected today doesn't mean undetected tomorrow – nobody can promise you're safe.</p>
+                            <p data-i18n="terms.s4.p2">Warnings, bans, suspensions, lost items or other action taken against your Roblox account are your responsibility. Undetected today doesn't mean undetected tomorrow â€“ nobody can promise you're safe.</p>
                             <p data-i18n="terms.s4.p3">Roblox updates break things. Downtime and maintenance are normal and are not refund reasons.</p>
                         </div>
                     </section>
@@ -203,7 +205,7 @@
                             <h2 data-i18n="terms.s5.title">Data &amp; privacy</h2>
                             <p data-i18n="terms.s5.p1">We keep only what the license system needs: your HWID, basic Discord profile, license use and playtime, and purchase or claim history. Nothing is ever sold or shared.</p>
                             <ul>
-                                <li data-i18n-html="terms.s5.li1"><strong>Consent-based fingerprint:</strong> to stop reward abuse we may store an irreversible hash of your IP address plus a browser fingerprint (canvas, WebGL, audio, screen and timezone data). Only hashes are stored – never raw IPs or signal values. Declining disables it and is recorded.</li>
+                                <li data-i18n-html="terms.s5.li1"><strong>Consent-based fingerprint:</strong> to stop reward abuse we may store an irreversible hash of your IP address plus a browser fingerprint (canvas, WebGL, audio, screen and timezone data). Only hashes are stored â€“ never raw IPs or signal values. Declining disables it and is recorded.</li>
                                 <li data-i18n-html="terms.s5.li2"><strong>What we never collect:</strong> no telemetry, no screenshots, no file contents, no Roblox passwords or tokens.</li>
                             </ul>
                         </div>
@@ -222,7 +224,7 @@
                         <span class="mono num">7</span>
                         <div>
                             <h2 data-i18n="terms.s7.title">Resellers &amp; prohibited use</h2>
-                            <p data-i18n="terms.s7.p1">Buy only from resellers listed in the official directory – keys from DMs, random servers or other shops are at your own risk and can't be replaced.</p>
+                            <p data-i18n="terms.s7.p1">Buy only from resellers listed in the official directory â€“ keys from DMs, random servers or other shops are at your own risk and can't be replaced.</p>
                             <p data-i18n="terms.s7.p2">Reselling, leaking, lending or bypassing licensing is prohibited. Authorized resellers must keep their store information accurate and must not scam buyers. Breaking these terms can end your access without a refund.</p>
                         </div>
                     </section>
@@ -231,7 +233,7 @@
                         <span class="mono num">8</span>
                         <div>
                             <h2 data-i18n="terms.s8.title">Changes &amp; termination</h2>
-                            <p data-i18n="terms.s8.p1">We may update these terms as Sheldon changes; the newest terms on this page apply. When the terms change, the Loader shows an update notice and asks you to accept – declining closes the Loader.</p>
+                            <p data-i18n="terms.s8.p1">We may update these terms as Sheldon changes; the newest terms on this page apply. When the terms change, the Loader shows an update notice and asks you to accept â€“ declining closes the Loader.</p>
                             <p data-i18n="terms.s8.p2">If something is unclear, open a ticket in the Discord server and ask before doing it.</p>
                         </div>
                     </section>
@@ -247,7 +249,7 @@
     <div id="shared-footer"></div>
 
     <script type="module" src="../js/util/redirect.js"></script>
-    <script src="../js/util/language.js"></script>
+    <script id="sheldon-lang-script" src="../js/util/language.js"></script>
     <script src="../js/html/topbar.js"></script>
     <script type="module" src="../js/discord/topbar_buttons.js?v=20261027a"></script>
     <script src="/js/html/footer.js"></script>

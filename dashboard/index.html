@@ -24,10 +24,10 @@
     <meta name="twitter:title" content="Sheldon – undetected, feature-rich and built for every game genre">
     <meta name="twitter:description" content="A feature-rich, actively maintained developer tool for Roblox.">
     <meta name="twitter:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
-    <script src="https://cdn.tailwindcss.com?warn=false" onerror="var f=document.createElement('link');f.rel='stylesheet';f.href='../tailwind-fallback.css';document.head.appendChild(f)"></script>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet">
+    <link rel="stylesheet" href="../tailwind.css">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap"></noscript>
     <style>
         /* Dashboard shell mirrors /admin: same surfaces, same hairline dividers,
            same sidebar (brand, search + Ctrl K, group labels, dividers, icon rail). */
@@ -77,12 +77,6 @@
             filter: blur(80px);
             opacity: 0.15;
             z-index: -1;
-            animation: float 20s infinite alternate;
-        }
-
-        @keyframes float {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(50px, 50px); }
         }
 
         #particle-canvas {
@@ -2563,21 +2557,6 @@
             line-height: 1.5;
         }
 
-        .dash-modal-x {
-            flex: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            border: 1px solid var(--dash-line);
-            background: #181818;
-            color: var(--dash-mut);
-            font-size: 16px;
-            line-height: 1;
-            cursor: pointer;
-        }
-
-        .dash-modal-x:hover { color: #fff; border-color: var(--dash-line-2); }
-
         .dash-modal-key {
             display: block;
             margin: 14px 0 0;
@@ -3136,7 +3115,6 @@
                     <h2 class="dash-modal-title" id="lic-modal-title" data-i18n="dash.modal.reset.title">Reset HWID</h2>
                     <p class="dash-modal-sub" id="lic-modal-sub"></p>
                 </div>
-                <button type="button" class="dash-modal-x" id="lic-modal-close" aria-label="Close" data-i18n-aria="dash.close">×</button>
             </div>
             <code class="dash-modal-key" id="lic-modal-key"></code>
             <div class="dash-modal-body">

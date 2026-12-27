@@ -452,9 +452,9 @@ function buildLightbox()
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-label", T("guides.lb.preview", "Image preview"));
+    el.tabIndex = -1;
     el.innerHTML =
         '<div class="glb-stage"><img class="glb-img" alt=""></div>' +
-        '<button class="glb-close" type="button" aria-label="' + esc(T("guides.lb.close", "Close preview")) + '">&times;</button>' +
         '<div class="glb-bar">' +
             '<button type="button" data-z="out" aria-label="' + esc(T("guides.lb.zoomOut", "Zoom out")) + '">&minus;</button>' +
             '<span class="glb-pct">100%</span>' +
@@ -469,9 +469,8 @@ function buildLightbox()
     LB.stage = el.querySelector(".glb-stage");
     LB.pct = el.querySelector(".glb-pct");
 
-    el.querySelector(".glb-close").addEventListener("click", closeLightbox);
     // Clicking the backdrop closes, but a click that lands on the image or on the
-    // controls must not.
+    // controls must not. Escape closes too (wired once below).
     el.addEventListener("click", e =>
     {
         if(e.target === el || e.target === LB.stage) closeLightbox();
@@ -529,8 +528,6 @@ function refreshLightboxLabels()
 {
     if(!LB.el) return;
     LB.el.setAttribute("aria-label", T("guides.lb.preview", "Image preview"));
-    const closeBtn = LB.el.querySelector(".glb-close");
-    if(closeBtn) closeBtn.setAttribute("aria-label", T("guides.lb.close", "Close preview"));
     const outBtn = LB.el.querySelector('[data-z="out"]');
     if(outBtn) outBtn.setAttribute("aria-label", T("guides.lb.zoomOut", "Zoom out"));
     const inBtn = LB.el.querySelector('[data-z="in"]');
@@ -573,7 +570,7 @@ function openLightbox(img)
     LB.stage.scrollLeft = 0;
     LB.stage.scrollTop = 0;
     setScale(fitScale());
-    LB.el.querySelector(".glb-close").focus({ preventScroll: true });
+    LB.el.focus({ preventScroll: true });
 }
 
 function closeLightbox()

@@ -96,23 +96,17 @@
                 '</div>' +
 
                 '<div class="flex items-center gap-2 sm:gap-3 shrink-0">' +
-                    '<div id="user-profile-trigger" class="hidden flex items-center gap-2 cursor-pointer group" style="position: relative;">' +
-                        '<div class="flex flex-col leading-none text-right gap-0.5">' +
-                            '<div class="user-name text-[0.7rem] font-bold text-neutral-400 transition-colors">Username</div>' +
-                            '<div class="user-balance text-[0.6rem] font-bold text-[#c7b18f] tracking-wider hidden leading-none" style="margin-top: 1px"></div>' +
-                        '</div>' +
-                        '<div class="flex items-center gap-2 cursor-pointer group" style="position:relative;">' +
-                            '<button class="flex items-center gap-2 bg-white/7 border border-white/15 rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-widest uppercase text-white/80 cursor-pointer transition-all duration-200 hover:bg-white/12 hover:border-white/30" style="padding:5px 14px 5px 5px;">' +
-                                '<div class="w-7 h-7 rounded-full bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden group-hover:bg-white/10 transition-all group-hover:scale-105 ">' +
-                                    '<img class="user-avatar w-full h-full object-cover hidden" src="" alt="Avatar">' +
-                                    '<svg class="default-avatar w-full h-full text-neutral-400" fill="#ffffff" viewBox="0 0 24 24">' +
-                                        '<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />' +
-                                    '</svg>' +
-                                '</div>' +
-                                '<span class="text-white/80 transition-colors duration-200 group-hover:text-[#c7b18f]" data-i18n="account.label">Account</span>' +
-                            '</button>' +
-                        '</div>' +
-                    '</div>' +
+                    '<button id="user-profile-trigger" type="button" class="hidden acct-chip" aria-haspopup="menu" aria-expanded="false">' +
+                        '<span class="acct-avatar" aria-hidden="true">' +
+                            '<img class="user-avatar hidden" src="" alt="">' +
+                            '<span class="default-avatar">A</span>' +
+                        '</span>' +
+                        '<span class="acct-txt">' +
+                            '<span class="user-name">Username</span>' +
+                            '<span class="acct-bal"><span class="acct-bal-label" data-i18n="account.balanceLabel">Balance:</span><span class="user-balance hidden"></span></span>' +
+                        '</span>' +
+                        '<svg class="acct-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+                    '</button>' +
 
                     '<button id="discord-login-btn" class="btn-discord px-5 py-2 rounded-xl text-[0.65rem] font-black uppercase tracking-wide transition-all" data-i18n-aria="nav.signin.aria" aria-label="Sign in with Discord">' +
                         '<svg class="discord-login-icon w-3.5 h-3.5" viewBox="0 0 127.14 96.36" fill="#ffffff" aria-hidden="true">' +
@@ -405,6 +399,9 @@
         try {
             if(window.SheldonLang) { window.SheldonLang.init(); return; }
             if(document.getElementById('sheldon-lang-script')) return;
+            // Pages that ship a static language.js tag are already fetching it; injecting
+            // a second copy made the 1.1 MB bundle parse and run twice.
+            if(document.querySelector('script[src*="util/language.js"]')) return;
             const s = document.createElement('script');
             s.id = 'sheldon-lang-script';
             s.src = langScriptURL();
@@ -429,10 +426,13 @@
             '@media(min-width:768px){.nav-shell{padding:0 2rem}}' +
             '.nav-shell>div{display:flex;align-items:center;gap:.5rem;min-width:0}' +
             '.nav-shell>div:first-child{gap:1.5rem}' +
-            '.logo-link{display:flex;align-items:center;flex:none;text-decoration:none}' +
-            '.logo-box{width:1.75rem;height:1.75rem;display:flex;align-items:center;justify-content:center;transition:transform .3s ease}' +
-            '.logo-box:hover{transform:rotate(10deg) scale(1.05)}' +
-            '.logo-box img{width:1.75rem;height:1.75rem;display:block}' +
+            // Logo: keep the 28px slot so the nav on its right never shifts, but
+            // render the mark at 130% (36.4px) centred on that slot. Page-level
+            // mobile overrides are outranked so every page shows the same size.
+            'nav.fixed.top-0 .logo-link{display:flex;align-items:center;flex:none;text-decoration:none}' +
+            'nav.fixed.top-0 .logo-link .logo-box{width:1.75rem!important;height:1.75rem!important;flex:none;overflow:visible!important;display:flex;align-items:center;justify-content:center;transition:transform .3s ease}' +
+            'nav.fixed.top-0 .logo-link .logo-box:hover{transform:rotate(10deg) scale(1.05)}' +
+            'nav.fixed.top-0 .logo-link .logo-box img{width:2.275rem!important;height:2.275rem!important;max-width:none!important;max-height:none!important;flex:none;display:block;object-fit:contain}' +
             // Desktop dropdown tabs – visible on desktop even if a page defines
             // `.hidden !important` (that rule beat Tailwind's `lg:flex` before).
             '.nav-tabs-desktop{display:flex!important;align-items:center;gap:.125rem;position:relative}' +
@@ -460,9 +460,33 @@
             // Sign-in label: icon-only on small screens.
             '#discord-login-txt{display:none}' +
             '@media(min-width:640px){#discord-login-txt{display:inline!important}}' +
-            // Account trigger: flex when shown, none when `hidden` – beats page globals.
-            '#user-profile-trigger{display:flex!important;align-items:center;gap:.5rem;cursor:pointer;position:relative}' +
-            '#user-profile-trigger.hidden{display:none!important}' +
+            // Account chip: one capsule holding avatar, name, balance and chevron.
+            '#user-profile-trigger.acct-chip{display:inline-flex!important;align-items:center;gap:11px;height:44px;padding:0 13px 0 6px;margin:0;border-radius:999px;background:#151517;border:1px solid rgba(255,255,255,.09);color:inherit;cursor:pointer;font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1;text-align:left;box-sizing:border-box;flex:none;min-width:0;appearance:none;-webkit-appearance:none;transition:background .2s ease,border-color .2s ease}' +
+            '#user-profile-trigger.acct-chip.hidden{display:none!important}' +
+            '#user-profile-trigger .acct-avatar{width:32px;height:32px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-family:"Space Grotesk",Inter,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#f5ead6;background:linear-gradient(140deg,#7a674c,#2a2118 78%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}' +
+            '#user-profile-trigger .acct-avatar .user-avatar{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}' +
+            '#user-profile-trigger .acct-avatar .user-avatar.hidden{display:none!important}' +
+            '#user-profile-trigger .acct-avatar .default-avatar{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:1}' +
+            '#user-profile-trigger .acct-avatar .default-avatar.hidden{display:none!important}' +
+            '#user-profile-trigger .acct-txt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1;text-align:left;min-width:0}' +
+            '#user-profile-trigger .user-name{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.01em;color:#f5f3ef;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;line-height:1}' +
+            '#user-profile-trigger .acct-bal{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;line-height:1}' +
+            '#user-profile-trigger .acct-bal-label{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:11px;font-weight:500;letter-spacing:0;color:#a39a8b;line-height:1}' +
+            '#user-profile-trigger .user-balance{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:12.5px;font-weight:700;letter-spacing:-.01em;color:#ecd6b0;line-height:1;font-variant-numeric:tabular-nums}' +
+            '#user-profile-trigger .user-balance.hidden{display:none!important}' +
+            '#user-profile-trigger .acct-chevron{width:12px;height:12px;flex:none;opacity:.5;color:#f5f3ef;margin-left:1px;transition:opacity .2s ease}' +
+            '#user-profile-trigger.acct-chip:hover{background:#1c1c1f;border-color:rgba(255,255,255,.17)}' +
+            '#user-profile-trigger.acct-chip:hover .acct-chevron{opacity:.9}' +
+            '#user-profile-trigger.acct-chip:focus-visible{outline:2px solid rgba(199,177,143,.75);outline-offset:2px}' +
+            // At top of the homepage: frosted chip, glass language trigger and brighter links over the hero.
+            'nav.fixed.top-0.is-at-top #user-profile-trigger.acct-chip{background:rgba(8,8,9,.55);border-color:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 12px 30px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.09)}' +
+            'nav.fixed.top-0.is-at-top #user-profile-trigger.acct-chip:hover{background:rgba(8,8,9,.68);border-color:rgba(255,255,255,.28)}' +
+            'nav.fixed.top-0.is-at-top #user-profile-trigger .acct-bal-label{color:#cfc5b4}' +
+            'nav.fixed.top-0.is-at-top .top-link{color:rgba(255,255,255,.9);text-shadow:0 1px 10px rgba(0,0,0,.45)}' +
+            'nav.fixed.top-0.is-at-top [data-lang-btn]{background:rgba(10,10,11,.34);border-color:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f0eeea}' +
+            'nav.fixed.top-0.is-at-top [data-lang-btn]:hover{background:rgba(10,10,11,.52);border-color:rgba(255,255,255,.28)}' +
+            '@media(max-width:640px){#user-profile-trigger.acct-chip{gap:8px;padding:0 10px 0 5px;height:42px}#user-profile-trigger .acct-avatar{width:30px;height:30px;font-size:11px}#user-profile-trigger .user-name{max-width:84px;font-size:13px}#user-profile-trigger .acct-bal-label{font-size:10.5px}#user-profile-trigger .user-balance{font-size:12px}}' +
+            '@media(prefers-reduced-motion:reduce){#user-profile-trigger.acct-chip,#user-profile-trigger .acct-chevron,.top-link,[data-lang-btn]{transition:none!important}}' +
             '#discord-login-btn.btn-discord{background:#5865F2;color:#fff;display:inline-flex;align-items:center;gap:.5rem;transition:all .3s ease;border:0;cursor:pointer;font-family:inherit}' +
             // The ID selector above outranks Tailwind's `.hidden`, so auth.js could
             // never hide the button when signed in – both buttons showed at once.

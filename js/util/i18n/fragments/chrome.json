@@ -13,6 +13,7 @@
     "nav.menuAria": "Menu",
     "account.label": "Account",
     "account.balance": "Balance: {amount}",
+    "account.balanceLabel": "Balance:",
     "account.loggedOut": "Logged out",
     "account.loginUnavailable": "Login unavailable – please try again.",
     "account.loginServerUnreachable": "Could not reach login server.",

@@ -33,8 +33,6 @@ const HUNT_CSS = `
 .hunt-card{position:relative;width:min(520px,100%);max-height:100%;overflow-y:auto;overflow-x:hidden;border-radius:20px;background:#101010;border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.55);color:#f4efe7;animation:huntCardIn .38s cubic-bezier(.22,1,.36,1)}
 @keyframes huntCardIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
 .hunt-card .hc-hero{position:relative;padding:1.6rem 1.5rem 1.2rem}
-.hunt-card .hc-x{position:absolute;top:.9rem;right:.9rem;z-index:2;width:2rem;height:2rem;border:0;border-radius:999px;background:transparent;color:#8a8a8a;font-size:1.2rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .2s}
-.hunt-card .hc-x:hover{color:#fff}
 .hunt-card .hc-emoji{display:block;font-size:1.9rem;line-height:1;margin-bottom:.55rem}
 .hunt-card .hc-kicker{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#c7b18f;margin-bottom:.5rem}
 .hunt-card h3{position:relative;z-index:1;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:1.6rem;font-weight:600;letter-spacing:-.025em;line-height:1.12;color:#fff;margin:0 0 .5rem}
@@ -49,13 +47,7 @@ const HUNT_CSS = `
 .hunt-card li{display:flex;gap:.8rem;padding:.8rem .9rem;border-radius:12px;background:#141414;border:1px solid rgba(255,255,255,.06);font-size:.8rem;color:#9c9488;line-height:1.5}
 .hunt-card li b{display:block;color:#f6f1e8;font-size:.84rem;margin-bottom:.1rem;font-weight:600}
 .hunt-card li .n{flex:none;width:1.5rem;height:1.5rem;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;color:#c7b18f;background:rgba(199,177,143,.1);border:1px solid rgba(199,177,143,.22)}
-.hunt-card .hc-btns{display:flex;gap:.6rem}
-.hunt-card .hc-btns button{flex:1;padding:.85rem 1rem;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
-.hunt-card .hc-dl{border:0;background:#f5f5f5;color:#0a0a0a}
-.hunt-card .hc-dl:hover{background:#fff;transform:translateY(-1px)}
-.hunt-card .hc-dc{background:transparent;color:#f1ece4;border:1px solid rgba(255,255,255,.16)}
-.hunt-card .hc-dc:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.26)}
-.hunt-card .hc-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:.9rem;font-size:.7rem;color:#7d7467}
+.hunt-card .hc-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:0;font-size:.7rem;color:#7d7467}
 @media (prefers-reduced-motion:reduce){.hunt-pill,.hunt-card,.hunt-modal{animation:none}}
 `;
 
@@ -142,7 +134,6 @@ function huntModalInner(info, look)
     const items = huntItems(info);
     return `
             <div class="hc-hero">
-                <button class="hc-x" type="button" aria-label="${escHtml(T("home.hunt.closeAria", "Close"))}">×</button>
                 <div class="hc-emoji">${look.emoji}</div>
                 <div class="hc-kicker">${T("home.hunt.kicker", "{season} hunt · ends {date}", { season, date: ends })}</div>
                 <h3 id="hunt-card-title">${T("home.hunt.modal.title", "{n} {items} are hidden in the Loader.", { n: info.total, items })}</h3>
@@ -158,10 +149,6 @@ function huntModalInner(info, look)
                     <li><span class="n">2</span><div><b>${T("home.hunt.modal.step2.title", "Some are in plain sight")}</b>${T("home.hunt.modal.step2.desc", "Small and faint somewhere on a page. Some are fakes, and every spot moves each time the Loader opens.")}</div></li>
                     <li><span class="n">3</span><div><b>${T("home.hunt.modal.step3.title", "Get rewarded once")}</b>${T("home.hunt.modal.step3.desc", "Free time on your key – or a {adj} key for a friend if yours is lifetime – plus the {role} role on Discord.", { adj: giftAdj, role: info.role })}</div></li>
                 </ul>
-                <div class="hc-btns">
-                    <button class="hc-dl" type="button">${T("home.hunt.modal.download", "Download Loader")}</button>
-                    <button class="hc-dc" type="button">${T("home.hunt.modal.discord", "Join Discord")}</button>
-                </div>
                 <div class="hc-foot"><span>${T("home.hunt.modal.foot", "One reward per Discord account")}</span><span>${huntLeft(info.endsAt)}</span></div>
             </div>`;
 }
@@ -194,20 +181,7 @@ function openHuntModal(info, look, pill)
     document.addEventListener("keydown", onKey);
     wrap.addEventListener("click", e =>
     {
-        if(e.target === wrap) { close(); return; }
-        const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-        if(!btn) return;
-        if(btn.classList.contains("hc-x")) { close(); return; }
-        if(btn.classList.contains("hc-dl"))
-        {
-            close();
-            document.getElementById("hero-cta")?.click();
-            return;
-        }
-        if(btn.classList.contains("hc-dc"))
-        {
-            if(typeof window.RedirectToPlatform === "function") window.RedirectToPlatform("discord_invite");
-        }
+        if(e.target === wrap) close();
     });
     huntModalState = { wrap, info, look };
 }

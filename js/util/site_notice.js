@@ -1,8 +1,9 @@
 // Cookie / fingerprint consent banner. Bottom-right prompt on the main pages, "Sure" /
 // "No" buttons that first ask for confirmation (misclick protection), with the choice
-// saved SERVER-SIDE against the device identity – final once recorded. A dismiss (X)
-// records nothing and the prompt returns on the next visit. Also exposes window.SheldonCookies
-// so the "View Licenses" menu can re-open the prompt and read the consent status.
+// saved SERVER-SIDE against the device identity – final once recorded. Pressing Escape
+// dismisses the banner without recording anything, and the prompt returns on the next
+// visit. Also exposes window.SheldonCookies so the "View Licenses" menu can re-open the
+// prompt and read the consent status.
 import Api from './backend.js';
 
 function T(key, fallback, vars)
@@ -163,14 +164,7 @@ function buildBanner()
     const text = document.createElement('div');
     text.setAttribute('data-i18n', 'notice.banner');
     text.textContent = T('notice.banner', BANNER_TEXT);
-    text.style.cssText = 'font-size:12.5px;line-height:1.55;color:rgba(255,255,255,0.75);margin-bottom:14px;padding-right:14px;';
-
-    const closeBtn = document.createElement('button');
-    closeBtn.textContent = '\u00d7';
-    closeBtn.setAttribute('data-i18n-title', 'notice.dismissTitle');
-    closeBtn.title = T('notice.dismissTitle', 'Dismiss (you will be asked again)');
-    closeBtn.style.cssText = 'position:absolute;top:10px;right:12px;background:none;border:none;color:rgba(255,255,255,0.4);font-size:18px;cursor:pointer;line-height:1;padding:4px;';
-    closeBtn.addEventListener('click', hidePrompt);
+    text.style.cssText = 'font-size:12.5px;line-height:1.55;color:rgba(255,255,255,0.75);margin-bottom:14px;';
 
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;gap:8px;';
@@ -192,7 +186,7 @@ function buildBanner()
     noBtn.addEventListener('click', () => askConfirm('declined'));
 
     row.append(sureBtn, noBtn);
-    wrap.append(closeBtn, text, row);
+    wrap.append(text, row);
     document.body.appendChild(wrap);
     bannerEl = wrap;
     return wrap;
@@ -212,7 +206,15 @@ function buildConfirmModal(choice)
         : "You're about to decline cookies. This choice is saved on our server and is final – it can't be changed later.";
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10003;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
-    overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
+    const onKey = e => { if(e.key === 'Escape') closeConfirm(); };
+    const closeConfirm = () =>
+    {
+        document.removeEventListener('keydown', onKey);
+        overlay.remove();
+        if(modalEl === overlay) modalEl = null;
+    };
+    overlay.addEventListener('click', e => { if(e.target === overlay) closeConfirm(); });
+    document.addEventListener('keydown', onKey);
 
     const box = document.createElement('div');
     box.style.cssText = 'background:#151515;border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:24px;width:min(380px,calc(100vw - 40px));text-align:center;';
@@ -234,7 +236,7 @@ function buildConfirmModal(choice)
     cancelBtn.setAttribute('data-i18n', 'notice.confirm.cancel');
     cancelBtn.textContent = T('notice.confirm.cancel', 'Cancel');
     cancelBtn.style.cssText = 'flex:1;padding:9px 0;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.75);font-size:12px;font-weight:700;cursor:pointer;';
-    cancelBtn.addEventListener('click', () => overlay.remove());
+    cancelBtn.addEventListener('click', closeConfirm);
 
     const confirmBtn = document.createElement('button');
     confirmBtn.setAttribute('data-i18n', accepted ? 'notice.confirm.yesAccept' : 'notice.confirm.yesDecline');
@@ -243,7 +245,7 @@ function buildConfirmModal(choice)
     confirmBtn.addEventListener('click', async () =>
     {
         const ok = await RecordChoice(choice);
-        if(ok) overlay.remove();
+        if(ok) closeConfirm();
     });
 
     row.append(cancelBtn, confirmBtn);
@@ -264,6 +266,15 @@ function hidePrompt()
     promptVisible = false;
     if(bannerEl) bannerEl.style.display = 'none';
 }
+
+// Escape dismisses the banner (nothing recorded); it never steals Escape from a
+// confirmation dialog stacked above it.
+document.addEventListener('keydown', e =>
+{
+    if(e.key !== 'Escape' || !promptVisible || !bannerEl) return;
+    if(modalEl && document.body.contains(modalEl)) return;
+    hidePrompt();
+});
 
 // ── Exposed API (used by the View Licenses menu on other pages) ──────────────────
 
