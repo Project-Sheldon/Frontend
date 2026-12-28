@@ -974,7 +974,6 @@ function renderUsageProgress() {
     setText('dash-usage-title', T('dash.usage.title', "This week's run"));
     setText('dash-usage-done', String(doneDisplay));
     setText('dash-usage-total', T('dash.usage.total', '/ {hours} h', { hours: totalHours }));
-    setText('dash-usage-pct', rewarded ? T('dash.usage.rewarded', 'Reward claimed') : (goalReached ? T('dash.usage.ready', 'Ready to claim') : T('dash.usage.pct', '{pct}% to a free license', { pct })));
     RUNNER.setProgress(pct);
     document.getElementById('dash-usage-caption').textContent = caption;
     // Direct claim – no ad, no checkout hunt. Calls POST /workink/claim-usage.
@@ -1545,8 +1544,7 @@ const LIC_STATUS_NOTES = {
     active: 'Working license.',
     expired: 'Past its expiry date.',
     disabled: 'Manually disabled by an admin.',
-    banned: 'Blocked for abuse.',
-    stock: 'Unclaimed stock key.'
+    banned: 'Blocked for abuse.'
 };
 
 function licBadgeHtml(lic, st) {
@@ -1554,7 +1552,6 @@ function licBadgeHtml(lic, st) {
     if (st === 'banned') { icon = 'ban'; cls = 'st-ico--bad'; }
     else if (st === 'disabled') { icon = 'pause'; cls = 'st-ico--warn'; }
     else if (st === 'expired') { icon = 'clock'; cls = 'st-ico--dim'; }
-    else if (!lic.has_hwid) { t = 'stock'; icon = 'package'; cls = 'st-ico--warn'; }
     const cap = t.charAt(0).toUpperCase() + t.slice(1);
     const body = (lic.live ? 'In use right now. ' : '') + (LIC_STATUS_NOTES[t] || '');
     return `<span class="st-ico ${cls}" data-tip-title="${escapeHtml(cap)}" data-tip-body="${escapeHtml(body)}" role="img" aria-label="${escapeHtml(cap + '. ' + body)}">${licIcon(icon, 14)}<span class="sr-only">${escapeHtml(cap)}</span></span>`;
@@ -2525,7 +2522,7 @@ if (linkPinBtn) {
                 } else {
                     resetLend();
                     if (res.status === 400 && data && typeof data.message === 'string' && data.message) setLendCopy({ text: data.message, ok: false });
-                    else if (res.status === 404) setLendCopy({ key: 'dash.modal.lend.notFound', fallback: 'No Discord account matches that ID.', vars: null, ok: false });
+                    else if (res.status === 404 && data && data.ok === false) setLendCopy({ key: 'dash.modal.lend.notFound', fallback: 'No Discord account matches that ID.', vars: null, ok: false });
                     else setLendCopy({ key: 'dash.modal.lend.lookupFailed', fallback: 'Could not look that ID up right now. Check your connection.', vars: null, ok: false });
                 }
             } catch (e) {

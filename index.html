@@ -1600,7 +1600,7 @@
                     <h2 class="feature-title" data-i18n="home.feature.community.title">Built with the people using it.</h2>
                     <p class="feature-copy" data-i18n="home.feature.community.copy">Sheldon is shaped by community feedback as well as my own ideas. I do my best to add the features people ask for and fix the bugs they report.</p>
                     <ul class="feature-list">
-                        <li><span><span data-i18n="home.feature.community.li1">Request features and report bugs in</span> <code class="inline-code">ðŸ’¡â”ƒsuggestions-bugs</code></span></li>
+                        <li><span><span data-i18n="home.feature.community.li1">Request features and report bugs in</span> <code class="inline-code">💡┃suggestions-bugs</code></span></li>
                         <li data-i18n="home.feature.community.li2">Updates and status posted on Discord</li>
                         <li data-i18n="home.feature.community.li3">Get help through a ticket</li>
                     </ul>
@@ -1653,7 +1653,7 @@
                         <span class="feature-kicker" data-i18n="home.trailer.kicker">Official trailer</span>
                         <h2 class="feature-title" data-i18n="home.trailer.title">See it running.</h2>
                         <p class="feature-copy" data-i18n="home.trailer.copy">A quick look at Sheldon in action, recorded by me. Want to see how other people use it? Check out the videos below.</p>
-                        <div class="trailer-meta" data-i18n="home.trailer.meta">Official Trailer for Project Sheldon Â· Penguu</div>
+                        <div class="trailer-meta" data-i18n="home.trailer.meta">Official Trailer for Project Sheldon · Penguu</div>
                     </div>
                     <div class="showcase-trailer yt-lazy" data-yt="K0QXjRLqbls" data-title="Official Trailer for Project Sheldon"></div>
                 </div>
@@ -1683,7 +1683,7 @@
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="RjjELtbyHVQ"></div>
-                        <figcaption><span class="showcase-title">Best FREE Roblox External Setup &amp; Showcase Â· SHELDON EXTERNAL</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/mainlineexploits.jpg" alt="" width="25" height="25" loading="lazy">MAINLINE Exploits</span></figcaption>
+                        <figcaption><span class="showcase-title">Best FREE Roblox External Setup &amp; Showcase · SHELDON EXTERNAL</span><span class="showcase-author"><img class="showcase-avatar" src="./ui/avatars/mainlineexploits.jpg" alt="" width="25" height="25" loading="lazy">MAINLINE Exploits</span></figcaption>
                     </figure>
                     <figure class="showcase-card">
                         <div class="showcase-item yt-lazy" data-yt="pzuglbLuw84"></div>
@@ -1983,7 +1983,7 @@ try {
 })();
 } catch(e) {}
 
-/* â”€â”€â”€ Main animation function â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Main animation function ────────────────────────────────────── */
 function animateBalanceGain(addedAmount, oldBalance) {
     const balanceEl = document.querySelector('.user-balance');
     if (!balanceEl) return;
@@ -1995,14 +1995,14 @@ function animateBalanceGain(addedAmount, oldBalance) {
     const newVal     = currentVal + addedAmount;
     const displayText = fmt(currentVal);
 
-    /* â”€â”€ Positions â”€â”€ */
+    /* ── Positions ── */
     const rect = balanceEl.getBoundingClientRect();
     const sx   = rect.left + rect.width  / 2;
     const sy   = rect.top  + rect.height / 2;
     const cx   = window.innerWidth  / 2;
     const cy   = window.innerHeight / 2;
 
-    /* â”€â”€ 1. Dim backdrop â”€â”€ */
+    /* ── 1. Dim backdrop ── */
     const backdrop = document.createElement('div');
     Object.assign(backdrop.style, {
         position: 'fixed', inset: '0', zIndex: '9998',
@@ -2017,7 +2017,7 @@ function animateBalanceGain(addedAmount, oldBalance) {
         backdrop.style.backdropFilter = 'blur(4px)';
     }));
 
-    /* â”€â”€ 2. Flying balance clone (topbar â†’ center) â”€â”€ */
+    /* ── 2. Flying balance clone (topbar → center) ── */
         const flyer = document.createElement('div');
         Object.assign(flyer.style, {
             position: 'fixed',
@@ -2045,17 +2045,17 @@ function animateBalanceGain(addedAmount, oldBalance) {
         flyer.style.color    = '#ffffff';
     }));
 
-    /* â”€â”€ 3. After flyer arrives, swap in the center display â”€â”€ */
+    /* ── 3. After flyer arrives, swap in the center display ── */
     setTimeout(() => {
         flyer.remove();
 
         /*
          *  Layout (flex column, centered):
          *
-         *   â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-         *   â”‚   Balance: 2.0      â”‚  â† num
-         *   â”‚   +0.5              â”‚  â† gain (below num)
-         *   â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+         *   ┌─────────────────────┐
+         *   │   Balance: 2.0      │  ← num
+         *   │   +0.5              │  ← gain (below num)
+         *   └─────────────────────┘
          *
          *  On merge: gain slides up into num, both blur,
          *  num updates to new total and unblurs white.
@@ -2122,18 +2122,18 @@ function animateBalanceGain(addedAmount, oldBalance) {
         stage.append(gain, num);
         wrap.append(stage);
 
-        /* â”€â”€ Phase A: show gain tag dropping in above number (300 ms after mount) â”€â”€ */
+        /* ── Phase A: show gain tag dropping in above number (300 ms after mount) ── */
         setTimeout(() => {
             gain.style.animation = 'gainDropIn 0.35s cubic-bezier(0.22,1,0.36,1) forwards';
             gain.style.opacity   = '1';
         }, 300);
 
-        /* â”€â”€ Phase B: merge – gain slides down into num, both blur â”€â”€ */
+        /* ── Phase B: merge – gain slides down into num, both blur ── */
         setTimeout(() => {
-            /* gain slides down: 'top: 0' â†’ roughly center of num
+            /* gain slides down: 'top: 0' → roughly center of num
              * num is 52px tall, stage paddingTop is 44px,
-             * so num center â‰ˆ 44 + 26 = ~70px from stage top
-             * gain height ~28px, so gain center target â‰ˆ 70 - 14 = 56px */
+             * so num center ≈ 44 + 26 = ~70px from stage top
+             * gain height ~28px, so gain center target ≈ 70 - 14 = 56px */
             gain.style.top      = '56px';
             gain.style.fontSize = '38px';
 
@@ -2159,7 +2159,7 @@ function animateBalanceGain(addedAmount, oldBalance) {
 
         }, 900);   /* hold to let user read current balance first */
 
-        /* â”€â”€ Phase C: fade out, update topbar to new green balance â”€â”€ */
+        /* ── Phase C: fade out, update topbar to new green balance ── */
         setTimeout(() => {
             wrap.style.transition     = 'opacity 0.45s ease, transform 0.45s ease';
             backdrop.style.transition = 'background 0.45s ease, backdrop-filter 0.45s ease';

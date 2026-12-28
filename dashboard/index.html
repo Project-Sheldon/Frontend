@@ -2842,17 +2842,6 @@
             color: #fff;
         }
 
-        .dino-badge {
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--dash-mut);
-            padding: 3px 9px;
-            border-radius: 6px;
-            border: 1px solid var(--dash-line);
-            background: #161616;
-            white-space: nowrap;
-        }
-
         .dino-stage {
             position: relative;
             height: 105px;
@@ -2910,30 +2899,6 @@
             clip: rect(0 0 0 0);
             white-space: nowrap;
             pointer-events: none;
-        }
-
-        .dino-foot {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .dino-key {
-            font-size: 10.5px;
-            color: var(--dash-mut);
-            padding: 5px 10px;
-            border-radius: 6px;
-            background: #161616;
-            border: 1px solid var(--dash-line);
-            white-space: nowrap;
-        }
-
-        .dino-keys-touch { display: none; }
-
-        @media (hover: none) and (pointer: coarse) {
-            .dino-keys-desktop { display: none; }
-            .dino-keys-touch { display: inline-flex; }
         }
 
         .dino-caption {
@@ -3053,7 +3018,6 @@
                     <div class="dino-head">
                         <div class="dino-head-left">
                             <h2 class="dino-title" id="dash-usage-title" data-i18n="dash.usage.title">This week's run</h2>
-                            <span class="dino-badge" id="dash-usage-pct">0% to a free license</span>
                         </div>
                         <div class="dino-goal-box" aria-hidden="true">
                             <span data-i18n="dash.dino.weeklyGoal">WEEKLY GOAL</span>
@@ -3070,11 +3034,6 @@
                         </div>
                     </div>
 
-                    <div class="dino-foot">
-                        <span class="dino-key dino-keys-desktop" data-i18n="dash.dino.key.jump">Space – jump</span>
-                        <span class="dino-key dino-keys-desktop" data-i18n="dash.dino.key.duck">↓ – duck</span>
-                        <span class="dino-key dino-keys-touch" data-i18n="dash.dino.key.touch">Tap – jump · hold – duck</span>
-                    </div>
                     <p class="dino-caption" id="dash-usage-caption"></p>
                     <div id="dash-usage-action"></div>
                 </section>
