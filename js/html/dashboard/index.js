@@ -2375,10 +2375,31 @@ if (linkPinBtn) {
     let lookupTimer = 0;
     let lookupSeq = 0;
     let lookedUp = null;
-    const LEND_COPY_FALLBACK = 'We look the ID up on Discord so you can confirm the account before the license moves. Lending clears the current PC binding and uses your one HWID reset for this 15-day window.';
     let busy = false;
     let lastMsg = null;
-    let lendCopyState = { key: 'dash.modal.lendCopy', fallback: LEND_COPY_FALLBACK, vars: null, ok: false };
+    let lendCopyState = { key: '', text: '', vars: null, ok: false };
+
+    // Production backends that predate the /auth/discord-lookup route answer
+    // 404 Endpoint not found. Fall back to a public profile lookup so the
+    // preview still works until the backend catches up.
+    const publicLookup = async id => {
+        const res = await fetch(`https://japi.rest/discord/v1/user/${encodeURIComponent(id)}`);
+        const json = await res.json().catch(() => ({}));
+        const d = json && json.data;
+        const unknown = d && (Number(d.code) === 10013 || /unknown user/i.test(String(d.message || '')));
+        if (unknown) return { notFound: true };
+        if (!res.ok) throw new Error('lookup ' + res.status);
+        if (!d || !d.id) throw new Error('lookup empty');
+        return {
+            user: {
+                id: String(d.id),
+                username: d.username || '',
+                globalName: d.global_name || d.globalName || null,
+                avatar: d.avatar || '',
+                bot: !!d.bot
+            }
+        };
+    };
 
     const renderMsg = () => {
         if (!msg) return;
@@ -2400,7 +2421,9 @@ if (linkPinBtn) {
     };
     const renderLendCopy = () => {
         if (!lendCopy) return;
-        lendCopy.textContent = lendCopyState.key ? T(lendCopyState.key, lendCopyState.fallback, lendCopyState.vars) : (lendCopyState.text || '');
+        const text = lendCopyState.key ? T(lendCopyState.key, lendCopyState.fallback || '', lendCopyState.vars) : (lendCopyState.text || '');
+        lendCopy.textContent = text;
+        lendCopy.hidden = !text;
         lendCopy.classList.toggle('is-ok', !!lendCopyState.ok);
     };
     const setLendCopy = state => {
@@ -2438,7 +2461,7 @@ if (linkPinBtn) {
         previewPh.style.display = 'flex';
         previewPh.textContent = '?';
         confirmBtn.disabled = true;
-        setLendCopy({ key: 'dash.modal.lendCopy', fallback: LEND_COPY_FALLBACK, vars: null, ok: false });
+        setLendCopy({ key: '', text: '', vars: null, ok: false });
     };
 
     const renderLendTitle = () => {
@@ -2450,7 +2473,7 @@ if (linkPinBtn) {
     const applyModalLabels = () => {
         if (mode === 'lend') {
             renderLendTitle();
-            subEl.textContent = T('dash.modal.lend.sub', 'Move ownership to another Discord account. The current PC binding is cleared.');
+            subEl.textContent = T('dash.modal.lend.sub', 'Move ownership to another Discord account. Clears the PC binding and uses one HWID reset.');
             confirmBtn.textContent = busy ? T('dash.modal.lending', 'Lending…') : T('dash.modal.lend.confirm', 'Lend license');
         } else {
             titleEl.textContent = T('dash.modal.reset.title', 'Reset HWID');
@@ -2516,13 +2539,25 @@ if (linkPinBtn) {
                 });
                 const data = await res.json().catch(() => ({}));
                 if (seq !== lookupSeq || input.value !== id) return;
-                if (data && data.ok && data.user) {
-                    setLendCopy({ key: 'dash.modal.lend.confirmed', fallback: 'Confirmed on Discord. Lending moves this license to that account and clears the old PC binding.', vars: null, ok: true });
-                    setPreview(data.user);
+                const badId = res.status === 400 && data && typeof data.message === 'string' && data.message;
+                const notFound = res.status === 404 && data && data.ok === false && typeof data.message === 'string';
+                let user = data && data.ok && data.user ? data.user : null;
+                let publicNotFound = false;
+                if (!user && !badId && !notFound) {
+                    try {
+                        const pub = await publicLookup(id);
+                        if (pub && pub.notFound) publicNotFound = true;
+                        else user = pub && pub.user ? pub.user : null;
+                    } catch (e) { user = null; }
+                    if (seq !== lookupSeq || input.value !== id) return;
+                }
+                if (user) {
+                    setLendCopy({ key: 'dash.modal.lend.confirmed', fallback: 'Account found on Discord.', vars: null, ok: true });
+                    setPreview(user);
                 } else {
                     resetLend();
-                    if (res.status === 400 && data && typeof data.message === 'string' && data.message) setLendCopy({ text: data.message, ok: false });
-                    else if (res.status === 404 && data && data.ok === false) setLendCopy({ key: 'dash.modal.lend.notFound', fallback: 'No Discord account matches that ID.', vars: null, ok: false });
+                    if (badId) setLendCopy({ text: data.message, ok: false });
+                    else if (notFound || publicNotFound) setLendCopy({ key: 'dash.modal.lend.notFound', fallback: 'No Discord account matches that ID.', vars: null, ok: false });
                     else setLendCopy({ key: 'dash.modal.lend.lookupFailed', fallback: 'Could not look that ID up right now. Check your connection.', vars: null, ok: false });
                 }
             } catch (e) {
