@@ -297,7 +297,8 @@ export function showAdblockModal(featureLabel, opts)
         try { document.removeEventListener('keydown', onKey); overlay.remove(); } catch(e) {}
         if(modalEl === overlay) modalEl = null;
     };
-    overlay.addEventListener('click', (e) => { if(e.target === overlay) close(); });
+    if (window.SheldonUI && window.SheldonUI.bindOverlayDismiss) window.SheldonUI.bindOverlayDismiss(overlay, close);
+    else overlay.addEventListener('click', (e) => { if(e.target === overlay) close(); });
     closeBtn.addEventListener('click', close);
     document.addEventListener('keydown', onKey);
     retryBtn.addEventListener('click', async () =>

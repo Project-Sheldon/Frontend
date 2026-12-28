@@ -789,9 +789,8 @@ const DiscordAuth = {
         }
         document.addEventListener('keydown', onKeyDown);
 
-        overlay.onclick = (e) => {
-            if(e.target === overlay) dismiss();
-        };
+        if(window.SheldonUI && window.SheldonUI.bindOverlayDismiss) window.SheldonUI.bindOverlayDismiss(overlay, dismiss);
+        else overlay.onclick = (e) => { if(e.target === overlay) dismiss(); };
 
         // Expose a helper so LoginPopup's fallback can still force-close if needed.
         window._discordForceCloseOverlay = closeOverlay;
@@ -1383,15 +1382,15 @@ const DiscordAuth = {
                 }
             }
             document.addEventListener('keydown', onKeyDown);
-            overlay.onclick = (e) => {
-                if(e.target === overlay)
-                {
-                    window._quickLoginCancelled = true;
-                    window._discordLoginPopupOpen = false;
-                    if(window._discordOverlayCleanup) window._discordOverlayCleanup();
-                    overlay.remove();
-                }
+            const closeQuick = () =>
+            {
+                window._quickLoginCancelled = true;
+                window._discordLoginPopupOpen = false;
+                if(window._discordOverlayCleanup) window._discordOverlayCleanup();
+                overlay.remove();
             };
+            if(window.SheldonUI && window.SheldonUI.bindOverlayDismiss) window.SheldonUI.bindOverlayDismiss(overlay, closeQuick);
+            else overlay.onclick = (e) => { if(e.target === overlay) closeQuick(); };
             window._discordLoginPopupOpen = true;
         }
         return DiscordAuth._QuickLogin(apiUrl, true);

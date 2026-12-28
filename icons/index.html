@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon packs – Project Sheldon</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="/css/sheldon-ui.css">
+    <style>
+        .ip-wrap { max-width: 1180px; margin: 0 auto; padding: 44px 22px 70px; }
+        .ip-kicker { font: 700 10px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--dash-gold, #c7b18f); margin: 0 0 8px; }
+        h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: #fff; }
+        .ip-sub { margin: 8px 0 0; color: #a3a3a3; font-size: 13.5px; max-width: 640px; line-height: 1.55; }
+        .ip-note { margin-top: 14px; font: 500 11.5px 'JetBrains Mono', monospace; color: #8a8a8a; }
+        .ip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+        @media (max-width: 900px) { .ip-grid { grid-template-columns: 1fr; } }
+        .ip-card { background: #131316; border: 1px solid rgba(255, 255, 255, .07); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .ip-card.is-active { border-color: rgba(201, 185, 154, .5); box-shadow: 0 0 0 1px rgba(201, 185, 154, .18); }
+        .ip-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .ip-name { margin: 0; font-size: 16px; font-weight: 650; color: #fff; }
+        .ip-desc { margin: 4px 0 0; font-size: 12px; color: #a3a3a3; line-height: 1.5; }
+        .ip-pill { flex: none; font: 700 9.5px 'JetBrains Mono', monospace; letter-spacing: .09em; text-transform: uppercase; color: #c9b99a; background: rgba(201, 185, 154, .1); border: 1px solid rgba(201, 185, 154, .28); border-radius: 999px; padding: 3px 8px; }
+        .ip-swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+        .ip-swatch { height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #0c0c0e; border: 1px solid rgba(255, 255, 255, .06); color: #e6e6e6; }
+        .ip-sample { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #0c0c0e; border: 1px solid rgba(255, 255, 255, .06); }
+        .ip-sample .sample-copy { font-size: 12px; color: #a3a3a3; line-height: 1.45; }
+        .ip-sample .sample-copy b { display: block; color: #fff; font-weight: 600; margin-bottom: 2px; }
+        .st-ico { width: 28px; height: 28px; }
+        .ip-btn { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: #ececec; font: 600 12.5px 'Inter', sans-serif; cursor: pointer; }
+        .ip-btn:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .24); }
+        .ip-card.is-active .ip-btn { background: #c9b99a; border-color: #c9b99a; color: #0b0b0c; cursor: default; }
+        .ip-hint { margin-top: 26px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .02); font-size: 12.5px; color: #a3a3a3; line-height: 1.55; }
+        .ip-hint code { color: #e2d6bb; font-size: 11.5px; }
+        .ip-back { display: inline-flex; margin-top: 18px; color: #c9b99a; font-size: 12.5px; text-decoration: none; }
+        .ip-back:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <main class="ip-wrap">
+        <p class="ip-kicker">Project Sheldon · Design</p>
+        <h1>Icon pack</h1>
+        <p class="ip-sub">One icon vocabulary for the dashboard, licence table, notes and controls. Pick the pack that fits the rest of the site – the choice is stored in this browser and every Sheldon icon updates to it.</p>
+        <p class="ip-note" id="ipCurrent"></p>
+        <div class="ip-grid" id="ipGrid"></div>
+        <div class="ip-hint">
+            All three packs share the same names (<code>check</code>, <code>clock</code>, <code>package</code>, <code>ban</code>, <code>pause</code>, <code>reset</code>, <code>send</code>, <code>copy</code>, <code>user</code>, <code>key</code>, …) and render through <code>SheldonIcons.icon(name, size)</code>, so switching is one call: <code>SheldonIcons.setPack('roundline' | 'duotone' | 'sharp')</code>.
+        </div>
+        <a class="ip-back" href="/dashboard/">← Back to dashboard</a>
+    </main>
+    <script src="/js/util/icons.js"></script>
+    <script>
+        (function () {
+            var grid = document.getElementById('ipGrid');
+            var cur = document.getElementById('ipCurrent');
+            var names = SheldonIcons.names;
+            var preview = ['check', 'clock', 'package', 'ban', 'pause', 'reset', 'send', 'copy', 'user', 'key', 'shield', 'settings'];
+            var sampleIcon = { check: 'check', clock: 'clock', package: 'package', ban: 'ban' };
+            function svgFor(packId, name, size) {
+                var p = SheldonIcons.packs[packId];
+                return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" ' + p.attrs + ' aria-hidden="true">' + SheldonIcons.shapes[name] + '</svg>';
+            }
+            function render() {
+                var active = SheldonIcons.getPack();
+                cur.textContent = 'ACTIVE PACK: ' + SheldonIcons.packs[active].label.toUpperCase();
+                grid.innerHTML = '';
+                Object.keys(SheldonIcons.packs).forEach(function (id) {
+                    var p = SheldonIcons.packs[id];
+                    var card = document.createElement('section');
+                    card.className = 'ip-card' + (id === active ? ' is-active' : '');
+                    card.dataset.pack = id;
+                    card.innerHTML =
+                        '<div class="ip-head"><div><h2 class="ip-name">' + p.label + '</h2><p class="ip-desc">' + p.note + '</p></div>' +
+                        (id === active ? '<span class="ip-pill">Active</span>' : '') + '</div>' +
+                        '<div class="ip-swatches">' + preview.map(function (n) {
+                            return '<div class="ip-swatch">' + svgFor(id, n, 18) + '</div>';
+                        }).join('') + '</div>' +
+                        '<div class="ip-sample">' +
+                            '<span class="st-ico st-ico--ok">' + svgFor(id, 'check', 14) + '</span>' +
+                            '<span class="st-ico st-ico--warn">' + svgFor(id, 'package', 14) + '</span>' +
+                            '<span class="st-ico st-ico--bad">' + svgFor(id, 'ban', 14) + '</span>' +
+                            '<span class="st-ico st-ico--dim">' + svgFor(id, 'clock', 14) + '</span>' +
+                            '<div class="sample-copy"><b>' + p.label + '</b>license status badges and row actions</div>' +
+                        '</div>' +
+                        '<button type="button" class="ip-btn" data-pick="' + id + '"' + (id === active ? ' disabled' : '') + '>' +
+                            (id === active ? 'Selected' : 'Use ' + p.label) + '</button>';
+                    card.querySelector('[data-pick]').addEventListener('click', function () {
+                        SheldonIcons.setPack(id);
+                        render();
+                    });
+                    grid.appendChild(card);
+                });
+            }
+            render();
+        })();
+    </script>
+</body>
+</html>

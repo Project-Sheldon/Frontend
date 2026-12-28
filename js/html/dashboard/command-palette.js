@@ -218,9 +218,15 @@
             }
         });
 
-        _modal.addEventListener('mousedown', (e) => {
-            if (e.target === _modal) close();
-        });
+        // Close only when a press starts and finishes on the backdrop, so
+        // drag-selecting text inside the palette and releasing outside keeps it open.
+        if (window.SheldonUI && window.SheldonUI.bindOverlayDismiss) {
+            window.SheldonUI.bindOverlayDismiss(_modal, close);
+        } else {
+            _modal.addEventListener('click', (e) => {
+                if (e.target === _modal) close();
+            });
+        }
 
         // Re-label the open palette in the new language (placeholder/aria are
         // handled by language.js through data-i18n attributes).

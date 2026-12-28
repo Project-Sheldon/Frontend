@@ -25,9 +25,9 @@
     <meta name="twitter:description" content="A feature-rich, actively maintained developer tool for Roblox.">
     <meta name="twitter:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
     <link rel="stylesheet" href="../tailwind.css">
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"></noscript>
     <style>
         /* Dashboard shell mirrors /admin: same surfaces, same hairline dividers,
            same sidebar (brand, search + Ctrl K, group labels, dividers, icon rail). */
@@ -1585,9 +1585,20 @@
         }
 
         .fact .copy-btn {
-            opacity: 1;
+            opacity: 0;
             width: 22px;
             height: 22px;
+        }
+
+        .fact:hover .copy-btn,
+        .fact:focus-within .copy-btn,
+        .fact .copy-btn:focus-visible,
+        .fact .copy-btn.success {
+            opacity: 1;
+        }
+
+        @media (hover: none) {
+            .fact .copy-btn { opacity: 1; }
         }
 
         .link-live {
@@ -1997,7 +2008,7 @@
             --dash-r-lg: 14px;
             --dash-focus: rgba(199, 177, 143, .6);
             --dash-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            --dash-display: 'Space Grotesk', 'Inter', sans-serif;
+            --dash-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         html { background: var(--dash-bg); }
@@ -2417,22 +2428,126 @@
             }
         }
 
+        /* Licenses table mirrors /admin's license board: compact header,
+           avatar + name + ID in the user cell, status badge, 30px icon buttons. */
+        .lic-table-wrap .dash-table {
+            min-width: 760px;
+        }
+
         .dash-table th {
-            background: #121212;
+            background: #151518;
             color: var(--dash-dim);
             border-bottom-color: var(--dash-line);
-            font-size: 11px;
-            letter-spacing: .02em;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            padding: 11px 12px;
         }
 
         .dash-table td {
+            padding: 11px 12px;
             border-bottom-color: var(--dash-line);
-            color: #d4d4d4;
+            color: #dcdcdc;
+            font-size: 12.8px;
+        }
+
+        .lic-table-wrap .dash-table th:first-child,
+        .lic-table-wrap .dash-table td:first-child {
+            padding-left: 18px;
+        }
+
+        .lic-table-wrap .dash-table th:last-child,
+        .lic-table-wrap .dash-table td:last-child {
+            padding-right: 18px;
         }
 
         .dash-table tbody tr:hover { background: rgba(255, 255, 255, .025); }
 
         .key-cell code { font-size: 12px; color: #ededed; }
+
+        .lic-key-btn {
+            background: none;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            text-align: left;
+            font: 500 11.5px 'JetBrains Mono', monospace;
+            color: #ededed;
+            line-height: 1.4;
+            white-space: normal;
+            word-break: break-all;
+        }
+
+        .lic-key-btn:hover { color: var(--dash-gold); }
+
+        .lic-user {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            min-width: 0;
+        }
+
+        .lic-user img,
+        .lic-user-ph {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex: none;
+            background: #242424;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .08);
+        }
+
+        .lic-user-ph {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--dash-gold);
+        }
+
+        .lic-user-ph[hidden] { display: none !important; }
+
+        .lic-user-copy { flex: 1 1 auto; min-width: 0; }
+
+        .lic-user .lic-name {
+            font-size: .82rem;
+            font-weight: 500;
+            color: #fff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+        }
+
+        .lic-user .lic-id {
+            font-size: 11px;
+            color: var(--dash-dim);
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .lic-hwid {
+            font-size: .74rem;
+            color: #b9b9b9;
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .lic-active {
+            font-size: 11px;
+            color: var(--dash-dim);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+        }
+
+        .lic-active.is-live { color: #a7e3c0; }
 
         .lic-where {
             display: inline-flex;
@@ -2457,36 +2572,38 @@
         .lic-where.is-live { color: #a7e3c0; }
         .lic-where.is-bound { color: #c4c4c4; }
 
-        .lic-actions {
+        .lic-actions, .row-actions {
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 4px;
+            gap: 2px;
         }
 
         .lic-act-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 26px;
-            height: 26px;
+            width: 30px;
+            height: 30px;
             padding: 0;
-            border: 0;
-            border-radius: 6px;
-            background: transparent;
-            color: #8f8f8f;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: none;
+            color: var(--dash-mut);
             cursor: pointer;
-            transition: color .15s;
+            transition: color .13s, background .13s, border-color .13s;
         }
 
         .lic-act-btn svg {
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             display: block;
         }
 
         .lic-act-btn:hover:not(:disabled) {
             color: #fff;
+            background: rgba(255, 255, 255, .06);
+            border-color: var(--dash-line);
         }
 
         .lic-act-btn.is-gold {
@@ -2571,9 +2688,20 @@
             text-overflow: ellipsis;
         }
 
+        .dash-modal-title code {
+            font: 600 .82em 'JetBrains Mono', monospace;
+            color: var(--dash-gold);
+            background: rgba(199, 177, 143, .1);
+            border: 1px solid rgba(199, 177, 143, .22);
+            border-radius: 6px;
+            padding: 1px 6px;
+            white-space: nowrap;
+        }
+
         .dash-modal-body { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
 
         #lic-modal-lend[hidden],
+        .dash-modal-key[hidden],
         .dash-modal-sub[hidden],
         .lend-preview[hidden],
         .dash-modal-msg[hidden] { display: none !important; }
@@ -2727,7 +2855,7 @@
 
         .dino-stage {
             position: relative;
-            height: 136px;
+            height: 105px;
             border-radius: 10px;
             border: 1px solid var(--dash-line);
             background: #0a0a0a;
@@ -2737,7 +2865,7 @@
 
         .dino-stage .usage-track {
             position: absolute;
-            inset: 0 0 26px 0;
+            inset: 0;
             height: auto;
             border: 0;
             border-radius: 0;
@@ -2771,14 +2899,16 @@
         .dino-goal-box b span { display: inline; font: inherit; color: inherit; letter-spacing: 0; }
         .dino-goal-box i { font-style: normal; color: #808080; }
 
+        /* Score is painted on the canvas letter-by-letter so each glyph can
+           flip between dark and light ink at the sky edge; the DOM span stays
+           for assistive text and language switching. */
         .dino-readout {
             position: absolute;
-            top: 10px;
-            left: 12px;
-            z-index: 2;
-            font: 600 11px 'JetBrains Mono', monospace;
-            letter-spacing: .1em;
-            color: #5c5c5c;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
             pointer-events: none;
         }
 
@@ -2842,7 +2972,7 @@
             .stat { border-left: 1px solid var(--dash-line) !important; border-top: 1px solid var(--dash-line) !important; }
             .lic-table-wrap { margin: 0; }
             .dash-table tr { padding: 12px 18px !important; }
-            .dino-stage { height: 126px; }
+            .dino-stage { height: 97px; }
             .dino-head-left { gap: 8px; }
             .dino-title { font-size: 17px; }
         }
@@ -2851,6 +2981,7 @@
             .stat-strip { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="/css/sheldon-ui.css">
 </head>
 
 <body>
@@ -3158,12 +3289,14 @@
     <script src="../js/html/render/canvas.js"></script>
     <script src="/js/html/topbar.js"></script>
     <script src="/js/html/footer.js"></script>
+    <script src="/js/util/icons.js"></script>
     <script type="module" src="../js/html/dashboard/index.js?v=20261027a"></script>
     <script src="../js/html/dashboard/command-palette.js?v=20261027a"></script>
     <script src="../js/util/notify.js"></script>
     <script type="module" src="../js/discord/topbar_buttons.js?v=20261027a"></script>
     <script type="module" src="../js/util/redirect.js"></script>
 
+<script src="/js/util/sheldon-ui.js"></script>
 </body>
 
 </html>

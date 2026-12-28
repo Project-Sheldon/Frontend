@@ -465,7 +465,8 @@ function showRewardKey(key, product) {
         overlay.remove();
         if (rewardModalSync === syncRewardTexts) rewardModalSync = null;
     };
-    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+    if (window.SheldonUI && window.SheldonUI.bindOverlayDismiss) window.SheldonUI.bindOverlayDismiss(overlay, close);
+    else overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     closeBtn.addEventListener('click', close);
     document.addEventListener('keydown', onKey);
     copyBtn.addEventListener('click', async () => {

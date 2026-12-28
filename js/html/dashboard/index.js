@@ -258,7 +258,7 @@ function renderStats() {
 const RUNNER = (() => {
     // Console-Lumen frame: the stage owns the height, the ground sits near its
     // floor and the score readout lives in the DOM strip under the playfield.
-    const GROUND_PAD = 18;
+    const GROUND_PAD = 8;
     const MARGIN = 8;
 
     // Lane scale for Chrome's art (dino stands ~26px tall here).
@@ -337,7 +337,7 @@ const RUNNER = (() => {
     // filled the eye in, so only the dark ink is kept before tinting.
     const SPR_URL = '/js/html/dashboard/dino-sprite-2x.png';
     const SPR_IMG = new Image();
-    const TINTS = { light: '#f0d7a8', gold: '#c79d61', red: '#ff9d8a' };
+    const TINTS = { light: '#f0d7a8', dark: '#1b1712', gold: '#c79d61', red: '#ff9d8a' };
     const tintSheets = {};
     let sheetReady = false;
 
@@ -534,10 +534,15 @@ const RUNNER = (() => {
         const ground = () => trackH - GROUND_PAD;
         // Dino footprint follows the sprite: wide when ducking.
         const dinoCellW = () => (s.ducking ? DUCK_W : DINO_W) * SCALE;
-        // Console-Lumen: the runner keeps a steady spot on the left of the CRT
-        // lane instead of riding the progress fill.
-        const dinoX = () => Math.min(Math.max(28, s.w * 0.14), s.w - dinoCellW() - MARGIN);
+        // The filled part of the lane is the sky; the dino stands at the edge
+        // where that sky ends, so the bar's progress is literally its footing.
+        const fillPx = () => Math.max(0, Math.min(s.w, s.w * s.progress));
+        const dinoX = () => {
+            const maxX = Math.max(MARGIN, s.w - dinoCellW() - MARGIN);
+            return Math.max(MARGIN, Math.min(fillPx() - dinoCellW() - 4, maxX));
+        };
         const dinoTopY = () => ground() - DINO_H * SCALE + s.y;
+        const onSky = (x, w) => (x + (w || 0) / 2) <= fillPx();
 
         function resize() {
             const rect = track.getBoundingClientRect();
@@ -564,45 +569,79 @@ const RUNNER = (() => {
             if (roEl) roEl.textContent = T('dash.dino.score', 'SCORE {score}', { score: Math.max(0, Math.floor(sc)) });
         }
 
-        // The lane itself is the weekly-goal bar: a warm wash grows from the
-        // left edge to the % done, with a hairline marking the leading edge.
+        // The filled portion is an opaque sky: gold-tinted daylight on the left
+        // up to the progress edge, dark lane after it. No alpha wash – the fill
+        // is a real background, so ink on top flips colour per letter.
         function drawProgressFill(finished) {
-            const w = s.w * s.progress;
+            const w = fillPx();
             if (w < 0.5) return;
             const g = ctx.createLinearGradient(0, 0, w, 0);
-            g.addColorStop(0, finished ? 'rgba(199, 157, 97, .05)' : 'rgba(199, 157, 97, .03)');
-            g.addColorStop(1, finished ? 'rgba(199, 157, 97, .2)' : 'rgba(199, 157, 97, .13)');
+            g.addColorStop(0, finished ? '#f3ebd9' : '#e9e0cc');
+            g.addColorStop(1, finished ? '#e2cf9f' : '#d4c096');
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, w, trackH);
-            const ex = Math.min(s.w - 1, Math.round(w));
-            ctx.fillStyle = finished ? 'rgba(240, 215, 168, .8)' : 'rgba(240, 215, 168, .42)';
-            ctx.fillRect(ex, 0, 1, trackH);
+            const ex = Math.max(0, Math.round(w) - 2);
+            ctx.fillStyle = finished ? 'rgba(255, 246, 224, .9)' : 'rgba(240, 215, 168, .85)';
+            ctx.fillRect(ex, 0, 2, trackH);
+        }
+
+        // Score drawn glyph by glyph: each letter picks dark ink when it sits on
+        // the sky fill and light ink on the dark lane, so it stays readable.
+        function drawScoreCanvas(sc) {
+            const label = T('dash.dino.score', 'SCORE {score}', { score: Math.max(0, Math.floor(sc)) });
+            ctx.save();
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textBaseline = 'top';
+            ctx.textAlign = 'left';
+            const edge = fillPx();
+            let x = 12;
+            const y = 10;
+            for (const ch of String(label)) {
+                const cw = ctx.measureText(ch).width;
+                const mid = x + cw / 2;
+                ctx.fillStyle = mid <= edge ? '#17130d' : '#f0d7a8';
+                ctx.fillText(ch, x, y);
+                x += cw;
+            }
+            ctx.restore();
         }
 
         function paint(now) {
             const gy = ground();
             const finished = s.target > SPRINT_AT;
             const dead = s.dead;
+            const edge = fillPx();
 
             ctx.clearRect(0, 0, s.w, trackH);
             drawProgressFill(finished);
 
-            // Console ground: hairline plus tick marks scrolling underneath.
+            // Ground hairline: dark on the sky, light on the night lane.
+            const tick = Math.min(s.w, Math.round(edge));
+            ctx.fillStyle = 'rgba(27, 23, 18, .5)';
+            if (tick > 0) ctx.fillRect(0, gy, tick, 1);
             ctx.fillStyle = GROUND_INK;
-            ctx.fillRect(0, gy, s.w, 1);
-            ctx.fillStyle = GROUND_TICK;
-            for (let x = -(s.scroll % 26); x < s.w; x += 26) ctx.fillRect(x, gy, 1, 6);
+            if (tick < s.w) ctx.fillRect(tick, gy, s.w - tick, 1);
+            const scrollOff = -(s.scroll % 26);
+            for (let x = scrollOff; x < s.w; x += 26) {
+                if (x + 1 <= 0) continue;
+                ctx.fillStyle = x < edge ? 'rgba(27, 23, 18, .28)' : GROUND_TICK;
+                ctx.fillRect(x, gy, 1, 6);
+            }
 
-            const tint = finished ? 'gold' : (dead && (now - s.deathAt) < DEATH_FLASH_MS ? 'red' : 'light');
+            const flash = dead && (now - s.deathAt) < DEATH_FLASH_MS;
             for (const o of s.obstacles) {
+                const tint = flash ? 'red' : (finished ? 'gold' : (onSky(o.x, o.w) ? 'dark' : 'light'));
                 if (o.kind === 'bird') drawBirdSprite(ctx, tint, o, now);
                 else drawCactusSprite(ctx, tint, o);
             }
 
             if (finished) drawFlag(ctx, s.w - MARGIN - 2, gy, 'rgba(240, 215, 168, .55)');
 
-            drawDinoSprite(ctx, tint, dinoX(), dinoTopY(), dead, s.ducking, s.grounded, now);
+            const dx = dinoX();
+            const tint = flash ? 'red' : (finished ? 'gold' : (onSky(dx, dinoCellW()) ? 'dark' : 'light'));
+            drawDinoSprite(ctx, tint, dx, dinoTopY(), dead, s.ducking, s.grounded, now);
             hudScore(score());
+            drawScoreCanvas(score());
             if (dead && !finished) drawGameOverPanel(ctx, s.w, trackH, s.lastScore);
         }
 
@@ -1381,7 +1420,7 @@ function relativeDays(ms) {
 
 function licenseMatches(lic, q) {
     if (!q) return true;
-    return String(lic.key || '').toLowerCase().includes(q) || String(lic.product || '').toLowerCase().includes(q);
+    return String(lic.key || '').toLowerCase().includes(q) || String(lic.product || '').toLowerCase().includes(q) || String(lic.hwid || '').toLowerCase().includes(q) || String(lic.discord_id || '').toLowerCase().includes(q);
 }
 
 // The page sub-line is shared by both tabs: licenses shows live counts there,
@@ -1481,7 +1520,7 @@ function copyButton(value, label, copiedToast) {
     btn.className = 'copy-btn';
     btn.title = label;
     btn.setAttribute('aria-label', label);
-    btn.innerHTML = copyIcon + checkIcon;
+    btn.innerHTML = (window.SheldonIcons ? SheldonIcons.icon('copy', 14) + '<span class="check-icon">' + SheldonIcons.icon('check', 14) + '</span>' : copyIcon + checkIcon);
     btn.addEventListener('click', () => {
         copyKey(btn, value);
         if (window.NotifySuccess) window.NotifySuccess(copiedToast || T('dash.toast.copied', 'Copied to clipboard'));
@@ -1490,26 +1529,62 @@ function copyButton(value, label, copiedToast) {
 }
 
 const LICENSE_COLS = [
-    { id: 'key', width: '25%' },
-    { id: 'product', width: '13%' },
-    { id: 'status', width: '10%' },
-    { id: 'activeOn', width: '16%' },
-    { id: 'expires', width: '12%', num: true },
-    { id: 'lastActive', width: '11%', num: true },
-    { id: 'actions', width: '13%', num: true }
+    { id: 'key', width: '30%' },
+    { id: 'type', width: '18%' },
+    { id: 'expiry', width: '16%' },
+    { id: 'status', width: '11%' },
+    { id: 'active', width: '13%' },
+    { id: 'actions', width: '12%', num: true }
 ];
 
-const LIC_ICON_RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
-const LIC_ICON_LEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>';
+function licIcon(name, size) {
+    return window.SheldonIcons ? window.SheldonIcons.icon(name, size || 15) : '';
+}
+
+const LIC_STATUS_NOTES = {
+    active: 'Working license.',
+    expired: 'Past its expiry date.',
+    disabled: 'Manually disabled by an admin.',
+    banned: 'Blocked for abuse.',
+    stock: 'Unclaimed stock key.'
+};
+
+function licBadgeHtml(lic, st) {
+    let t = st, icon = 'check', cls = 'st-ico--ok';
+    if (st === 'banned') { icon = 'ban'; cls = 'st-ico--bad'; }
+    else if (st === 'disabled') { icon = 'pause'; cls = 'st-ico--warn'; }
+    else if (st === 'expired') { icon = 'clock'; cls = 'st-ico--dim'; }
+    else if (!lic.has_hwid) { t = 'stock'; icon = 'package'; cls = 'st-ico--warn'; }
+    const cap = t.charAt(0).toUpperCase() + t.slice(1);
+    const body = (lic.live ? 'In use right now. ' : '') + (LIC_STATUS_NOTES[t] || '');
+    return `<span class="st-ico ${cls}" data-tip-title="${escapeHtml(cap)}" data-tip-body="${escapeHtml(body)}" role="img" aria-label="${escapeHtml(cap + '. ' + body)}">${licIcon(icon, 14)}<span class="sr-only">${escapeHtml(cap)}</span></span>`;
+}
+
+function licExpiryText(lic) {
+    const e = lic.expires_at;
+    if (!e || e === 0 || e === -1) return T('dash.lic.expires.lifetime', 'Lifetime');
+    const diff = e - Date.now();
+    if (diff <= 0) return T('dash.lic.expires.expired', 'Expired');
+    const m = Math.floor(diff / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    const y = Math.floor(d / 365);
+    if (y > 0) return y === 1 ? T('dash.lic.expires.oneYear', '1 year') : T('dash.lic.expires.years', '{n} years', { n: y });
+    const mo = Math.floor(d / 30);
+    if (mo > 0) return mo === 1 ? T('dash.lic.expires.oneMonth', '1 month') : T('dash.lic.expires.months', '{n} months', { n: mo });
+    const w = Math.floor(d / 7);
+    if (w > 0) return w === 1 ? T('dash.lic.expires.oneWeek', '1 week') : T('dash.lic.expires.weeks', '{n} weeks', { n: w });
+    if (d > 0) return d === 1 ? T('dash.lic.expires.oneDay', '1 day') : T('dash.lic.expires.days', '{n} days', { n: d });
+    if (h > 0) return h === 1 ? T('dash.lic.expires.oneHour', '1 hour') : T('dash.lic.expires.hours', '{n} hours', { n: h });
+    if (m > 0) return m === 1 ? T('dash.lic.expires.oneMinute', '1 minute') : T('dash.lic.expires.minutes', '{n} minutes', { n: m });
+    return T('dash.lic.expires.soon', 'Soon');
+}
 
 function licenseColLabels() {
     return {
         key: T('dash.col.key', 'Key'),
-        product: T('dash.col.product', 'Product'),
+        type: T('dash.col.type', 'Type'),
+        expiry: T('dash.col.expiry', 'Expiry'),
         status: T('dash.col.status', 'Status'),
-        activeOn: T('dash.col.activeOn', 'Active on'),
-        expires: T('dash.col.expires', 'Expires'),
-        lastActive: T('dash.col.lastActive', 'Last active'),
+        active: T('dash.col.active', 'Active'),
         actions: T('dash.col.actions', 'Actions')
     };
 }
@@ -1567,9 +1642,9 @@ function renderLicenses() {
 
     const colgroup = document.createElement('colgroup');
     LICENSE_COLS.forEach(c => {
-        const col = document.createElement('col');
-        col.style.width = c.width;
-        colgroup.appendChild(col);
+        const cEl = document.createElement('col');
+        cEl.style.width = c.width;
+        colgroup.appendChild(cEl);
     });
     table.appendChild(colgroup);
 
@@ -1594,63 +1669,50 @@ function renderLicenses() {
     const tbody = document.createElement('tbody');
     filtered.forEach(lic => {
         const tr = document.createElement('tr');
+        tr.dataset.licRow = lic.key;
         const st = licenseStatus(lic);
         const usable = st === 'active';
 
-        const tdKey = cell(col.key, 'td-key');
-        const keyWrap = document.createElement('div');
-        keyWrap.className = 'key-cell';
-        const code = document.createElement('code');
-        code.textContent = lic.key;
-        code.title = lic.key;
-        keyWrap.append(code, copyButton(lic.key, T('dash.copy.licenseKey', 'Copy license key'), T('dash.toast.copiedKey', 'License key copied')));
-        tdKey.appendChild(keyWrap);
+        // KEY – click to copy, same mono button as the admin table.
+        const tdKey = cell(col.key, 'td-key lic-key');
+        const keyBtn = document.createElement('button');
+        keyBtn.type = 'button';
+        keyBtn.className = 'lic-key-btn';
+        keyBtn.dataset.licCopy = lic.key;
+        keyBtn.textContent = lic.key;
+        keyBtn.title = T('dash.copy.licenseKey', 'Copy license key');
+        tdKey.appendChild(keyBtn);
 
-        const tdProd = cell(col.product);
-        tdProd.textContent = lic.product || T('dash.license.productFallback', 'License');
+        // TYPE (product)
+        const tdType = cell(col.type);
+        tdType.style.textTransform = 'capitalize';
+        tdType.style.fontWeight = '600';
+        tdType.textContent = lic.product || '–';
 
+        // EXPIRY
+        const tdExp = cell(col.expiry);
+        tdExp.style.whiteSpace = 'nowrap';
+        tdExp.textContent = licExpiryText(lic);
+        if (lic.expires_at && lic.expires_at !== -1) tdExp.title = formatDate(lic.expires_at);
+
+        // STATUS badge (admin icon + note)
         const tdStatus = cell(col.status);
-        tdStatus.innerHTML = licenseStatusBadge(st);
+        tdStatus.innerHTML = licBadgeHtml(lic, st);
 
-        const tdWhere = cell(col.activeOn);
-        const where = document.createElement('span');
-        where.className = 'lic-where' + (lic.live ? ' is-live' : (lic.has_hwid ? ' is-bound' : ''));
-        if (lic.live) {
-            const dot = document.createElement('span');
-            dot.className = 'live-dot';
-            where.appendChild(dot);
-            where.appendChild(document.createTextNode(T('dash.lic.where.online', 'Online now')));
-            if (lic.live_source) where.title = T('dash.lic.where.liveTitle', 'Live session: {source}', { source: lic.live_source });
-        } else if (lic.has_hwid) {
-            where.textContent = T('dash.lic.where.bound', 'Bound to a PC');
-            where.title = T('dash.lic.where.boundTitle', 'The key is tied to a PC. Reset HWID to move it.');
-        } else {
-            where.textContent = T('dash.lic.where.unbound', 'Not bound');
-            where.title = T('dash.lic.where.unboundTitle', 'No PC has claimed this key yet.');
-        }
-        tdWhere.appendChild(where);
+        // ACTIVE relative time
+        const tdActive = cell(col.active, 'lic-active' + (lic.live ? ' is-live' : ''));
+        const activeText = lic.live ? T('dash.lic.where.online', 'Online now') : formatLastSeen(lic.last_activity);
+        tdActive.textContent = activeText;
+        if (lic.live && lic.live_source) tdActive.title = T('dash.lic.where.liveTitle', 'Live session: {source}', { source: lic.live_source });
 
-        const tdExp = cell(col.expires, 'td-num');
-        const expWrap = document.createElement('span');
-        expWrap.textContent = lic.expires_at === -1 ? T('dash.lic.expires.never', 'Never') : formatDate(lic.expires_at);
-        if (lic.expires_at !== -1 && ['active', 'expired'].includes(st)) {
-            const rel = document.createElement('span');
-            rel.className = 'td-sub';
-            rel.textContent = relativeDays(lic.expires_at);
-            expWrap.appendChild(rel);
-        }
-        tdExp.appendChild(expWrap);
-
-        const tdLa = cell(col.lastActive, 'td-num');
-        tdLa.textContent = formatLastSeen(lic.last_activity);
-
+        // ACTIONS – 30px icon buttons, same geometry as the admin table.
         const tdActions = cell(col.actions, 'td-num');
         const actions = document.createElement('div');
         actions.className = 'lic-actions';
         const resetBtn = document.createElement('button');
         resetBtn.type = 'button';
         resetBtn.className = 'lic-act-btn';
-        resetBtn.innerHTML = LIC_ICON_RESET;
+        resetBtn.innerHTML = licIcon('reset', 15);
         resetBtn.dataset.licAction = 'reset';
         resetBtn.dataset.key = lic.key;
         resetBtn.disabled = !lic.has_hwid || !usable;
@@ -1659,7 +1721,7 @@ function renderLicenses() {
         const lendBtn = document.createElement('button');
         lendBtn.type = 'button';
         lendBtn.className = 'lic-act-btn is-gold';
-        lendBtn.innerHTML = LIC_ICON_LEND;
+        lendBtn.innerHTML = licIcon('send', 15);
         lendBtn.dataset.licAction = 'lend';
         lendBtn.dataset.key = lic.key;
         lendBtn.disabled = !usable;
@@ -1668,13 +1730,19 @@ function renderLicenses() {
         actions.append(resetBtn, lendBtn);
         tdActions.appendChild(actions);
 
-        tr.append(tdKey, tdProd, tdStatus, tdWhere, tdExp, tdLa, tdActions);
+        tr.append(tdKey, tdType, tdExp, tdStatus, tdActive, tdActions);
         tbody.appendChild(tr);
     });
     table.appendChild(tbody);
     list.appendChild(table);
 
-    if (window.ResizableColumns) window.ResizableColumns.attach(table, 'cols_dash_licenses_v3');
+    list.querySelectorAll('[data-lic-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            copyKey(btn, btn.dataset.licCopy || '');
+            if (window.NotifySuccess) window.NotifySuccess(T('dash.toast.copiedKey', 'License key copied'));
+        });
+    });
+    if (window.ResizableColumns) window.ResizableColumns.attach(table, 'cols_dash_licenses_v5');
 }
 
 // Settings – the account card is filled from the session user plus the dashboard payload.
@@ -1706,10 +1774,23 @@ function renderAccount() {
         code.textContent = u.id;
         idEl.append(code, copyButton(u.id, T('dash.copy.discordId', 'Copy Discord ID'), T('dash.toast.copiedDiscord', 'Discord ID copied')));
     }
+    const setFact = (id, value, copyValue, label, toast) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = '';
+        const span = document.createElement('span');
+        span.textContent = value;
+        el.appendChild(span);
+        if (copyValue) el.appendChild(copyButton(copyValue, label, toast));
+    };
     if (state.data) {
-        set('dash-profile-since', formatDate(state.data.memberSince));
+        const since = formatDate(state.data.memberSince);
+        setFact('dash-profile-since', since, state.data.memberSince ? since : '',
+            T('dash.copy.memberSince', 'Copy join date'), T('dash.toast.copiedSince', 'Join date copied'));
         const amount = Number((state.data.user && state.data.user.balance) || 0).toFixed(1);
-        set('dash-profile-balance', T('dash.credits.amount', '{amount} credits', { amount }));
+        const balText = T('dash.credits.amount', '{amount} credits', { amount });
+        setFact('dash-profile-balance', balText, balText,
+            T('dash.copy.balance', 'Copy balance'), T('dash.toast.copiedBalance', 'Balance copied'));
     }
 }
 
@@ -2363,9 +2444,15 @@ if (linkPinBtn) {
         setLendCopy({ key: 'dash.modal.lendCopy', fallback: LEND_COPY_FALLBACK, vars: null, ok: false });
     };
 
+    const renderLendTitle = () => {
+        const pre = T('dash.modal.lend.titlePrefix', 'Lend');
+        const post = T('dash.modal.lend.titleSuffix', 'license');
+        titleEl.innerHTML = escapeHtml(pre) + ' <code>' + escapeHtml(key) + '</code> ' + escapeHtml(post);
+    };
+
     const applyModalLabels = () => {
         if (mode === 'lend') {
-            titleEl.textContent = T('dash.modal.lend.title', 'Lend this license');
+            renderLendTitle();
             subEl.textContent = T('dash.modal.lend.sub', 'Move ownership to another Discord account. The current PC binding is cleared.');
             confirmBtn.textContent = busy ? T('dash.modal.lending', 'Lending…') : T('dash.modal.lend.confirm', 'Lend license');
         } else {
@@ -2381,6 +2468,7 @@ if (linkPinBtn) {
         busy = false;
         say(null);
         keyEl.textContent = key;
+        keyEl.hidden = mode === 'lend';
         lendWrap.hidden = mode !== 'lend';
         resetCopy.hidden = mode !== 'reset';
         if (mode === 'lend') {
@@ -2436,8 +2524,9 @@ if (linkPinBtn) {
                     setPreview(data.user);
                 } else {
                     resetLend();
-                    if (data && typeof data.message === 'string' && data.message) setLendCopy({ text: data.message, ok: false });
-                    else setLendCopy({ key: 'dash.modal.lend.notFound', fallback: 'No Discord account matches that ID.', vars: null, ok: false });
+                    if (res.status === 400 && data && typeof data.message === 'string' && data.message) setLendCopy({ text: data.message, ok: false });
+                    else if (res.status === 404) setLendCopy({ key: 'dash.modal.lend.notFound', fallback: 'No Discord account matches that ID.', vars: null, ok: false });
+                    else setLendCopy({ key: 'dash.modal.lend.lookupFailed', fallback: 'Could not look that ID up right now. Check your connection.', vars: null, ok: false });
                 }
             } catch (e) {
                 if (seq !== lookupSeq) return;
@@ -2490,7 +2579,8 @@ if (linkPinBtn) {
     });
 
     cancelBtn?.addEventListener('click', closeModal);
-    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    if (window.SheldonUI) window.SheldonUI.bindOverlayDismiss(overlay, closeModal);
+    else overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !overlay.hidden) { e.stopPropagation(); closeModal(); }
     }, true);

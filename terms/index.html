@@ -24,9 +24,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="icon" href="../favicon/favicon.ico?v=christmas-2026r3" type="image/x-icon">
     <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png?v=christmas-2026r3">
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
     <!-- The shared footer is written in Tailwind utilities, so this page needs the same runtime as the rest of the site. -->
     <link rel="stylesheet" href="../tailwind.css">
     <style>
@@ -51,7 +51,7 @@
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
-        .sg { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+        .sg { font-family: 'Inter', sans-serif; }
         .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
         a { color: inherit; }
 
@@ -89,7 +89,7 @@
         .tos-section { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; scroll-margin-top: 88px; }
         .tos-section > div { min-width: 0; }
         .tos-section .num { font-size: 13px; font-weight: 500; color: var(--tos-gold-hi); padding-top: 9px; }
-        .tos-section h2 { margin: 0 0 12px; font-size: 26px; font-weight: 600; color: #fbf6ee; letter-spacing: -.015em; font-family: 'Space Grotesk', 'Inter', sans-serif; }
+        .tos-section h2 { margin: 0 0 12px; font-size: 26px; font-weight: 600; color: #fbf6ee; letter-spacing: -.015em; font-family: 'Inter', sans-serif; }
         .tos-section p { margin: 0 0 14px; font-size: 16.5px; line-height: 1.75; color: #c8beaf; }
         .tos-section p:last-child { margin-bottom: 0; }
         .tos-section strong { color: #f6f1e8; font-weight: 600; }
@@ -124,6 +124,7 @@
             .tos-toc a { transition: none; }
         }
     </style>
+    <link rel="stylesheet" href="/css/sheldon-ui.css">
 </head>
 
 <body>
@@ -269,6 +270,7 @@
             }
         })();
     </script>
+<script src="/js/util/sheldon-ui.js"></script>
 </body>
 
 </html>

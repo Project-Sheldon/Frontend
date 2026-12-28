@@ -509,9 +509,8 @@ function SetupTicketModal() {
         CreatePurchaseTicket();
     });
 
-    modal.addEventListener('click', function(e) {
-        if (e.target === modal) closeModal();
-    });
+    if (window.SheldonUI && window.SheldonUI.bindOverlayDismiss) window.SheldonUI.bindOverlayDismiss(modal, closeModal);
+    else modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
             e.preventDefault();
@@ -754,7 +753,8 @@ function openAdProviderModal(opts)
     adModalCtx = { apiUrl, authToken, wiBtnEl: wiBtn };
 
     const close = () => closeAdProviderModal();
-    overlay.addEventListener('click', (e) => { if(e.target === overlay) close(); });
+    if (window.SheldonUI && window.SheldonUI.bindOverlayDismiss) window.SheldonUI.bindOverlayDismiss(overlay, close);
+    else overlay.addEventListener('click', (e) => { if(e.target === overlay) close(); });
     adModalEscapeHandler = (e) => { if(e.key === 'Escape') close(); };
     document.addEventListener('keydown', adModalEscapeHandler);
 

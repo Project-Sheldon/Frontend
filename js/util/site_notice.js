@@ -213,7 +213,8 @@ function buildConfirmModal(choice)
         overlay.remove();
         if(modalEl === overlay) modalEl = null;
     };
-    overlay.addEventListener('click', e => { if(e.target === overlay) closeConfirm(); });
+    if (window.SheldonUI && window.SheldonUI.bindOverlayDismiss) window.SheldonUI.bindOverlayDismiss(overlay, closeConfirm);
+    else overlay.addEventListener('click', e => { if(e.target === overlay) closeConfirm(); });
     document.addEventListener('keydown', onKey);
 
     const box = document.createElement('div');
