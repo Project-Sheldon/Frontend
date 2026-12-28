@@ -2552,7 +2552,7 @@ if (linkPinBtn) {
                     if (seq !== lookupSeq || input.value !== id) return;
                 }
                 if (user) {
-                    setLendCopy({ key: 'dash.modal.lend.confirmed', fallback: 'Account found on Discord.', vars: null, ok: true });
+                    setLendCopy({ key: '', text: '', vars: null, ok: false });
                     setPreview(user);
                 } else {
                     resetLend();
