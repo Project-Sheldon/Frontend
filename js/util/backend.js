@@ -84,6 +84,7 @@ const Cache = {
 
 const Api = {
     _backendUrl: null,
+    _backendUrlPromise: null,
     _discordConfig: null,
 
     async _fetchBackendUrl()
@@ -129,7 +130,15 @@ const Api = {
     {
         if(!this._backendUrl)
         {
-            await this._fetchBackendUrl();
+            // Single-flight: every caller that asks before the first lookup lands
+            // shares one /config/backend request instead of fanning out a burst.
+            if(!this._backendUrlPromise)
+            {
+                this._backendUrlPromise = this._fetchBackendUrl().finally(() => {
+                    this._backendUrlPromise = null;
+                });
+            }
+            await this._backendUrlPromise;
         }
         this._backendUrl = stripTrailingSlash(this._backendUrl);
         return this._backendUrl;

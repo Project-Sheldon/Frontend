@@ -11,7 +11,10 @@ const HUNT_LOOK = {
 };
 
 const HUNT_CSS = `
-.hunt-pill{position:relative;display:inline-flex;align-items:center;gap:.6rem;max-width:100%;min-width:0;box-sizing:border-box;margin-bottom:1.3rem;padding:0;border:0;border-radius:0;background:none;color:#f6f1e8;font-size:.79rem;font-weight:600;letter-spacing:-.005em;text-align:start;cursor:pointer;animation:huntPillIn .7s cubic-bezier(.22,1,.36,1) both;transition:transform .25s ease}
+/* Floats directly above the hero copy instead of sitting in its flow: the pill
+   arrives after /hunt/info resolves, and an in-flow insert shifted the centered
+   headline down by half its height (a visible jump on every load). */
+.hunt-pill{position:absolute;left:50%;translate:-50% 0;bottom:100%;width:max-content;display:inline-flex;align-items:center;gap:.6rem;max-width:min(92vw,760px);min-width:0;box-sizing:border-box;margin-bottom:1.3rem;padding:0;border:0;border-radius:0;background:none;color:#f6f1e8;font-size:.79rem;font-weight:600;letter-spacing:-.005em;text-align:start;cursor:pointer;animation:huntPillIn .7s cubic-bezier(.22,1,.36,1) both;transition:transform .25s ease}
 .hunt-pill:hover{transform:translateY(-1px)}
 @keyframes huntPillIn{from{opacity:0;transform:translateY(-10px) scale(.97)}}
 .hunt-pill .hp-emoji{flex:none;font-size:1.05rem;line-height:1;filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--hc) 55%,transparent))}

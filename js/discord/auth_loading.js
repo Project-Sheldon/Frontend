@@ -102,12 +102,12 @@
     {
         if(veil && veil.parentNode) return veil;
 
-        if(!document.getElementById('auth-loading-fonts'))
+        if(!document.querySelector('link[href*="css/fonts.css"]'))
         {
             var fonts = document.createElement('link');
             fonts.id = 'auth-loading-fonts';
             fonts.rel = 'stylesheet';
-            fonts.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Inter:wght@300;400;500;600;700;800&display=swap';
+            fonts.href = '/css/fonts.css';
             document.head.appendChild(fonts);
         }
 

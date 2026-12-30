@@ -127,6 +127,23 @@ export async function GetDeviceId()
     } catch(e) { return null; }
 }
 
+// Signal collection builds throwaway WebGL and 2D canvases (the heaviest part of
+// the startup chain). Hold it until the page has loaded and the main thread is
+// idle; the consent check is not time-critical and the banner shows once the
+// answer arrives.
+function whenIdle()
+{
+    return new Promise((resolve) => {
+        const schedule = () => {
+            if(typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 2000 });
+            else setTimeout(resolve, 250);
+        };
+        const afterLoad = () => setTimeout(schedule, 400);
+        if(document.readyState === 'complete') afterLoad();
+        else window.addEventListener('load', afterLoad, { once: true });
+    });
+}
+
 export async function GetBrowserFingerprint()
 {
     try
@@ -134,6 +151,7 @@ export async function GetBrowserFingerprint()
         let fp = localStorage.getItem(BFP_KEY);
         if(!fp)
         {
+            await whenIdle();
             fp = await sha256Hex(await collectSignals());
             localStorage.setItem(BFP_KEY, fp);
         }

@@ -457,11 +457,16 @@
             '[data-lang-flag]{display:inline-flex;align-items:center;justify-content:center;line-height:0}' +
             '[data-lang-flag] svg,[data-lang-flag] img{width:20px;height:14px;border-radius:2px;display:block;object-fit:cover}' +
             '@media(min-width:1024px){[data-lang-current]{display:inline!important}[data-lang-btn]>svg:last-child{display:inline-block!important}}' +
+            // Blur declared in every state for the same reason as the account chip.
+            '[data-lang-btn]{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}' +
             // Sign-in label: icon-only on small screens.
             '#discord-login-txt{display:none}' +
             '@media(min-width:640px){#discord-login-txt{display:inline!important}}' +
             // Account chip: one capsule holding avatar, name, balance and chevron.
-            '#user-profile-trigger.acct-chip{display:inline-flex!important;align-items:center;gap:11px;height:44px;padding:0 13px 0 6px;margin:0;border-radius:999px;background:#151517;border:1px solid rgba(255,255,255,.09);color:inherit;cursor:pointer;font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1;text-align:left;box-sizing:border-box;flex:none;min-width:0;appearance:none;-webkit-appearance:none;transition:background .2s ease,border-color .2s ease}' +
+            // Blur stays declared in both states so crossing the homepage top edge only
+            // swaps colours – toggling backdrop-filter on/off rebuilt the glass layer
+            // behind the bar and dropped a frame at the threshold.
+            '#user-profile-trigger.acct-chip{display:inline-flex!important;align-items:center;gap:11px;height:44px;padding:0 13px 0 6px;margin:0;border-radius:999px;background:#151517;border:1px solid rgba(255,255,255,.09);color:inherit;cursor:pointer;font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1;text-align:left;box-sizing:border-box;flex:none;min-width:0;appearance:none;-webkit-appearance:none;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);transition:background .2s ease,border-color .2s ease}' +
             '#user-profile-trigger.acct-chip.hidden{display:none!important}' +
             '#user-profile-trigger .acct-avatar{width:32px;height:32px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-family:"Space Grotesk",Inter,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#f5ead6;background:linear-gradient(140deg,#7a674c,#2a2118 78%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}' +
             '#user-profile-trigger .acct-avatar .user-avatar{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}' +
@@ -479,11 +484,11 @@
             '#user-profile-trigger.acct-chip:hover .acct-chevron{opacity:.9}' +
             '#user-profile-trigger.acct-chip:focus-visible{outline:2px solid rgba(199,177,143,.75);outline-offset:2px}' +
             // At top of the homepage: frosted chip, glass language trigger and brighter links over the hero.
-            'nav.fixed.top-0.is-at-top #user-profile-trigger.acct-chip{background:rgba(8,8,9,.55);border-color:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 12px 30px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.09)}' +
+            'nav.fixed.top-0.is-at-top #user-profile-trigger.acct-chip{background:rgba(8,8,9,.55);border-color:rgba(255,255,255,.17);box-shadow:0 12px 30px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.09)}' +
             'nav.fixed.top-0.is-at-top #user-profile-trigger.acct-chip:hover{background:rgba(8,8,9,.68);border-color:rgba(255,255,255,.28)}' +
             'nav.fixed.top-0.is-at-top #user-profile-trigger .acct-bal-label{color:#cfc5b4}' +
             'nav.fixed.top-0.is-at-top .top-link{color:rgba(255,255,255,.9);text-shadow:0 1px 10px rgba(0,0,0,.45)}' +
-            'nav.fixed.top-0.is-at-top [data-lang-btn]{background:rgba(10,10,11,.34);border-color:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f0eeea}' +
+            'nav.fixed.top-0.is-at-top [data-lang-btn]{background:rgba(10,10,11,.34);border-color:rgba(255,255,255,.17);color:#f0eeea}' +
             'nav.fixed.top-0.is-at-top [data-lang-btn]:hover{background:rgba(10,10,11,.52);border-color:rgba(255,255,255,.28)}' +
             '@media(max-width:640px){#user-profile-trigger.acct-chip{gap:8px;padding:0 10px 0 5px;height:42px}#user-profile-trigger .acct-avatar{width:30px;height:30px;font-size:11px}#user-profile-trigger .user-name{max-width:84px;font-size:13px}#user-profile-trigger .acct-bal-label{font-size:10.5px}#user-profile-trigger .user-balance{font-size:12px}}' +
             '#discord-login-btn.btn-discord{background:#5865F2;color:#fff;display:inline-flex;align-items:center;gap:.5rem;transition:all .3s ease;border:0;cursor:pointer;font-family:inherit}' +

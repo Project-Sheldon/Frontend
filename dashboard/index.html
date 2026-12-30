@@ -25,9 +25,9 @@
     <meta name="twitter:description" content="A feature-rich, actively maintained developer tool for Roblox.">
     <meta name="twitter:image" content="https://www.projectsheldon.me/favicon/og-image.png?v=wall-2026w44r1">
     <link rel="stylesheet" href="../tailwind.css">
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"></noscript>
+    <link rel="preload" as="font" type="font/woff2" href="../fonts/inter-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="../css/fonts.css">
     <style>
         /* Dashboard shell mirrors /admin: same surfaces, same hairline dividers,
            same sidebar (brand, search + Ctrl K, group labels, dividers, icon rail). */
@@ -3240,7 +3240,7 @@
 
     <div id="shared-footer"></div>
 
-    <script src="../js/html/render/canvas.js"></script>
+    <script type="module" src="../js/html/render/canvas.js"></script>
     <script src="/js/html/topbar.js"></script>
     <script src="/js/html/footer.js"></script>
     <script src="/js/util/icons.js"></script>
