@@ -111,10 +111,10 @@ export function createAurora(canvas, requestFrame, cancelFrame, hooks = {}) {
 
     let draws = 0, slowDraws = 0, slowClock = 0;
     let settledAt = 0, firstDrawAt = 0;
-    let activeUntil = 0;
+    let activeFrames = 0;           // frames left at full rate after pointer input
 
     function wake() {
-        activeUntil = performance.now() + 900;
+        activeFrames = 54;          // ~0.9s at 60fps
     }
 
     // uMouse / aim live in 0..1 with y pointing up (shader space), like the design.
@@ -218,7 +218,7 @@ export function createAurora(canvas, requestFrame, cancelFrame, hooks = {}) {
         // Hold ~30fps while the scene drifts on its own, and draw every rAF tick
         // for a short window after pointer input so the lift and press follow the
         // cursor at display rate instead of stepping at 30fps.
-        const frameMs = now < activeUntil ? ACTIVE_MS : IDLE_MS;
+        const frameMs = activeFrames > 0 ? ACTIVE_MS : IDLE_MS;
         const first = !lastDraw;
         const since = first ? frameMs : now - lastDraw;
         if (!first && since < frameMs - 2) return;
@@ -264,6 +264,7 @@ export function createAurora(canvas, requestFrame, cancelFrame, hooks = {}) {
         }
 
         draw();
+        if (activeFrames > 0) activeFrames--;
     }
 
     function start() {
