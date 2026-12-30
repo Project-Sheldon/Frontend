@@ -75,10 +75,6 @@
         '#' + V + ' .avl-caption{' +
             'font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;' +
             'color:#c7b18f;' +
-        '}' +
-        '@media (prefers-reduced-motion:reduce){' +
-            '#' + V + ' .avl-spinner{animation:none;}' +
-            '#' + V + ' .avl-stage{animation:none;}' +
         '}';
 
     function faviconHref()
@@ -152,7 +148,6 @@
 
         var cv = veil.querySelector('.avl-particles');
         var ctx = cv.getContext('2d');
-        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var parts = [];
         var stopped = false;
         var lastDraw = 0;
@@ -197,8 +192,7 @@
                 ctx.fill();
             }
         }
-        if(!reduce) requestAnimationFrame(avlFrame);
-        else { lastDraw = -1e9; avlFrame(0); }
+        requestAnimationFrame(avlFrame);
         return veil;
     }
 

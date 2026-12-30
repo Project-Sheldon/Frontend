@@ -4,9 +4,9 @@
 // drifts on its own. Kept cheap: two-octave noise carries the curtain shapes and
 // one octave carries their rays, DPR and total pixels are capped, drawing is held
 // to ~30fps (the drift is slow, so half the frames would look the same), the loop
-// pauses when the hero is offscreen or the tab is hidden, prefers-reduced-motion
-// draws one still frame, and slow frames step the render resolution down fast. If
-// WebGL2 is unavailable the canvas falls back to a static CSS gradient (.is-static).
+// pauses when the hero is offscreen or the tab is hidden, and slow frames step
+// the render resolution down fast. If WebGL2 is unavailable the canvas falls back
+// to a static CSS gradient (.is-static).
 (function () {
     const canvas = document.getElementById('particle-canvas');
     if (!canvas) return;
@@ -99,9 +99,6 @@ void main() {
     const QUALITY_START = 0.85;      // start under budget so weak GPUs have headroom
     const QUALITY_MIN = 0.45;
     const QUALITY_STEP = 0.8;
-
-    const reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    let reduceMotion = !!(reduceQuery && reduceQuery.matches);
 
     let gl = null;
     let uni = null;
@@ -196,17 +193,6 @@ void main() {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    // One representative frame for prefers-reduced-motion (and whenever the
-    // static still needs repainting after a resize).
-    function drawStill() {
-        if (!gl || contextLost) return;
-        const prevTime = time, mx = mouse[0], my = mouse[1], prevPress = press;
-        time = TIME_START;
-        mouse[0] = 0.5; mouse[1] = 0.5; press = 0;
-        draw();
-        time = prevTime; mouse[0] = mx; mouse[1] = my; press = prevPress;
-    }
-
     function resize() {
         const rect = canvas.getBoundingClientRect();
         cssW = Math.max(1, rect.width || window.innerWidth);
@@ -223,12 +209,11 @@ void main() {
             canvas.width = w;
             canvas.height = h;
         }
-        if (reduceMotion) drawStill();
     }
 
     function frame(now) {
         raf = 0;
-        if (!gl || contextLost || reduceMotion || document.hidden || !onScreen) return;
+        if (!gl || contextLost || document.hidden || !onScreen) return;
         raf = requestAnimationFrame(frame);
 
         // Hold ~30fps: rAF still ticks at the display rate, but a frame is only
@@ -281,7 +266,7 @@ void main() {
     }
 
     function start() {
-        if (!gl || contextLost || reduceMotion || document.hidden || !onScreen || raf) return;
+        if (!gl || contextLost || document.hidden || !onScreen || raf) return;
         lastDraw = 0;
         draws = 0; slowDraws = 0; slowClock = 0;
         raf = requestAnimationFrame(frame);
@@ -321,20 +306,8 @@ void main() {
         new IntersectionObserver((entries) => {
             const entry = entries[entries.length - 1];
             onScreen = entry ? entry.isIntersecting : true;
-            if (onScreen) {
-                if (reduceMotion) resize(); else start();
-            } else stop();
+            if (onScreen) start(); else stop();
         }, { threshold: 0.02 }).observe(canvas);
-    }
-
-    function onReduceChange() {
-        reduceMotion = !!(reduceQuery && reduceQuery.matches);
-        stop();
-        if (reduceMotion) drawStill(); else start();
-    }
-    if (reduceQuery) {
-        if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', onReduceChange);
-        else if (reduceQuery.addListener) reduceQuery.addListener(onReduceChange);
     }
 
     canvas.addEventListener('webglcontextlost', (e) => {
@@ -347,7 +320,7 @@ void main() {
         if (initGL()) {
             bufW = 0; bufH = 0;
             resize();
-            if (reduceMotion) drawStill(); else start();
+            start();
         } else {
             canvas.classList.add('is-static');
         }

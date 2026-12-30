@@ -13,10 +13,9 @@
     }
 
     const playIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>';
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const track = document.getElementById('showcase-track');
 
-    if (track && !reduceMotion) {
+    if (track) {
         const cards = [...track.children];
         // The slide consumes one set and manual scrolling adds on top of it, so
         // the strip needs 2 + (viewport / set width) sets to stay covered all
@@ -78,7 +77,7 @@
 
         // The marquee only runs while the strip is near the viewport. Off screen
         // the CSS keeps the track paused (see .showcase-track in index.html).
-        if (!reduceMotion && 'IntersectionObserver' in window) {
+        if ('IntersectionObserver' in window) {
             new IntersectionObserver(entries => {
                 const entry = entries[entries.length - 1];
                 strip.classList.toggle('is-inview', !!(entry && entry.isIntersecting));

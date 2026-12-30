@@ -137,8 +137,7 @@
             '.lumen-toast-action{flex:none;height:32px;padding:0 13px;border-radius:9px;border:0;cursor:pointer;' +
                 'background:#f2f2f2;color:#0d0d0d;font-family:inherit;font-size:12px;font-weight:700;' +
                 'transition:background .18s ease,transform .18s ease}' +
-            '.lumen-toast-action:hover{background:#fff;transform:translateY(-1px)}' +
-            '@media(prefers-reduced-motion:reduce){.lumen-toast{animation:none;transition:none}.lumen-toast-action{transition:none}.lumen-toast-action:hover{transform:none}}';
+            '.lumen-toast-action:hover{background:#fff;transform:translateY(-1px)}';
         const style = document.createElement('style');
         style.id = 'lumen-toast-styles';
         style.textContent = css;

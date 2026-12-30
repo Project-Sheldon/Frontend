@@ -52,7 +52,6 @@ const HUNT_CSS = `
 .hunt-card li b{display:block;color:#f6f1e8;font-size:.84rem;margin-bottom:.1rem;font-weight:600}
 .hunt-card li .n{flex:none;width:1.5rem;height:1.5rem;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;color:#c7b18f;background:rgba(199,177,143,.1);border:1px solid rgba(199,177,143,.22)}
 .hunt-card .hc-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:0;font-size:.7rem;color:#7d7467}
-@media (prefers-reduced-motion:reduce){.hunt-pill,.hunt-card,.hunt-modal{animation:none}}
 `;
 
 // Translate JS-rendered pill and modal text. Falls back to the English literal
@@ -130,23 +129,18 @@ function huntEnds(ts)
 }
 
 // Seasonal art for the pill and modal: emoji, or the animated 3D present loop.
-// Reduced-motion visitors get the poster frame instead of an autoplaying video.
 function huntArt(look)
 {
     if(!look.video) return look.emoji;
-    let rm = false;
-    try { rm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
-    return `<video src="${look.video}" poster="${look.poster}" width="256" height="256"${rm ? "" : " autoplay"} muted loop playsinline preload="auto" aria-hidden="true"></video>`;
+    return `<video src="${look.video}" poster="${look.poster}" width="256" height="256" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>`;
 }
 
 // Inline animated present for running text (the modal headline). The word stays
-// available to screen readers through aria-label; reduced motion keeps the poster.
+// available to screen readers through aria-label.
 function huntInlineArt(look, label)
 {
     if(!look.video) return escHtml(label);
-    let rm = false;
-    try { rm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
-    return `<span class="hc-anim" role="img" aria-label="${escHtml(label)}"><video src="${look.video}" poster="${look.poster}"${rm ? "" : " autoplay"} muted loop playsinline preload="auto" aria-hidden="true"></video></span>`;
+    return `<span class="hc-anim" role="img" aria-label="${escHtml(label)}"><video src="${look.video}" poster="${look.poster}" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></span>`;
 }
 
 function huntModalInner(info, look)

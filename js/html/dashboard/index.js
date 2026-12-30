@@ -501,8 +501,6 @@ const RUNNER = (() => {
         // Smooth downscale of the 2x art: clean edges, no pixelation.
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-
         let trackH = 150;
 
         const s = {
@@ -817,7 +815,6 @@ const RUNNER = (() => {
         function play() {
             if (s.running) return;
             s.running = true;
-            if (reduced.matches) { resize(); return; }
             s.last = performance.now();
             s.raf = requestAnimationFrame(frame);
         }
@@ -899,14 +896,11 @@ const RUNNER = (() => {
             if (!document.hidden && s.onscreen) play();
             else pause();
         });
-        reduced.addEventListener('change', () => { pause(); play(); });
-
         play();
 
         return {
             setProgress(pct) {
                 s.target = Math.max(0, Math.min(1, pct / 100));
-                if (reduced.matches) { s.progress = s.target; resize(); }
             },
             reset() {
                 revive();

@@ -2,6 +2,8 @@
    Loaded after every page's own styles so the overrides land last. */
 
 :root {
+    /* The site keeps its own palette even when Windows high contrast is on. */
+    forced-color-adjust: none;
     --site-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --site-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
     --site-bg: #070708;

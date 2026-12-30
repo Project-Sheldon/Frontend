@@ -103,11 +103,6 @@ const MODAL_CSS = `
     /* In a column flex the buttons' flex:1 would collapse them to content height. */
     #install-modal #im-actions .im-btn, #install-modal #im-error-actions .im-btn { flex: none; width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) {
-    #install-modal .modal-box { animation: none; }
-    #install-modal .loader { animation: none; }
-    #install-modal #im-progress-bar, #install-modal .im-btn { transition: none; }
-}
 `;
 
 const MODAL_HTML = `

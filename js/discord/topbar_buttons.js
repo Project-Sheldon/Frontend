@@ -26,12 +26,6 @@ let acctMenuClosing = false;
 let acctMenuCloseTimer = 0;
 let acctLastFocus = null;
 
-function prefersReducedMotion()
-{
-    try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
-    catch(e) { return false; }
-}
-
 // Lively glass styling + open/close animation for the account popup.
 // Kept here (not a global stylesheet) per storm isolation: only topbar files.
 function ensureAccountMenuStyles()
@@ -62,10 +56,7 @@ function ensureAccountMenuStyles()
 #user-dropdown-menu .acct-item .acct-hint{margin-left:auto;font:500 11px 'JetBrains Mono',monospace;color:#5f5f5f;}
 #user-dropdown-menu .acct-item.danger:hover,#user-dropdown-menu .acct-item.danger:focus-visible{background:rgba(248,113,113,0.1);color:#fca5a5;}
 #user-dropdown-menu .acct-item.danger:hover svg,#user-dropdown-menu .acct-item.danger:focus-visible svg{color:#fca5a5;}
-#user-dropdown-menu .acct-cookie .acct-item{color:#8a8a8a;font-size:12.5px;}
-@media (prefers-reduced-motion: reduce){
-  #user-dropdown-menu.sheldon-acct-menu.open,#user-dropdown-menu.sheldon-acct-menu.closing{transition:none;transform:none;}
-}`;
+#user-dropdown-menu .acct-cookie .acct-item{color:#8a8a8a;font-size:12.5px;}`;
     document.head.appendChild(st);
 }
 
@@ -250,8 +241,7 @@ function ToggleAccountMenu(show, opts)
         RenderAccountMenu().catch(() => {});
         requestAnimationFrame(() =>
         {
-            if(!prefersReducedMotion()) menu.classList.add('open');
-            else { menu.classList.add('open'); }
+            menu.classList.add('open');
             if(!opts.noFocus)
             {
                 try
@@ -283,7 +273,6 @@ function ToggleAccountMenu(show, opts)
                 }
             } catch(e) {}
         };
-        if(prefersReducedMotion()) { done(); return; }
         acctMenuClosing = true;
         menu.classList.remove('open');
         menu.classList.add('closing');

@@ -3,8 +3,6 @@
 // colour (data-theme-name / data-theme-color), so adding a theme is just adding
 // an <img>. Cycles on its own until someone uses the arrows.
 (function () {
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     document.querySelectorAll('[data-theme-stage]').forEach(stage => {
         const images = [...stage.querySelectorAll('img[data-theme]')];
         if (!images.length) return;
@@ -19,7 +17,7 @@
             if (timer) { clearInterval(timer); timer = null; }
         }
         function start() {
-            if (!reduceMotion && !manual && images.length > 1 && !timer) timer = setInterval(() => show(index + 1), 4500);
+            if (!manual && images.length > 1 && !timer) timer = setInterval(() => show(index + 1), 4500);
         }
 
         function show(i) {
@@ -47,7 +45,7 @@
         show(index);
         // Only cycle while the stage is actually on screen, so the crossfade
         // (and its filters) is not repainting in the background.
-        if (reduceMotion || images.length < 2) return;
+        if (images.length < 2) return;
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(entries => {
                 entries.forEach(entry => { if (entry.isIntersecting) start(); else stop(); });

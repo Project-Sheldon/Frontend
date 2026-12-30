@@ -486,7 +486,6 @@
             'nav.fixed.top-0.is-at-top [data-lang-btn]{background:rgba(10,10,11,.34);border-color:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f0eeea}' +
             'nav.fixed.top-0.is-at-top [data-lang-btn]:hover{background:rgba(10,10,11,.52);border-color:rgba(255,255,255,.28)}' +
             '@media(max-width:640px){#user-profile-trigger.acct-chip{gap:8px;padding:0 10px 0 5px;height:42px}#user-profile-trigger .acct-avatar{width:30px;height:30px;font-size:11px}#user-profile-trigger .user-name{max-width:84px;font-size:13px}#user-profile-trigger .acct-bal-label{font-size:10.5px}#user-profile-trigger .user-balance{font-size:12px}}' +
-            '@media(prefers-reduced-motion:reduce){#user-profile-trigger.acct-chip,#user-profile-trigger .acct-chevron,.top-link,[data-lang-btn]{transition:none!important}}' +
             '#discord-login-btn.btn-discord{background:#5865F2;color:#fff;display:inline-flex;align-items:center;gap:.5rem;transition:all .3s ease;border:0;cursor:pointer;font-family:inherit}' +
             // The ID selector above outranks Tailwind's `.hidden`, so auth.js could
             // never hide the button when signed in – both buttons showed at once.

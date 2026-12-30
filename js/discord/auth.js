@@ -323,10 +323,6 @@ const LOGIN_UI_CSS = `
   #discord-app-overlay .dlp-chip { font-size: 12px; gap: 4px; }
   #discord-app-overlay .dlp-primary, #discord-app-overlay .dlp-outline { padding: 0 18px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #discord-app-overlay { transition: none; }
-  #discord-app-overlay .dlp-spinner { animation: none; }
-}
 `;
 
 const DLP_CLYDE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5l-.6 1.2a18.3 18.3 0 0 0-5.5 0l-.6-1.2a19.7 19.7 0 0 0-4.9 1.5C.5 9.1-.3 13.6.1 18a19.9 19.9 0 0 0 6 3l1.3-2a12.3 12.3 0 0 1-1.9-.9l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.2.7-1.9.9l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.6zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4S9.2 15.3 8 15.3zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>';

@@ -147,8 +147,7 @@ function renderGrid()
         (!q || (g.title + " " + g.excerpt + " " + (g.tags || []).join(" ")).toLowerCase().includes(q)));
     empty.classList.toggle("hidden", rows.length > 0);
 
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(reduce || !grid.children.length || !grid.animate)
+    if(!grid.children.length || !grid.animate)
     {
         grid.innerHTML = rows.map(cardHTML).join("");
         return;
